@@ -1,0 +1,9 @@
+{
+  "name": "yumurta-studio",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Topic in, egg-head style vertical Short out (official Claude Code CLI + ElevenLabs + the yumurta-stili engine).",
+  "main": "server.mjs",
+  "scripts": { "start": "node server.mjs" }
+}

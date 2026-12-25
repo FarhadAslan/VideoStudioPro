@@ -1,0 +1,8 @@
+# Python 3.10+
+# audio/mix.py, tools/zarf.py, tools/bosluk_kes.py
+numpy
+# tools/kelime_saat.py (Whisper word times): local model via tools/whisper_kur.sh
+faster-whisper
+# fallback backend (needs HuggingFace)
+torch
+transformers

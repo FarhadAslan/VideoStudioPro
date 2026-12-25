@@ -1,35 +1,36 @@
 # Video Studio Pro
 
-Mövzu daxil et → şaquli (1080×1920) qısa video çıxsın. Windows üçün Electron masaüstü proqramı:
-Claude Code CLI + ElevenLabs səsləndirmə + Remotion/three.js render mühərrikləri.
+Mövzunu yazın, proqram ssenarini, səsi və videonu hazırlasın. Windows 10/11 (x64) üçün masaüstü proqramı.
 
 ## Yükləmə
 
-Hazır proqram **[Releases](https://github.com/FarhadAslan/VideoStudioPro/releases/latest)** bölməsindədir:
+Hazır proqram **[yükləmə səhifəsində](https://farhadaslan.github.io/VideoStudioPro/)** və [Releases](https://github.com/FarhadAslan/VideoStudioPro/releases/latest) bölməsindədir. İlk açılışda lazım olan hissələr (təxminən 1,5 GB) özü yüklənir.
 
-1. `VideoStudioPro-v1.1.0-win-x64.zip` faylını yüklə.
-2. Arxivi istədiyin qovluğa aç.
-3. `Video Studio Pro.exe` faylını işə sal.
+## Nə lazımdır
 
-> Proqram faylları (240 MB-lıq `.exe` daxil) GitHub-ın 100 MB fayl limitindən böyük olduğu üçün kodda deyil, Release-də zip kimi saxlanılır.
+- Claude hesabı (Claude Code)
+- Səsləndirmə üçün ElevenLabs hesabı və ya öz səs faylınız
+- Proqramın sahibi tərəfindən təsdiqlənmiş hesab
 
-## Arxivin tərkibi
+## Qovluqlar
 
-| Qovluq / fayl | Nə üçündür |
+| Qovluq | Nə üçündür |
 |---|---|
-| `Video Studio Pro.exe` | Əsas proqram (Electron) |
-| `resources/app/` | Studio serveri (`server.mjs`), interfeys (`ui/`), köməkçi skriptlər (`program/`) |
-| `resources/skill/` | Video stilləri: `yumurta-stili`, `siluet-stili`, `cartoon-shorts-kit`, `rick-clips-plan` |
-| `resources/setup/install.ps1` | Asılılıqların quraşdırılması |
-| `first-short/` | Nümunə Remotion layihəsi və renderləri |
+| `app/` | Yerli server (`server.mjs`), YouTube və TikTok modulları, interfeys (`ui/`) |
+| `desktop/` | Electron pəncərəsi, giriş, yeniləmə |
+| `setup/` | Lazım olan hissələrin quraşdırılması |
+| `skill/` | Video stilləri |
+| `atlas/` | Tarixi xəritə məlumatı |
+| `site/` | Yükləmə səhifəsinin mənbəyi (`gh-pages` budağında yayımlanır) |
 
-## Tələblər
+## Yığmaq
 
-- Windows 10/11 (x64)
-- [Claude Code CLI](https://claude.com/claude-code)
-- Node.js, Python, FFmpeg
-- ElevenLabs API açarı (səsləndirmə üçün, proqramın ayarlarında daxil edilir)
+```
+npm install
+node node_modules/electron/install.js
+npm run dist
+```
 
-## Lisenziya
+## Lisenziyalar
 
-Electron və Chromium lisenziyaları arxivdəki `LICENSE.electron.txt` və `LICENSES.chromium.html` fayllarındadır.
+`skill/` və `atlas/` içindəki qovluqların öz `LICENSE`, `NOTICE` və `SOURCES` faylları var. Digər kodun bütün hüquqları müəllifə məxsusdur.

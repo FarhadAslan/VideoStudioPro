@@ -1,0 +1,93 @@
+{
+  "name": "video-studio-pro",
+  "productName": "Video Studio Pro",
+  "version": "2.5.2",
+  "private": true,
+  "description": "Mövzudan hazır şaquli Short videoya: Claude Code + ElevenLabs + yumurta və kartun stilləri.",
+  "author": "Video Studio",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "az.videostudio.pro",
+    "productName": "Video Studio Pro",
+    "copyright": "Video Studio",
+    "directories": {
+      "app": ".",
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "desktop/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "app",
+        "to": "app",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "skill",
+        "to": "skill",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "setup",
+        "to": "setup",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "atlas",
+        "to": "atlas",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "publish": { "provider": "github", "owner": "FarhadAslan", "repo": "VideoStudioPro" },
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "desktop/icon.ico",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Video Studio Pro",
+      "uninstallDisplayName": "Video Studio Pro",
+      "installerIcon": "desktop/icon.ico",
+      "uninstallerIcon": "desktop/icon.ico",
+      "installerHeaderIcon": "desktop/icon.ico",
+      "artifactName": "VideoStudioPro-Setup-${version}.exe",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

@@ -1,0 +1,157 @@
+Afghanistan
+Albania
+Algeria
+American Samoa
+Andorra
+Angola
+Argentina
+Australia
+Austria
+Bahamas
+Belgium
+Belize
+Benin
+Bhutan
+Bolivia
+Botswana
+Brazil
+Brunei
+Bulgaria
+Burkina Faso
+Burma
+Burundi
+Cambodia
+Cameroon
+Canada
+Central African Republic
+Chad
+Chile
+China
+Colombia
+Congo
+Costa Rica
+Cuba
+Cyprus
+Czechoslovakia
+Denmark
+Djibouti
+Dominican Republic
+East Germany
+Ecuador
+Egypt
+El Salvador
+Eritrea
+Ethiopia
+Fiji
+Finland
+France
+French Guiana
+Gabon
+Gambia, The
+Ghana
+Greece
+Greenland
+Guatemala
+Guinea
+Guinea-Bissau
+Guyana
+Haiti
+Honduras
+Hong Kong
+Hungary
+Iceland
+India
+Indonesia
+Iran
+Iraq
+Ireland
+Israel
+Italy
+Ivory Coast
+Jamaica
+Japan
+Jordan
+Kenya
+Korea, Democratic People's Republic of
+Korea, Republic of
+Kuwait
+Laos
+Lebanon
+Lesotho
+Liberia
+Libya
+Luxembourg
+Madagascar
+Malawi
+Malaysia
+Mali
+Mauritania
+Mexico
+Mongolia
+Morocco
+Mozambique
+Namibia
+Nepal
+Netherlands
+New Zealand
+Nicaragua
+Niger
+Nigeria
+Niue
+Norway
+Oman
+Pakistan
+Panama
+Papua New Guinea
+Paraguay
+Peru
+Philippines
+Poland
+Portugal
+Puerto Rico
+Qatar
+Rapa Nui
+Romania
+Rwanda
+Samoa
+Saudi Arabia
+Senegal
+Sierra Leone
+Somalia
+South Africa
+Spain
+Spanish Guinea
+Spanish Morocco
+Spanish Sahara
+Sri Lanka
+Sudan
+Suriname
+Swaziland
+Sweden
+Switzerland
+Syria
+Taiwan
+Tanzania, United Republic of
+Thailand
+Tibet
+Togo
+Tonga
+Trinidad
+Tunisia
+Turkey
+Turks and Caicos Islands
+USSR
+Uganda
+United Arab Emirates
+United Kingdom
+United States
+Uruguay
+Venezuela
+Vietnam
+Wallis and Futuna Islands
+West Germany
+Yemen
+Yugoslavia
+Zaire
+Zambia
+Zimbabwe

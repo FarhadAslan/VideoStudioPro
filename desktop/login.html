@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Video Studio — giriş</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+  body { padding:0; }
+  .wrap { width:min(400px,92vw); }
+  .brand { display:flex; flex-direction:column; align-items:center; gap:14px; margin-bottom:22px; }
+  .brand .egg { width:56px; height:66px; border-radius:50% 50% 48% 48% / 58% 58% 42% 42%;
+    background:#fff; box-shadow:0 0 0 2px #7c3aed, 0 0 22px rgba(139,92,246,.75); }
+  .brand h1 { margin:0; font-size:23px; font-weight:800; letter-spacing:-.3px;
+    background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .brand .sub { margin:-6px 0 0; font-size:13px; color:var(--dim); }
+
+  .seg { display:flex; padding:4px; gap:4px; background:var(--soft); border:1px solid var(--line); border-radius:12px; margin-bottom:18px; }
+  .seg button { flex:1; padding:9px 0; font-size:13.5px; font-weight:700; border:0; border-radius:9px; cursor:pointer;
+    background:transparent; color:var(--dim); box-shadow:none; transition:.15s; }
+  .seg button:hover { color:var(--ink); }
+  .seg button.on { background:var(--grad); color:#fff; box-shadow:0 6px 16px -8px rgba(124,58,237,.9); }
+
+  .field { margin-bottom:12px; }
+  .field label { display:block; font-size:12px; color:var(--dim); margin:0 0 5px 2px; }
+  .field input { width:100%; font:inherit; padding:12px 13px; border-radius:11px; border:1px solid var(--line);
+    background:#120d20; color:var(--ink); transition:.15s; }
+  .field input::placeholder { color:var(--dim2); }
+  .field input:focus { outline:none; border-color:#8b5cf6; box-shadow:0 0 0 3px rgba(139,92,246,.22); }
+  .pwrap { position:relative; }
+  .pwrap input { padding-right:68px; }
+  .peek { position:absolute; right:6px; top:50%; transform:translateY(-50%); font:inherit; font-size:12px; font-weight:700;
+    padding:6px 9px; border:0; border-radius:8px; cursor:pointer; background:var(--soft); color:var(--dim); box-shadow:none; }
+  .peek:hover { color:var(--ink); }
+
+  .msg { min-height:20px; font-size:13px; margin:2px 2px 14px; line-height:1.4; }
+  .msg.err { color:var(--bad); }
+  .msg.ok2 { color:var(--ok); }
+
+  button.primary { width:100%; padding:13px; font-size:15px; font-weight:700; border:0; border-radius:12px; cursor:pointer;
+    color:#fff; background:var(--grad); box-shadow:0 10px 24px -10px rgba(124,58,237,.85); }
+  button.primary:hover { filter:brightness(1.07); }
+  button.primary:disabled { filter:grayscale(.4) brightness(.8); cursor:default; }
+
+  .foot { display:flex; align-items:center; justify-content:space-between; margin-top:16px; }
+  .foot .note { font-size:11.5px; color:var(--dim2); max-width:72%; line-height:1.35; }
+  .foot .x { font-size:12.5px; color:var(--dim); background:none; border:0; box-shadow:none; cursor:pointer; padding:4px; }
+  .foot .x:hover { color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="card wrap">
+  <div class="brand">
+    <div class="egg"></div>
+    <div style="text-align:center">
+      <h1>Video Studio</h1>
+    </div>
+  </div>
+
+  <div class="seg">
+    <button id="tLogin" class="on">Giriş</button>
+    <button id="tReg">Qeydiyyat</button>
+  </div>
+
+  <div class="field">
+    <label for="email">İstifadəçi adı</label>
+    <input id="email" type="text" placeholder="istifadəçi adı" autocomplete="username">
+  </div>
+  <div class="field">
+    <label for="pass">Parol</label>
+    <div class="pwrap">
+      <input id="pass" type="password" placeholder="••••••••" autocomplete="current-password">
+      <button type="button" id="peek" class="peek" aria-label="Parolu göstər">Göstər</button>
+    </div>
+  </div>
+
+  <div class="msg" id="msg"></div>
+  <button class="primary" id="go">Daxil ol</button>
+
+  <div class="foot">
+    <span class="note" id="note">Hesab yalnız icazə veriləndən sonra və bir kompüterdə işləyir.</span>
+    <button class="x" id="quit">Bağla</button>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let mode = 'login', busy = false;
+const MSG = {
+  bad_credentials: 'İstifadəçi adı və ya parol yanlışdır.',
+  pending: 'Hesab hələ təsdiqlənməyib. İcazə gözlənilir.',
+  blocked: 'Hesab bloklanıb.',
+  other_device: 'Bu hesab başqa kompüterə bağlanıb.',
+  exists: 'Bu istifadəçi adı artıq qeydiyyatdadır.',
+  bad_user: 'İstifadəçi adı 3-32 simvol: hərf, rəqəm, . _ -',
+  bad_email: 'İstifadəçi adı düzgün deyil.',
+  short_pass: 'Parol ən azı 6 simvol olmalıdır.',
+  net: 'Serverə qoşulmaq olmadı. İnterneti yoxla.',
+  no_config: 'Lisenziya qurulmayıb.',
+};
+function msg(text, cls) { const m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (cls ? ' ' + cls : ''); }
+function setMode(m) {
+  mode = m;
+  $('tLogin').classList.toggle('on', m === 'login');
+  $('tReg').classList.toggle('on', m === 'reg');
+  $('go').textContent = m === 'login' ? 'Daxil ol' : 'Qeydiyyatdan keç';
+  $('pass').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  $('note').textContent = m === 'login'
+    ? 'Hesab yalnız icazə veriləndən sonra və bir kompüterdə işləyir.'
+    : 'Yeni hesab yaradılır. Sahib icazə verənə qədər proqram açılmır.';
+  msg('');
+}
+$('tLogin').onclick = () => setMode('login');
+$('tReg').onclick = () => setMode('reg');
+$('quit').onclick = () => vs.quit();
+async function submit() {
+  if (busy) return;
+  const email = $('email').value.trim(), pass = $('pass').value;
+  if (!email || !pass) { msg('İstifadəçi adı və parol yaz.', 'err'); return; }
+  busy = true; $('go').disabled = true; msg('…');
+  try {
+    if (mode === 'reg') {
+      const r = await vs.register(email, pass);
+      if (r.ok) { msg('Hesab yaradıldı. Sahib icazə verəndən sonra daxil ol.', 'ok2'); setMode('login'); msg('Hesab yaradıldı. İndi daxil ol.', 'ok2'); }
+      else msg(MSG[r.error] || 'Xəta.', 'err');
+    } else {
+      const r = await vs.login(email, pass);
+      if (r.ok) msg('Giriş uğurlu. Açılır…', 'ok2');
+      else msg(MSG[r.error] || 'Xəta.', 'err');
+    }
+  } catch { msg(MSG.net, 'err'); }
+  finally { busy = false; $('go').disabled = false; }
+}
+$('peek').onclick = () => { const p = $('pass'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('peek').textContent = show ? 'Gizlət' : 'Göstər'; $('peek').setAttribute('aria-label', show ? 'Parolu gizlət' : 'Parolu göstər'); p.focus(); };
+$('go').onclick = submit;
+$('pass').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+$('email').addEventListener('keydown', e => { if (e.key === 'Enter') $('pass').focus(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,1251 @@
+Abakan | Russia | 91.4450, 53.7037
+Abeche | Chad | 20.8300, 13.8400
+Abidjan | Ivory Coast | -4.0202, 5.3231
+Aboa Station | Antarctica | -13.4167, -75.0496
+Abu Dhabi | United Arab Emirates | 54.3666, 24.4667
+Abuja | Nigeria | 7.4895, 9.0546
+Acapulco | Mexico | -99.9160, 16.8500
+Accra | Ghana | -0.2187, 5.5520
+Adana | Turkey | 35.3181, 36.9969
+Addis Ababa | Ethiopia | 38.6981, 9.0353
+Adelaide | Australia | 138.5981, -34.9330
+Aden | Yemen | 45.0095, 12.7797
+Agadez | Niger | 7.9828, 16.9959
+Agana | Guam | 144.7500, 13.4700
+Agra | India | 78.0131, 27.1724
+Ahmedabad | India | 72.5781, 23.0320
+Ahvaz | Iran | 48.7181, 31.2819
+Ajaccio | France | 8.7283, 41.9271
+Akola | India | 77.0100, 20.7100
+Al Jawf | Libya | 23.2900, 24.2000
+Albany | Australia | 117.8916, -35.0169
+Albuquerque | United States of America | -106.6413, 35.1050
+Aldan | Russia | 125.3894, 58.6030
+Aleppo | Syria | 37.1681, 36.2319
+Alexandria | Egypt | 29.9480, 31.2020
+Algiers | Algeria | 3.0486, 36.7650
+Alice Springs | Australia | 133.8800, -23.7010
+Aligarh | India | 78.0598, 27.8942
+Allahabad | India | 81.8381, 25.4569
+Almaty | Kazakhstan | 76.9131, 43.3269
+Alta Floresta | Brazil | -55.9100, -9.9000
+Altay | China | 88.1166, 47.8666
+Alvorada | Brazil | -49.0820, -12.4700
+Amaravati | India | 80.5243, 16.5337
+Amarillo | United States of America | -101.8300, 35.2300
+Ambarchik | Russia | 162.3336, 69.6510
+Ambon | Indonesia | 128.2000, -3.7167
+Amiens | France | 2.3000, 49.9004
+Amman | Jordan | 35.9314, 31.9520
+Amritsar | India | 74.8680, 31.6419
+Amsterdam | Netherlands | 4.9147, 52.3519
+AmundseniScott South Pole Station | Antarctica | 176.9945, -90.0000
+An Najaf | Iraq | 44.3354, 32.0003
+Anadyr | Russia | 177.4750, 64.7370
+Anchorage | United States of America | -149.8874, 61.2140
+Ancona | Italy | 13.4999, 43.6004
+Andijon | Uzbekistan | 72.3400, 40.7900
+Andorra | Andorra | 1.5266, 42.5108
+Angarsk | Russia | 103.9200, 52.5600
+Ankang | China | 109.0200, 32.6800
+Ankara | Turkey | 32.8624, 39.9292
+Annaba | Algeria | 7.7600, 36.9200
+Anshan | China | 122.9381, 41.1170
+Antananarivo | Madagascar | 47.5147, -18.9147
+Antofagasta | Chile | -70.4000, -23.6500
+Antsiranana | Madagascar | 49.3115, -12.2765
+Aosta | Italy | 7.3150, 45.7370
+Apia | Samoa | -171.7686, -13.8357
+Aqtobe | Kazakhstan | 57.1700, 50.2800
+Archangel | Russia | 40.5450, 64.5750
+Arctic Bay | Canada | -85.1666, 73.0333
+Arequipa | Peru | -71.5320, -16.4180
+Arica | Chile | -70.2900, -18.5000
+Armidale | Australia | 151.6675, -30.5123
+Artigas Base | Antarctica | -58.8639, -62.1739
+Arua | Uganda | 30.9000, 3.0204
+Arusha | Tanzania | 36.6700, -3.3600
+Arviat | Canada | -94.0586, 61.1086
+Asansol | India | 86.9814, 23.6853
+Ashgabat | Turkmenistan | 58.3833, 37.9500
+Asmara | Eritrea | 38.9333, 15.3333
+Assab | Eritrea | 42.7300, 13.0100
+Astana | Kazakhstan | 71.4278, 51.1811
+Astrakhan | Russia | 48.0550, 46.3487
+Asuncion | Paraguay | -57.6258, -25.2907
+Aswan | Egypt | 32.8989, 24.0875
+Asyut | Egypt | 31.1799, 27.1900
+Atakpame | Togo | 1.1200, 7.5300
+Atar | Mauritania | -13.0500, 20.5166
+Athens | Greece | 23.7314, 37.9853
+Atlanta | United States of America | -84.3676, 33.7395
+Atyrau | Kazakhstan | 51.9200, 47.1127
+Auckland | New Zealand | 174.7630, -36.8481
+Augusta | United States of America | -69.7800, 44.3106
+Aurangabad | India | 75.3289, 19.8617
+Austin | United States of America | -97.7447, 30.2689
+Ayoun el Atrous | Mauritania | -9.6167, 16.6666
+Baghdad | Iraq | 44.3919, 33.3406
+Baguio City | Philippines | 120.5699, 16.4300
+Bahia Blanca | Argentina | -62.2650, -38.7400
+Bahir Dar | Ethiopia | 37.3833, 11.6001
+Baku | Azerbaijan | 49.8603, 40.3972
+Balikpapan | Indonesia | 116.8300, -1.2500
+Baltimore | United States of America | -76.6146, 39.2815
+Bamako | Mali | -8.0020, 12.6520
+Bambari | Central African Republic | 20.6672, 5.7620
+Bamenda | Cameroon | 10.1500, 5.9600
+Banda Aceh | Indonesia | 95.3200, 5.5500
+Bandar Lampung | Indonesia | 105.2681, -5.4281
+Bandar Seri Begawan | Brunei | 114.9333, 4.8833
+Bandar-e-Abbas | Iran | 56.2721, 27.2041
+Bandjarmasin | Indonesia | 114.5801, -3.3300
+Bandundu | Congo (Kinshasa) | 17.3800, -3.3100
+Bandung | Indonesia | 107.5681, -6.9481
+Banghazi | Libya | 20.0648, 32.1187
+Bangkok | Thailand | 100.5147, 13.7519
+Bangui | Central African Republic | 18.5583, 4.3666
+Banja Luka | Bosnia and Herzegovina | 17.1800, 44.7804
+Banjul | The Gambia | -16.5917, 13.4539
+Baoshan | China | 99.1500, 25.1200
+Baotou | China | 109.8201, 40.6542
+Barcelona | Spain | 2.1814, 41.3852
+Bari | Italy | 16.8728, 41.1142
+Barnaul | Russia | 83.7450, 53.3550
+Barranquilla | Colombia | -74.8019, 10.9619
+Barreiras | Brazil | -45.0000, -12.1400
+Base Presidente Montalva | Antarctica | -58.9077, -62.1827
+Basra | Iraq | 47.8116, 30.5155
+Basse-terre | France | -61.7055, 16.0104
+Basseterre | Saint Kitts and Nevis | -62.7170, 17.3020
+Batagay | Russia | 134.6350, 67.6560
+Baton Rouge | United States of America | -91.1402, 30.4579
+Battambang | Cambodia | 103.2000, 13.1000
+Batumi | Georgia | 41.6300, 41.6000
+Beian | China | 126.5286, 48.2463
+Beijing | China | 116.3942, 39.9017
+Beira | Mozambique | 34.8700, -19.8200
+Beirut | Lebanon | 35.5078, 33.8739
+Belem | Brazil | -48.4820, -1.4481
+Belfast | United Kingdom | -5.9282, 54.5942
+Belgrade | Serbia | 20.4660, 44.8206
+Belgrano II Base | Antarctica | -34.6167, -77.8663
+Belmopan | Belize | -88.7671, 17.2520
+Belo Horizonte | Brazil | -43.9169, -19.9131
+Bendigo | Australia | 144.2800, -36.7600
+Bengaluru | India | 77.5581, 12.9719
+Benguela | Angola | 13.4072, -12.5783
+Benin City | Nigeria | 5.6181, 6.3424
+Berbera | Somaliland | 45.0164, 10.4355
+Bergen | Norway | 5.3245, 60.3910
+Berlin | Germany | 13.3996, 52.5238
+Bern | Switzerland | 7.4670, 46.9167
+Besancon | France | 6.0300, 47.2300
+Bethel | United States of America | -161.7558, 60.7933
+Bhagalpur | India | 86.9800, 25.2300
+Bhilai | India | 81.3722, 21.2113
+Bhopal | India | 77.4080, 23.2519
+Bhubaneshwar | India | 85.8254, 20.2724
+Bilbao | Spain | -2.9300, 43.2500
+Billings | United States of America | -108.5400, 45.7883
+Bir Lehlou | Western Sahara | -9.6525, 26.1192
+Birmingham | United Kingdom | -1.9219, 52.4769
+Bishkek | Kyrgyzstan | 74.5833, 42.8750
+Bismarck | United States of America | -100.7833, 46.8083
+Bissau | Guinea Bissau | -15.5984, 11.8650
+Blagoveshchensk | Russia | 127.5333, 50.2666
+Blantyre | Malawi | 34.9899, -15.7900
+Blenheim | New Zealand | 173.9550, -41.5135
+Bloemfontein | South Africa | 26.2299, -29.1200
+Boa Vista | Brazil | -60.6660, 2.8161
+Bobo Dioulasso | Burkina Faso | -4.2900, 11.1800
+Bogota | Colombia | -74.0853, 4.5984
+Boise | United States of America | -116.2275, 43.6086
+Bologna | Italy | 11.3400, 44.5004
+Bombo | Uganda | 32.5333, 0.5833
+Bordeaux | France | -0.5970, 44.8520
+Bose | China | 106.6133, 23.8997
+Boston | United States of America | -71.0720, 42.3319
+Bouake | Ivory Coast | -5.0300, 7.6900
+Brandon | Canada | -99.9500, 49.8333
+Brasilia | Brazil | -47.9180, -15.7814
+Bratislava | Slovakia | 17.1170, 48.1500
+Bratsk | Russia | 101.6150, 56.1570
+Brazzaville | Congo (Brazzaville) | 15.2827, -4.2572
+Brest | Belarus | 23.7000, 52.1000
+Bridgeport | United States of America | -73.2019, 41.1819
+Bridgetown | Barbados | -59.6165, 13.1020
+Brisbane | Australia | 153.0331, -27.4531
+Broken Hill | Australia | 141.4331, -31.9500
+Broome | Australia | 122.2308, -17.9618
+Brussels | Belgium | 4.3314, 50.8353
+Bryansk | Russia | 34.4300, 53.2600
+Bucharest | Romania | 26.0980, 44.4353
+Budapest | Hungary | 19.0814, 47.5020
+Buenos Aires | Argentina | -58.4325, -34.6107
+Buffalo | United States of America | -78.8819, 42.8819
+Bujumbura | Burundi | 29.3600, -3.3761
+Bukachacha | Russia | 116.9166, 52.9833
+Bukhara | Uzbekistan | 64.4300, 39.7800
+Bulawayo | Zimbabwe | 28.5800, -20.1700
+Bumba | Congo (Kinshasa) | 22.4600, 2.1900
+Bur Said | Egypt | 32.2900, 31.2600
+Burlington | United States of America | -73.2125, 44.4758
+Bursa | Turkey | 29.0681, 40.2019
+Busan | South Korea | 129.0081, 35.0970
+Busselton | Australia | 115.3487, -33.6564
+Butembo | Congo (Kinshasa) | 29.2800, 0.1300
+Caen | France | -0.3500, 49.1838
+Cagliari | Italy | 9.1040, 39.2224
+Cairns | Australia | 145.7633, -16.8878
+Cairo | Egypt | 31.2480, 30.0519
+Calgary | Canada | -114.0819, 51.0849
+Cali | Colombia | -76.5019, 3.4019
+Cambridge Bay | Canada | -105.0333, 69.1170
+Campeche | Mexico | -90.5000, 19.8300
+Campinas | Brazil | -47.0559, -22.9079
+Campo Grande | Brazil | -54.6186, -20.4481
+Campobasso | Italy | 14.6560, 41.5630
+Canberra | Australia | 149.1290, -35.2830
+Cancun | Mexico | -86.8300, 21.1700
+Cape Town | South Africa | 18.4330, -33.9181
+Capitan Arturo Prat Station | Antarctica | -59.6833, -62.4995
+Caracas | Venezuela | -66.9190, 10.5029
+Cardiff | United Kingdom | -3.1676, 51.4826
+Carlini Base | Antarctica | -58.6505, -62.2241
+Cartagena | Colombia | -75.5163, 10.4017
+Casablanca | Morocco | -7.6183, 33.6019
+Casey Station | Antarctica | 110.5362, -66.2861
+Casper | United States of America | -106.3232, 42.8469
+Castries | Saint Lucia | -60.9929, 14.0079
+Catania | Italy | 15.0800, 37.5000
+Catanzaro | Italy | 16.6000, 38.9004
+Caxias do Sul | Brazil | -51.1700, -29.1800
+Caxias | Brazil | -43.3500, -4.8330
+Cayenne | France | -52.3300, 4.9330
+Cebu | Philippines | 123.8981, 10.3219
+Chandigarh | India | 76.7781, 30.7219
+Changchun | China | 125.3380, 43.8670
+Changsha | China | 112.9680, 28.2019
+Charleston | United States of America | -81.6327, 38.3497
+Charlottetown | Canada | -63.1313, 46.2493
+Chattogram | Bangladesh | 91.7980, 22.3319
+Chelyabinsk | Russia | 61.4367, 55.1569
+Chengdu | China | 104.0681, 30.6719
+Chennai | India | 80.2781, 13.0919
+Chesterfield Inlet | Canada | -90.7001, 63.3383
+Cheyenne | United States of America | -104.8197, 41.1400
+Chiang Mai | Thailand | 98.9800, 18.8000
+Chicago | United States of America | -87.6352, 41.8480
+Chifeng | China | 118.9480, 42.2720
+Chihuahua | Mexico | -106.0869, 28.6469
+Chimbote | Peru | -78.5700, -9.0700
+Chipata | Zambia | 32.6400, -13.6296
+Chisinau | Moldova | 28.8577, 47.0050
+Chita | Russia | 113.4650, 52.0550
+Chitungwiza | Zimbabwe | 31.1000, -18.0000
+Chokurdakh | Russia | 147.8946, 70.6183
+Chongqing | China | 106.5930, 29.5669
+Choybalsan | Mongolia | 114.5060, 48.0666
+Christchurch | New Zealand | 172.6300, -43.5350
+Churchill | Canada | -94.1660, 58.7660
+Cincinnati | United States of America | -84.4589, 39.1638
+Ciudad Guayana | Venezuela | -62.6200, 8.3700
+Ciudad del Este | Paraguay | -54.6161, -25.5167
+Clermont-Ferrand | France | 3.0800, 45.7800
+Cleveland | United States of America | -81.6969, 41.4719
+Coihaique | Chile | -72.0700, -45.5700
+Coimbatore | India | 76.9481, 11.0019
+Cold Bay | United States of America | -162.7151, 55.2000
+Colider | Brazil | -55.4506, -10.8173
+Colima | Mexico | -103.7200, 19.2300
+Colombo | Sri Lanka | 79.8578, 6.9320
+Colorado Springs | United States of America | -104.7920, 38.8630
+Columbia | United States of America | -81.0313, 33.9969
+Comodoro Rivadavia | Argentina | -67.5000, -45.8700
+Conakry | Guinea | -13.6822, 9.5335
+Concepcion | Chile | -73.0500, -36.8300
+Concordia Research Station | Antarctica | 124.1670, -74.6663
+Constanta | Romania | 28.6100, 44.2027
+Constantine | Algeria | 6.5999, 36.3600
+Copiapo | Chile | -70.3300, -27.3718
+Cordoba | Argentina | -64.1842, -31.3980
+Cordoba | Spain | -4.7700, 37.8800
+Corpus Christi | United States of America | -97.4019, 27.7428
+Corumba | Brazil | -57.6500, -19.0160
+Cotonou | Benin | 2.4044, 6.3630
+Cottica | Suriname | -54.2333, 3.8500
+Cruzeiro do Sul | Brazil | -72.6700, -7.6300
+Cuenca | Ecuador | -79.0000, -2.9000
+Cuiaba | Brazil | -56.0869, -15.5677
+Culiacan | Mexico | -107.3819, 24.8319
+Curitiba | Brazil | -49.3219, -25.4181
+Cusco | Peru | -71.9722, -13.5250
+Cuttack | India | 85.8899, 20.4700
+Da Nang | Vietnam | 108.2500, 16.0600
+Daejeon | South Korea | 127.4231, 36.3375
+Dakar | Senegal | -17.4751, 14.7178
+Dalandzadgad | Mongolia | 104.4403, 43.5836
+Dalian | China | 121.6279, 38.9248
+Dallas | United States of America | -96.7947, 32.7720
+Dalnegorsk | Russia | 135.5172, 44.5372
+Damascus | Syria | 36.2981, 33.5020
+Daqing | China | 124.9981, 46.5819
+Dar es Salaam | Tanzania | 39.2664, -6.7981
+Darwin | Australia | 130.8500, -12.4254
+Davao | Philippines | 125.6281, 7.1120
+David | Panama | -82.4333, 8.4333
+Davis Station | Antarctica | 78.1407, -68.7777
+Dawson City | Canada | -139.4167, 64.0666
+Delhi | India | 77.2281, 28.6719
+Denver | United States of America | -104.9860, 39.7411
+Des Moines | United States of America | -93.6200, 41.5800
+Detroit | United States of America | -83.0513, 42.3336
+Devonport | Australia | 146.3311, -41.1927
+Dhaka | Bangladesh | 90.4066, 23.7250
+Dhanbad | India | 86.4180, 23.8023
+Dijon | France | 5.0300, 47.3304
+Dikson | Russia | 80.5451, 73.5070
+Dili | East Timor | 125.5795, -8.5594
+Dire Dawa | Ethiopia | 41.8600, 9.5900
+Dispur | India | 91.7666, 26.1440
+Djenne | Mali | -4.5500, 13.9000
+Djibouti | Djibouti | 43.1480, 11.5950
+Dnipro | Ukraine | 34.9981, 48.4819
+Dodoma | Tanzania | 35.7500, -6.1833
+Doha | Qatar | 51.5330, 25.2866
+Donetsk | Ukraine | 37.8280, 48.0019
+Dongguan | China | 113.7505, 23.0215
+Dongola | Sudan | 30.4833, 19.1666
+Douala | Cameroon | 9.7080, 4.0624
+Douglas | Isle of Man | -4.4803, 54.1491
+Dresden | Germany | 13.7500, 51.0500
+Dubai | United Arab Emirates | 55.2869, 25.2149
+Dubbo | Australia | 148.5973, -32.2600
+Dublin | Ireland | -6.2570, 53.3467
+Dulan | China | 98.2666, 36.1666
+Dumont d'Urville Station | Antarctica | 139.9637, -66.7751
+Dund-Us | Mongolia | 91.6333, 48.0166
+Dunedin | New Zealand | 170.4910, -45.8854
+Dunhuang | China | 94.6620, 40.1427
+Durazno | Uruguay | -56.5100, -33.4100
+Durban | South Africa | 31.0109, -29.8607
+Dushanbe | Tajikistan | 68.7739, 38.5600
+East London | South Africa | 27.8700, -32.9700
+Ebolowa | Cameroon | 11.1500, 2.9000
+Edinburgh | United Kingdom | -3.2191, 55.9483
+Edmonton | Canada | -113.5019, 53.5520
+Ekibastuz | Kazakhstan | 75.3199, 51.7300
+El Calafate | Argentina | -72.3000, -50.3333
+El Faiyum | Egypt | 30.8400, 29.3100
+El Fasher | Sudan | 25.3500, 13.6300
+El Obeid | Sudan | 30.2167, 13.1833
+El Paso | United States of America | -106.5119, 31.7819
+Eldoret | Kenya | 35.2700, 0.5200
+Elephant Island | Antarctica | -58.0000, -61.9996
+Elko | United States of America | -115.7620, 40.8325
+Enugu | Nigeria | 7.5000, 6.4500
+Erdenet | Mongolia | 104.1183, 49.0533
+Escudero Base | Antarctica | -58.9527, -62.1950
+Esperanza Station | Antarctica | -57.0259, -63.3753
+Eureka | United States of America | -124.1504, 40.7930
+Fairbanks | United States of America | -147.7107, 64.8370
+Fargo | United States of America | -96.7894, 46.8772
+Faridabad | India | 77.3147, 28.4353
+Feira de Santana | Brazil | -38.9700, -12.2500
+Fez | Morocco | -5.0023, 34.0565
+Fianarantsoa | Madagascar | 47.0833, -21.4333
+Flagstaff | United States of America | -111.6505, 35.1981
+Florence | Italy | 11.2500, 43.7800
+Florianopolis | Brazil | -48.5220, -27.5780
+Formosa | Argentina | -58.1828, -26.1728
+Fort Good Hope | Canada | -128.6333, 66.2666
+Fort McMurray | Canada | -111.3833, 56.7333
+Fort Portal | Uganda | 30.2750, 0.6710
+Fort Severn | Canada | -87.6500, 55.9833
+Fort Smith | Canada | -111.8833, 60.0000
+Fort St. John | Canada | -120.8333, 56.2500
+Fort-de-France | France | -61.0800, 14.6104
+Fortaleza | Brazil | -38.5819, -3.7481
+Franceville | Gabon | 13.5833, -1.6333
+Francistown | Botswana | 27.5000, -21.1700
+Frankfurt | Germany | 8.6750, 50.1000
+Freeport | The Bahamas | -78.7000, 26.5333
+Freetown | Sierra Leone | -13.2362, 8.4720
+Fresno | United States of America | -119.7730, 36.7477
+Ft. Worth | United States of America | -97.3400, 32.7400
+Fukuoka | Japan | 130.4081, 33.5970
+Funafuti | Tuvalu | 179.2166, -8.5167
+Funchal | Portugal | -16.8800, 32.6500
+Fuzhou | China | 119.2981, 26.0819
+Gaborone | Botswana | 25.9119, -24.6463
+Gao | Mali | -0.0500, 16.2666
+Garoua | Cameroon | 13.3900, 9.3000
+Gaza | Palestine | 34.4450, 31.5300
+Gdansk | Poland | 18.6400, 54.3600
+Gejiu | China | 103.1501, 23.3800
+Gen. O'Higgins Base | Antarctica | -57.8896, -63.3284
+Geneina | Sudan | 22.4400, 13.4500
+General Santos | Philippines | 125.1747, 6.1108
+Geneva | Switzerland | 6.1400, 46.2100
+Genoa | Italy | 8.9300, 44.4100
+George Town | Cayman Islands | -81.3716, 19.2947
+George Town | Malaysia | 100.3294, 5.4136
+George | South Africa | 22.4500, -33.9500
+Georgetown | Guyana | -58.1670, 6.8020
+Geraldton | Australia | 114.6000, -28.7666
+Ghardaia | Algeria | 3.6700, 32.4900
+Ghaziabad | India | 77.4064, 28.6623
+Gibraltar | Gibraltar | -5.3460, 36.1283
+Gifu | Japan | 136.7628, 35.4231
+Glasgow | United Kingdom | -4.2391, 55.8623
+Goiania | Brazil | -49.3020, -16.7181
+Gold Coast | Australia | 153.4482, -28.0815
+Golmud | China | 94.8833, 36.4166
+Goma | Congo (Kinshasa) | 29.2218, -1.6788
+Gonder | Ethiopia | 37.4600, 12.6100
+Goroka | Papua New Guinea | 145.3855, -6.0833
+Gorontalo | Indonesia | 123.0700, 0.5500
+Grand Turk | Turks and Caicos Islands | -71.1360, 21.4664
+Great Falls | United States of America | -111.3000, 47.5003
+Great Wall Station | Antarctica | -58.9667, -62.2163
+Griffith | Australia | 146.0400, -34.2900
+Grootfontein | Namibia | 18.1166, -19.5666
+Groznyy | Russia | 45.6987, 43.3187
+Guadalajara | Mexico | -103.3320, 20.6720
+Guangzhou | China | 113.2618, 23.1247
+Guatemala | Guatemala | -90.5289, 14.6231
+Guayaquil | Ecuador | -79.9220, -2.2181
+Guaymas | Mexico | -110.8900, 27.9300
+Guilin | China | 110.2781, 25.2819
+Guiyang | China | 106.7181, 26.5820
+Gujranwala | Pakistan | 74.1831, 32.1624
+Gulu | Uganda | 32.2800, 2.7800
+Guwahati | India | 91.7680, 26.1620
+Gwalior | India | 78.1692, 26.2000
+Gwangju | South Korea | 126.9085, 35.1729
+Hailar | China | 119.7000, 49.2000
+Haiphong | Vietnam | 106.6781, 20.8320
+Hakodate | Japan | 140.7400, 41.7950
+Halifax | Canada | -63.6000, 44.6500
+Halley Station | Antarctica | -26.4742, -76.0923
+Hamadan | Iran | 48.5150, 34.7960
+Hamburg | Germany | 9.9981, 53.5520
+Hami | China | 93.5150, 42.8270
+Hamilton | Bermuda | -64.7839, 32.2942
+Hamilton | New Zealand | 175.2896, -37.7783
+Hammerfest | Norway | 23.6880, 70.6613
+Handan | China | 114.4780, 36.5819
+Hangzhou | China | 120.1681, 30.2519
+Hanoi | Vietnam | 105.8481, 21.0353
+Harare | Zimbabwe | 31.0428, -17.8158
+Harbin | China | 126.6480, 45.7519
+Hargeysa | Somaliland | 44.0653, 9.5600
+Havana | Cuba | -82.3661, 23.1339
+Hefei | China | 117.2781, 31.8520
+Helena | United States of America | -112.0353, 46.5927
+Helsinki | Finland | 24.9325, 60.1638
+Hengyang | China | 112.5881, 26.8820
+Herat | Afghanistan | 62.1700, 34.3300
+Hermosillo | Mexico | -110.9541, 29.0989
+Hilo | United States of America | -155.0815, 19.7056
+Hiroshima | Japan | 132.4410, 34.3898
+Ho Chi Minh City | Vietnam | 106.7030, 10.7621
+Hobart | Australia | 147.2950, -42.8500
+Hohhot | China | 111.6581, 40.8219
+Hong Kong | Hong Kong S.A.R. | 114.1831, 22.3069
+Honiara | Solomon Islands | 159.9498, -9.4380
+Honolulu | United States of America | -157.8583, 21.3034
+Hotan | China | 79.9269, 37.0997
+Houma | China | 111.2100, 35.6200
+Houston | United States of America | -95.3484, 29.7413
+Huainan | China | 116.9780, 32.6319
+Huaiyin | China | 119.0660, 33.5852
+Huambo | Angola | 15.7581, -12.7480
+Huancayo | Peru | -75.2000, -12.0800
+Hubballi | India | 75.1231, 15.3619
+Hyderabad | India | 78.4780, 17.4019
+Hyderabad | Pakistan | 68.3730, 25.3819
+Iasi | Romania | 27.5749, 47.1683
+Ibadan | Nigeria | 3.9280, 7.3820
+Ica | Peru | -75.7255, -14.0680
+Igloolik | Canada | -81.7936, 69.2565
+Iloilo | Philippines | 122.5450, 10.7050
+Incheon | South Korea | 126.6403, 37.4781
+Indianapolis | United States of America | -86.1720, 39.7519
+Indore | India | 75.8631, 22.7170
+International Falls | United States of America | -93.4108, 48.6011
+Iqaluit | Canada | -68.5002, 63.7505
+Iquique | Chile | -70.1300, -20.2500
+Iquitos | Peru | -73.2500, -3.7500
+Irkutsk | Russia | 104.2839, 52.2846
+Isfahan | Iran | 51.6981, 32.7020
+Islamabad | Pakistan | 73.0806, 33.6894
+Istanbul | Turkey | 28.9743, 41.0176
+Izmir | Turkey | 27.1498, 38.4381
+Jabalpur | India | 79.9531, 23.1770
+Jackson | United States of America | -90.1850, 32.2988
+Jacksonville | United States of America | -81.6719, 30.3320
+Jaipur | India | 75.8080, 26.9231
+Jakarta | Indonesia | 106.8275, -6.1725
+Jammu | India | 74.8448, 32.7137
+Jamshedpur | India | 86.1956, 22.7895
+Jayapura | Indonesia | 140.7000, -2.5330
+Jeddah | Saudi Arabia | 39.2173, 21.5188
+Jerusalem | Israel | 35.2066, 31.7784
+Ji-Parana | Brazil | -61.9670, -10.8333
+Jiamusi | China | 130.3481, 46.8320
+Jiayuguan | China | 98.3000, 39.8200
+Jilin | China | 126.5481, 43.8519
+Jinan | China | 116.9931, 36.6769
+Jinja | Uganda | 33.1999, 0.4404
+Jinxi | China | 120.8280, 40.7523
+Jixi | China | 130.9681, 45.3019
+Jodhpur | India | 73.0148, 26.2937
+Johannesburg | South Africa | 28.0281, -26.1681
+Juba | South Sudan | 31.5800, 4.8300
+Jullundur | India | 75.5671, 31.3369
+Juneau | United States of America | -134.4007, 58.3034
+Kabul | Afghanistan | 69.1813, 34.5186
+Kabwe | Zambia | 28.4500, -14.4400
+Kaduna | Nigeria | 7.4381, 10.5220
+Kaedi | Senegal | -13.5000, 16.1500
+Kalaburagi | India | 76.8200, 17.3500
+Kalemie | Congo (Kinshasa) | 29.2000, -5.9333
+Kalgoorlie | Australia | 121.4600, -30.7354
+Kaliningrad | Russia | 20.4973, 54.7000
+Kampala | Uganda | 32.5814, 0.3186
+Kananga | Congo (Kinshasa) | 22.3981, -5.8881
+Kandahar | Afghanistan | 65.6949, 31.6100
+Kandy | Sri Lanka | 80.6700, 7.2800
+Kankan | Guinea | -9.3100, 10.3900
+Kano | Nigeria | 8.5181, 12.0019
+Kanpur | India | 80.3180, 26.4619
+Kansas City | United States of America | -94.6060, 39.1090
+Kaohsiung | Taiwan | 120.2666, 22.6333
+Kaolack | Senegal | -16.1000, 14.1500
+Karachi | Pakistan | 66.9881, 24.8719
+Karratha | Australia | 116.8700, -20.7304
+Kashgar | China | 75.9699, 39.4763
+Kasongo | Congo (Kinshasa) | 26.6600, -4.4500
+Kassala | Sudan | 36.3900, 15.4600
+Katherine | Australia | 132.2666, -14.4666
+Kathmandu | Nepal | 85.3147, 27.7186
+Kayes | Congo (Brazzaville) | 13.2800, -4.1800
+Kayes | Mali | -11.4400, 14.4500
+Kazan | Russia | 49.1244, 55.7519
+Keetmanshoop | Namibia | 18.1300, -26.5739
+Kemerovo | Russia | 86.0900, 55.3400
+Khabarovsk | Russia | 135.1200, 48.4550
+Kharkiv | Ukraine | 36.2481, 50.0019
+Khartoum | Sudan | 32.5322, 15.5900
+Khatanga | Russia | 102.4650, 72.0411
+Khulna | Bangladesh | 89.5581, 22.8419
+Kiev | Ukraine | 30.5147, 50.4353
+Kigali | Rwanda | 30.0586, -1.9516
+Kikwit | Congo (Kinshasa) | 18.8500, -5.0300
+King Sejong Station | Antarctica | -58.7716, -62.2249
+Kingston | Jamaica | -76.7674, 17.9771
+Kingstown | Saint Vincent and the Grenadines | -61.2202, 13.1558
+Kinshasa | Congo (Kinshasa) | 15.3130, -4.3278
+Kirkuk | Iraq | 44.3923, 35.4722
+Kirov | Russia | 49.6700, 58.5901
+Kisangani | Congo (Kinshasa) | 25.2200, 0.5200
+Kitwe | Zambia | 28.2200, -12.8100
+Knoxville | United States of America | -83.9200, 35.9700
+Kobenhavn | Denmark | 12.5615, 55.6805
+Kochi | India | 76.2220, 10.0170
+Kochi | Japan | 133.5375, 33.5624
+Kodiak | United States of America | -152.4070, 57.7900
+Kolhapur | India | 74.2200, 16.7000
+Kolkata | India | 88.3691, 22.5696
+Kolwezi | Congo (Kinshasa) | 25.4724, -10.7167
+Konya | Turkey | 32.4731, 37.8770
+Kota | India | 75.8331, 25.1819
+Kozhikode | India | 75.7680, 11.2524
+Krakow | Poland | 19.9581, 50.0619
+Krasnodar | Russia | 39.0000, 45.0200
+Krasnoyarsk | Russia | 92.8641, 56.0159
+Kristiansand | Norway | 7.9750, 58.1456
+Kuala Lumpur | Malaysia | 101.6887, 3.1398
+Kuching | Malaysia | 110.3300, 1.5300
+Kugluktuk | Canada | -115.1253, 67.7987
+Kunming | China | 102.6974, 25.0429
+Kupang | Indonesia | 123.5830, -10.1787
+Kushiro | Japan | 144.3747, 42.9750
+Kuujjuaq | Canada | -68.4000, 58.1000
+Kuujjuarapik | Canada | -77.7658, 55.2815
+Kuwait City | Kuwait | 47.9764, 29.3717
+Kyoto | Japan | 135.7481, 35.0319
+Kyzyl | Russia | 94.3831, 51.7067
+L'Aquila | Italy | 13.3900, 42.3504
+La Paz | Bolivia | -68.1519, -16.4960
+La Paz | Mexico | -110.3200, 24.1400
+La Serena | Chile | -71.2500, -29.9000
+Laayoune | Morocco | -13.2000, 27.1500
+Labrador City | Canada | -66.9159, 52.9414
+Lae | Papua New Guinea | 146.9900, -6.7330
+Lagos | Nigeria | 3.3896, 6.4452
+Lahore | Pakistan | 74.3481, 31.5619
+Lanzhou | China | 103.7901, 36.0580
+Laoag | Philippines | 120.5936, 18.1988
+Laredo | United States of America | -99.5072, 27.5061
+Larkana | Pakistan | 68.2068, 27.5618
+Las Palmas | Spain | -15.4300, 28.1000
+Las Vegas | United States of America | -115.1514, 36.1648
+Le Havre | France | 0.1050, 49.5050
+Leh | India | 77.5723, 34.1616
+Lensk | Russia | 114.9470, 60.7253
+Leon | Mexico | -101.7020, 21.1519
+Leticia | Colombia | -69.9553, -4.2012
+Lhasa | China | 91.1000, 29.6450
+Libreville | Gabon | 9.4580, 0.3854
+Lille | France | 3.0781, 50.6519
+Lilongwe | Malawi | 33.7833, -13.9833
+Lima | Peru | -77.0520, -12.0461
+Limoges | France | 1.2500, 45.8300
+Linyi | China | 118.3280, 35.0819
+Lisbon | Portugal | -9.1468, 38.7247
+Liupanshui | China | 104.8314, 26.5964
+Livingstone | Zambia | 25.8600, -17.8600
+Ljubljana | Slovenia | 14.5150, 46.0553
+Lobamba | eSwatini | 31.2000, -26.4667
+Lome | Togo | 1.2208, 6.1339
+London | United Kingdom | -0.1187, 51.5019
+Longyearbyen | Svalbard and Jan Mayen Islands | 15.6209, 78.2210
+Los Angeles | Chile | -72.3469, -37.4797
+Los Angeles | United States of America | -118.2320, 34.0492
+Luanda | Angola | 13.2325, -8.8363
+Lubango | Angola | 13.4900, -14.9100
+Lubumbashi | Congo (Kinshasa) | 27.4781, -11.6781
+Lucknow | India | 80.9131, 26.8570
+Luderitz | Namibia | 15.1594, -26.6480
+Ludhiana | India | 75.8703, 30.9297
+Lulea | Sweden | 22.1584, 65.5966
+Lusaka | Zambia | 28.2814, -15.4147
+Luxembourg | Luxembourg | 6.1300, 49.6117
+Luxor | Egypt | 32.6500, 25.7000
+Lvov | Ukraine | 24.0300, 49.8350
+Lyon | France | 4.8281, 45.7720
+Macapa | Brazil | -51.0500, 0.0330
+Macau | Macau S.A.R | 113.5444, 22.1891
+Maceio | Brazil | -35.7319, -9.6181
+Madrid | Spain | -3.6853, 40.4020
+Madurai | India | 78.1181, 9.9220
+Magadan | Russia | 150.8100, 59.5750
+Magnitogorsk | Russia | 58.9800, 53.4227
+Mahajanga | Madagascar | 46.3450, -15.6700
+Mahalapye | Botswana | 26.8200, -23.1000
+Maiduguri | Nigeria | 13.1581, 11.8519
+Maitri Station | Antarctica | 11.7305, -70.7822
+Majuro | Marshall Islands | 171.3800, 7.1030
+Makassar | Indonesia | 119.4301, -5.1380
+Makkah | Saudi Arabia | 39.8181, 21.4320
+Makurdi | Nigeria | 8.5300, 7.7300
+Malabo | Equatorial Guinea | 8.7833, 3.7500
+Malakal | South Sudan | 31.6560, 9.5369
+Malang | Indonesia | 112.6081, -7.9780
+Malanje | Angola | 16.3400, -9.5400
+Male | Maldives | 73.5089, 4.1720
+Malmo | Sweden | 13.0231, 55.5994
+Managua | Nicaragua | -86.2704, 12.1550
+Manama | Bahrain | 50.5831, 26.2361
+Manaus | Brazil | -60.0020, -3.0981
+Manchester | United Kingdom | -2.2487, 53.4753
+Mandalay | Myanmar | 96.0831, 21.9719
+Mandurah | Australia | 115.7471, -32.5235
+Mangaluru | India | 74.8500, 12.9000
+Manila | Philippines | 120.9803, 14.6061
+Manizales | Colombia | -75.5200, 5.0600
+Manukau | New Zealand | 174.8850, -37.0000
+Maputo | Mozambique | 32.5872, -25.9533
+Mar del Plata | Argentina | -57.5800, -38.0000
+Maraba | Brazil | -49.1160, -5.3500
+Maracaibo | Venezuela | -71.6619, 10.7319
+Maradi | Niger | 7.0964, 13.4916
+Marambio Base | Antarctica | -56.6500, -64.2329
+Mariehamn | Aland | 19.9490, 60.0970
+Maroua | Cameroon | 14.3247, 10.5956
+Marrakesh | Morocco | -8.0019, 31.6319
+Marseille | France | 5.3731, 43.2919
+Mary | Turkmenistan | 61.8333, 37.6000
+Masaka | Uganda | 31.7300, -0.3296
+Maseru | Lesotho | 27.4833, -29.3167
+Mashhad | Iran | 59.5681, 36.2720
+Matadi | Congo (Kinshasa) | 13.4500, -5.8166
+Matamoros | Mexico | -97.5000, 25.8800
+Matsuyama | Japan | 132.7658, 33.8455
+Mawson Station | Antarctica | 62.8750, -67.6145
+Mazar-e Sharif | Afghanistan | 67.1000, 36.7000
+Mazatlan | Mexico | -106.4200, 23.2211
+Mbabane | eSwatini | 31.1333, -26.3167
+Mbale | Uganda | 34.1700, 1.0904
+Mbandaka | Congo (Kinshasa) | 18.2600, 0.0400
+Mbarara | Uganda | 30.6500, -0.5996
+Mbeya | Tanzania | 33.4300, -8.8900
+Mbuji-Mayi | Congo (Kinshasa) | 23.5981, -6.1481
+McMurdo Station | Antarctica | 166.8694, -77.7323
+Medan | Indonesia | 98.6481, 3.5819
+Medellin | Colombia | -75.5770, 6.2769
+Medina | Saudi Arabia | 39.5781, 24.5019
+Meerut | India | 77.6981, 29.0024
+Mekele | Ethiopia | 39.4700, 13.5000
+Melbourne | Australia | 144.9731, -37.8181
+Melekeok | Palau | 134.6265, 7.4874
+Memphis | United States of America | -90.0288, 35.1447
+Mendoza | Argentina | -68.8186, -32.8814
+Menongue | Angola | 17.7000, -14.6666
+Merida | Mexico | -89.6186, 20.9686
+Merida | Venezuela | -71.1825, 8.5695
+Meru | Kenya | 37.6400, 0.0600
+Mexicali | Mexico | -115.4820, 32.6519
+Mexico City | Mexico | -99.1329, 19.4444
+Miami | United States of America | -80.2261, 25.7896
+Mianyang | China | 104.6900, 31.4648
+Middelburg | South Africa | 25.0100, -31.5000
+Milan | Italy | 9.2031, 45.4719
+Milwaukee | United States of America | -87.9167, 43.0296
+Minneapolis | United States of America | -93.2537, 44.9819
+Minot | United States of America | -101.2958, 48.2325
+Minsk | Belarus | 27.5647, 53.9019
+Mirny Station | Antarctica | 93.0063, -66.5755
+Mirnyy | Russia | 113.9614, 62.5400
+Misratah | Libya | 15.1000, 32.3800
+Missoula | United States of America | -113.9931, 46.8722
+Mitu | Colombia | -70.1736, 1.1983
+Miyazaki | Japan | 131.4184, 31.9182
+Mogadishu | Somalia | 45.3647, 2.0686
+Mombasa | Kenya | 39.6880, -4.0381
+Monaco | Monaco | 7.4069, 43.7396
+Monrovia | Liberia | -10.7997, 6.3146
+Monterrey | Mexico | -100.3319, 25.6719
+Montes Claros | Brazil | -43.8600, -16.7200
+Montevideo | Uruguay | -56.1868, -34.9054
+Montgomery | United States of America | -86.2792, 32.3616
+Montpellier | France | 3.8700, 43.6104
+Montreal | Canada | -73.5852, 45.5019
+Moradabad | India | 78.7548, 28.8437
+Morogoro | Tanzania | 37.6600, -6.8200
+Moroni | Comoros | 43.2402, -11.7042
+Moroto | Uganda | 34.6400, 2.5403
+Moscow | Russia | 37.6136, 55.7541
+Mosul | Iraq | 43.1431, 36.3469
+Moundou | Chad | 16.0900, 8.5500
+Mount Isa | Australia | 139.4900, -20.7239
+Mt. Hagen | Papua New Guinea | 144.2168, -5.8632
+Mufulira | Zambia | 28.2600, -12.5500
+Multan | Pakistan | 71.4531, 30.2019
+Mumbai | India | 72.8758, 19.0684
+Munich | Germany | 11.5730, 48.1319
+Murmansk | Russia | 33.1000, 68.9700
+Muscat | Oman | 58.3783, 23.5852
+Mwanza | Tanzania | 32.9300, -2.5200
+Mysuru | India | 76.6581, 12.3119
+Mzuzu | Malawi | 34.0200, -11.4600
+Nacala | Mozambique | 40.7150, -14.5186
+Nagano | Japan | 138.1700, 36.6500
+Nagasaki | Japan | 129.8850, 32.7650
+Nagoya | Japan | 136.9130, 35.1569
+Nagpur | India | 79.0880, 21.1719
+Naha | Japan | 127.6730, 26.2072
+Nain | Canada | -61.6860, 56.5474
+Nairobi | Kenya | 36.8147, -1.2814
+Nakhon Ratchasima | Thailand | 102.1000, 15.0000
+Naltchik | Russia | 43.6179, 43.4981
+Namibe | Angola | 12.1600, -15.1900
+Nampula | Mozambique | 39.2930, -15.1360
+Nanchang | China | 115.8781, 28.6819
+Nanchong | China | 106.1281, 30.7824
+Nancy | France | 6.2000, 48.6837
+Nanded | India | 77.3083, 19.1973
+Nanjing | China | 118.7780, 32.0520
+Nanning | China | 108.3181, 22.8219
+Nantes | France | -1.5900, 47.2104
+Nanyang | China | 112.5281, 33.0023
+Napier | New Zealand | 176.9265, -39.4900
+Naples | Italy | 14.2431, 40.8420
+Narsarsuaq | Greenland | -45.4166, 61.1666
+Nashville | United States of America | -86.7819, 36.1719
+Nasik | India | 73.7780, 20.0024
+Nassau | The Bahamas | -77.3500, 25.0834
+Natal | Brazil | -35.2420, -5.7781
+Naypyidaw | Myanmar | 96.1167, 19.7685
+Ndele | Central African Republic | 20.6530, 8.4091
+Ndjamena | Chad | 15.0472, 12.1150
+Neijiang | China | 105.0481, 29.5823
+Neumayer Station III | Antarctica | -7.8384, -70.8904
+Neuquen | Argentina | -68.0600, -38.9500
+New Delhi | India | 77.2000, 28.6000
+New Orleans | United States of America | -90.0884, 29.9689
+New York | United States of America | -73.9957, 40.7216
+Newcastle | Australia | 151.7702, -32.9295
+Niamey | Niger | 2.1147, 13.5187
+Nicosia | Cyprus | 33.3666, 35.1667
+Ningbo | China | 121.5481, 29.8819
+Niyala | Sudan | 24.8900, 12.0600
+Nizhneyansk | Russia | 136.0666, 71.4333
+Nizhny Novgorod | Russia | 43.9981, 56.3350
+Nizhny Tagil | Russia | 59.9750, 57.9200
+Nogales | Mexico | -110.9450, 31.3050
+Nome | United States of America | -165.4064, 64.5061
+Norfolk | United States of America | -76.2800, 36.8500
+Norilsk | Russia | 88.2250, 69.3400
+North Bay | Canada | -79.4500, 46.3000
+Nouadhibou | Mauritania | -17.0560, 20.9000
+Nouakchott | Mauritania | -15.9753, 18.0864
+Noumea | New Caledonia | 166.4443, -22.2625
+Novi Sad | Serbia | 19.8499, 45.2504
+Novokuznetsk | Russia | 87.1150, 53.7500
+Novolazarevskaya Station | Antarctica | -11.8502, -71.3012
+Novosibirsk | Russia | 82.9581, 55.0319
+Nuevo Laredo | Mexico | -99.5500, 27.5000
+Nukualofa | Tonga | -175.2206, -21.1385
+Nukus | Uzbekistan | 59.6150, 42.4700
+Nuuk | Greenland | -51.7327, 64.1983
+Nzerekore | Guinea | -8.8300, 7.7600
+Oaxaca | Mexico | -96.6700, 17.0827
+Obo | Central African Republic | 26.5000, 5.4000
+Odessa | Ukraine | 30.7081, 46.4920
+Ogbomosho | Nigeria | 4.2380, 8.1320
+Okha | Russia | 142.9479, 53.5739
+Okhotsk | Russia | 143.2170, 59.3830
+Oklahoma City | United States of America | -97.5206, 35.4720
+Olympia | United States of America | -122.8994, 47.0380
+Omaha | United States of America | -96.0100, 41.2400
+Omdurman | Sudan | 32.4800, 15.6167
+Omsk | Russia | 73.3980, 54.9919
+Oran | Algeria | -0.6219, 35.7119
+Orange | Australia | 149.1000, -33.2800
+Oranjestad | Aruba | -70.0255, 12.5215
+Orcadas Station | Antarctica | -44.7333, -60.7329
+Orenburg | Russia | 55.1100, 51.7800
+Orlando | United States of America | -81.3820, 28.5119
+Orleans | France | 1.9000, 47.9004
+Osaka | Japan | 135.5038, 34.6911
+Oskemen | Kazakhstan | 82.6149, 49.9900
+Oslo | Norway | 10.7480, 59.9186
+Otjiwarongo | Namibia | 16.6400, -20.4595
+Ottawa | Canada | -75.7020, 45.4186
+Ouagadougou | Burkina Faso | -1.5267, 12.3723
+Oujda | Morocco | -1.9100, 34.6900
+Padang | Indonesia | 100.3581, -0.9581
+Pago Pago | American Samoa | -170.7066, -14.2766
+Palana | Russia | 159.9500, 59.0840
+Palembang | Indonesia | 104.7481, -2.9781
+Palermo | Italy | 13.3481, 38.1270
+Palikir | Federated States of Micronesia | 158.1500, 6.9166
+Palmer Station | Antarctica | -64.0469, -64.7624
+Panama City | Panama | -79.5350, 8.9700
+Papeete | French Polynesia | -149.5667, -17.5334
+Parakou | Benin | 2.6200, 9.3400
+Paramaribo | Suriname | -55.1670, 5.8350
+Parepare | Indonesia | 119.6333, -4.0167
+Paris | France | 2.3530, 48.8581
+Pasto | Colombia | -77.2811, 1.2136
+Patna | India | 85.1281, 25.6269
+Pavlodar | Kazakhstan | 76.9500, 52.3000
+Peace River | Canada | -117.2833, 56.2333
+Pelotas | Brazil | -52.3300, -31.7500
+Pemba | Mozambique | 40.5323, -12.9830
+Penza | Russia | 45.0000, 53.1800
+Perm | Russia | 56.2480, 58.0019
+Perth | Australia | 115.8381, -31.9531
+Perugia | Italy | 12.3900, 43.1104
+Peshawar | Pakistan | 71.5331, 34.0070
+Peter I Island | Antarctica | -90.5842, -68.7952
+Petrolina | Brazil | -40.5100, -9.3800
+Petropavlovsk Kamchatskiy | Russia | 158.6230, 53.0620
+Petrozavodsk | Russia | 34.3612, 61.7813
+Philadelphia | United States of America | -75.1798, 39.9459
+Phnom Penh | Cambodia | 104.9147, 11.5520
+Phoenix | United States of America | -112.0674, 33.4483
+Pierre | United States of America | -100.3506, 44.3683
+Pingxiang | China | 113.8481, 27.6220
+Pittsburgh | United States of America | -80.0019, 40.4319
+Piura | Peru | -80.6300, -5.2100
+Podgorica | Montenegro | 19.2663, 42.4660
+Point Hope | United States of America | -166.8080, 68.3477
+Pointe-Noire | Congo (Brazzaville) | 11.8800, -4.7700
+Poitier | France | 0.3333, 46.5833
+Ponta Delgada | Portugal | -25.6666, 37.7483
+Ponta Grossa | Brazil | -50.1600, -25.0900
+Port Elizabeth | South Africa | 25.5981, -33.9681
+Port Harcourt | Nigeria | 7.0081, 4.8119
+Port Hedland | Australia | 118.6060, -20.3104
+Port Lincoln | Australia | 135.8666, -34.7332
+Port Louis | Mauritius | 57.5000, -20.1666
+Port Moresby | Papua New Guinea | 147.1925, -9.4647
+Port Sudan | Sudan | 37.2164, 19.6158
+Port Vila | Vanuatu | 168.3166, -17.7334
+Port-Gentil | Gabon | 8.7800, -0.7200
+Port-au-Prince | Haiti | -72.3380, 18.5430
+Port-of-Spain | Trinidad and Tobago | -61.5170, 10.6520
+Portland | Australia | 141.5900, -38.3400
+Portland | United States of America | -122.6819, 45.5220
+Porto Alegre | Brazil | -51.2020, -30.0481
+Porto Velho | Brazil | -63.9000, -8.7500
+Porto-Novo | Benin | 2.6166, 6.4833
+Posadas | Argentina | -55.8851, -27.3578
+Potenza | Italy | 15.7990, 40.6420
+Prague | Czechia | 14.4229, 50.0870
+Praia | Cape Verde | -23.5167, 14.9167
+Pretoria | South Africa | 28.2275, -25.7050
+Prince Rupert | Canada | -130.3300, 54.3167
+Pristina | Kosovo | 21.1660, 42.6667
+Prudhoe Bay | United States of America | -148.6694, 70.2922
+Pskov | Russia | 28.3299, 57.8300
+Pucallpa | Peru | -74.5350, -8.3689
+Puducherry | India | 79.8300, 11.9350
+Puebla | Mexico | -98.2037, 19.0326
+Puerto Ayacucho | Venezuela | -67.6236, 5.6639
+Puerto Deseado | Argentina | -65.9000, -47.7500
+Puerto Limon | Costa Rica | -83.0333, 10.0000
+Puerto Montt | Chile | -72.9300, -41.4700
+Pune | India | 73.8519, 18.5164
+Punta Arenas | Chile | -70.9400, -53.1650
+Putrajaya | Malaysia | 101.6950, 2.9325
+Pyongyang | North Korea | 125.7527, 39.0214
+Qaanaaq | Greenland | -69.2296, 77.4665
+Qaraghandy | Kazakhstan | 73.1150, 49.8850
+Qingdao | China | 120.3281, 36.0919
+Qiqihar | China | 123.9880, 47.3469
+Quanzhou | China | 118.5780, 24.9020
+Quebec | Canada | -71.2456, 46.8400
+Quelimane | Mozambique | 36.8900, -17.8800
+Quetta | Pakistan | 67.0230, 30.2219
+Quetzaltenango | Guatemala | -91.5200, 14.8300
+Quito | Ecuador | -78.5020, -0.2130
+Qyzylorda | Kazakhstan | 65.4650, 44.8000
+Raba | Indonesia | 118.7666, -8.4500
+Rabat | Morocco | -6.8364, 34.0253
+Rabaul | Papua New Guinea | 152.1434, -4.2055
+Raipur | India | 81.6331, 21.2369
+Rajkot | India | 70.7981, 22.3120
+Rajshahi | Bangladesh | 88.6031, 24.3769
+Raleigh | United States of America | -78.6470, 35.7727
+Ramallah | Palestine | 35.2062, 31.9029
+Ranchi | India | 85.3281, 23.3720
+Rangoon | Myanmar | 96.1647, 16.7853
+Rawson | Argentina | -65.1000, -43.3000
+Recife | Brazil | -34.9088, -8.0605
+Regina | Canada | -104.6170, 50.4500
+Reims | France | 4.0300, 49.2504
+Rennes | France | -1.6700, 48.1000
+Reno | United States of America | -119.8200, 39.5300
+Repulse Bay | Canada | -86.2829, 66.5295
+Resolute | Canada | -94.9000, 74.6833
+Reykjavik | Iceland | -21.9365, 64.1435
+Ribeirao Preto | Brazil | -47.8300, -21.1700
+Riberalta | Bolivia | -66.1000, -10.9830
+Richmond | United States of America | -77.4519, 37.5520
+Riga | Latvia | 24.1000, 56.9500
+Rio Branco | Brazil | -67.8000, -9.9666
+Rio Gallegos | Argentina | -69.2166, -51.6333
+Rio de Janeiro | Brazil | -43.2121, -22.9073
+Riyadh | Saudi Arabia | 46.7205, 24.6345
+Rochester | United States of America | -77.6219, 43.1724
+Rockhampton | Australia | 150.5200, -23.3639
+Rome | Italy | 12.4813, 41.8979
+Rosario | Argentina | -60.6683, -32.9492
+Roseau | Dominica | -61.3870, 15.3010
+Rostov | Russia | 39.7107, 47.2366
+Rothera Station | Antarctica | -68.1235, -67.5648
+Rouen | France | 1.0800, 49.4304
+Rovaniemi | Finland | 25.7159, 66.5000
+Rudny | Kazakhstan | 63.1300, 52.9527
+Ryazan | Russia | 39.7200, 54.6200
+Sabha | Libya | 14.4333, 27.0333
+Sacramento | United States of America | -121.4720, 38.5770
+Safi | Morocco | -9.2400, 32.3200
+Saharanpur | India | 77.5500, 29.9700
+Saint George's | Grenada | -61.7416, 12.0526
+Saint John's | Antigua and Barbuda | -61.8500, 17.1180
+Saint-Laurent-du-Maroni | France | -54.0325, 5.4976
+Sakata | Japan | 139.8501, 38.9200
+Salem | India | 78.1781, 11.6719
+Salem | United States of America | -123.0239, 44.9281
+Salt Lake City | United States of America | -111.9320, 40.7770
+Salta | Argentina | -65.4166, -24.7834
+Salvador | Brazil | -38.4819, -12.9680
+Samara | Russia | 50.1493, 53.1970
+Samarqand | Uzbekistan | 66.9450, 39.6700
+Samsun | Turkey | 36.3437, 41.2800
+San Antonio | United States of America | -98.4927, 29.4198
+San Bernardino | United States of America | -117.3020, 34.1223
+San Carlos de Bariloche | Argentina | -71.3000, -41.1500
+San Cristobal | Venezuela | -72.2500, 7.7700
+San Diego | United States of America | -117.1509, 32.7189
+San Francisco | United States of America | -122.3996, 37.7843
+San Jose | Costa Rica | -84.0788, 9.9304
+San Jose | United States of America | -121.8882, 37.3309
+San Juan | Argentina | -68.5200, -31.5500
+San Juan | Puerto Rico | -66.1300, 18.4400
+San Luis Potosi | Mexico | -101.0019, 22.1719
+San Marino | San Marino | 12.4418, 43.9361
+San Martin Base | Antarctica | -67.1000, -68.1163
+San Salvador | El Salvador | -89.2156, 13.7033
+Sanaa | Yemen | 44.2046, 15.3567
+Santa Barbara | United States of America | -119.7166, 34.4108
+Santa Cruz | Bolivia | -63.2279, -17.7520
+Santa Cruz | Ecuador | -90.3500, -0.5333
+Santa Fe | Argentina | -60.6900, -31.6239
+Santa Fe | United States of America | -105.9372, 35.6869
+Santa Rosa | Argentina | -64.3000, -36.6200
+Santarem | Brazil | -54.7000, -2.4333
+Santiago de Cuba | Cuba | -75.8213, 20.0250
+Santiago | Chile | -70.6505, -33.4402
+Santiago | Dominican Republic | -70.6700, 19.5000
+Santo Domingo | Dominican Republic | -69.9297, 18.4707
+Sao Luis | Brazil | -44.2679, -2.5140
+Sao Paulo | Brazil | -46.6270, -23.5567
+Sao Tome | Sao Tome and Principe | 6.7297, 0.3375
+Sapporo | Japan | 141.3381, 43.0769
+Sarajevo | Bosnia and Herzegovina | 18.3830, 43.8500
+Saratov | Russia | 46.0281, 51.5819
+Saskatoon | Canada | -106.6700, 52.1700
+Sault Ste. Marie | United States of America | -84.3453, 46.4953
+Savannah | United States of America | -81.1100, 32.0211
+Scott Base | Antarctica | 166.7491, -77.8469
+Seattle | United States of America | -122.3153, 47.6004
+Segou | Mali | -6.2600, 13.4400
+Semarang | Indonesia | 110.4181, -6.9647
+Semey | Kazakhstan | 80.2750, 50.4350
+Sendai | Japan | 140.8697, 38.2684
+Seoul | South Korea | 126.9978, 37.5683
+Serowe | Botswana | 26.7100, -22.3900
+Sevastapol | Russia | 33.5244, 44.6039
+Seville | Spain | -5.9800, 37.4050
+Shache | China | 77.2500, 38.4261
+Shanghai | China | 121.4346, 31.2184
+Shantou | China | 116.6681, 23.3720
+Shaoguan | China | 113.5800, 24.8000
+Shenyeng | China | 123.4480, 41.8069
+Shenzhen | China | 114.0612, 22.5481
+Shijiazhuang | China | 114.4780, 38.0520
+Shiraz | Iran | 52.5681, 29.6319
+Shizuishan | China | 106.7690, 39.2333
+Sholapur | India | 75.8981, 17.6724
+Showa Station | Antarctica | 39.7461, -69.0304
+Shreveport | United States of America | -93.7700, 32.5000
+Shymkent | Kazakhstan | 69.5950, 42.3200
+Siem Reap | Cambodia | 103.8500, 13.3666
+Signy Research Station | Antarctica | -45.6007, -60.6313
+Singapore | Singapore | 103.8539, 1.2950
+Sinuiju | North Korea | 124.4213, 40.0859
+Sioux Falls | United States of America | -96.7300, 43.5500
+Sisimiut | Greenland | -53.6666, 66.9500
+Sitka | United States of America | -135.3275, 57.0604
+Sittwe | Myanmar | 92.8800, 20.1400
+Skopje | North Macedonia | 21.4335, 42.0000
+Smolensk | Russia | 32.0473, 54.7827
+Sobral Base | Antarctica | -40.5015, -81.1791
+Sochi | Russia | 39.7300, 43.5900
+Sofia | Bulgaria | 23.3147, 42.6853
+Sokoto | Nigeria | 5.2400, 13.0600
+Sorocaba | Brazil | -47.4700, -23.4900
+Sousse | Tunisia | 10.6250, 35.8300
+Spokane | United States of America | -117.4199, 47.6700
+Springbok | South Africa | 17.8833, -29.6667
+Sri Jawewardenepura Kotte | Sri Lanka | 79.9500, 6.9000
+Srinagar | India | 74.8283, 34.0695
+St. John's | Canada | -52.6810, 47.5850
+St. Louis | United States of America | -90.2419, 38.6370
+St. Paul | United States of America | -93.0850, 44.9440
+St. Petersburg | Russia | 30.3141, 59.9410
+St.-Denis | France | 55.4481, -20.8789
+Stanley | Falkland Islands | -57.8500, -51.7000
+Stavropol | Russia | 41.9800, 45.0500
+Stockholm | Sweden | 18.0663, 59.3241
+Strasbourg | France | 7.7500, 48.5800
+Sucre | Bolivia | -65.2595, -19.0410
+Suez | Egypt | 32.5499, 30.0050
+Sukhumi | Georgia | 41.0200, 43.0200
+Sundsvall | Sweden | 17.3167, 62.4001
+Surabaya | Indonesia | 112.7489, -7.2473
+Surakarta | Indonesia | 110.8250, -7.5650
+Surat Thani | Thailand | 99.3401, 9.1501
+Surat | India | 72.8381, 21.2019
+Surgut | Russia | 73.4250, 61.2599
+Suva | Fiji | 178.4417, -18.1330
+Suzhou | China | 116.9769, 33.6381
+Suzhou | China | 120.6181, 31.3024
+Svea Station | Antarctica | -11.2167, -74.5829
+Swakopmund | Namibia | 14.5350, -22.6689
+Sydney | Australia | 151.2125, -33.8714
+Sydney | Canada | -60.1800, 46.0661
+Syracuse | United States of America | -76.1500, 43.0500
+Tabriz | Iran | 46.2993, 38.0882
+Tabuk | Saudi Arabia | 36.5550, 28.3838
+Tacna | Peru | -70.2500, -18.0000
+Tahoua | Niger | 5.2599, 14.9000
+Taichung | Taiwan | 120.6817, 24.1521
+Taipei | Taiwan | 121.5683, 25.0358
+Taiyuan | China | 112.5431, 37.8770
+Taizz | Yemen | 44.0375, 13.6064
+Tallahassee | United States of America | -84.2800, 30.4500
+Tallinn | Estonia | 24.7280, 59.4339
+Taloyoak | Canada | -93.5333, 69.5333
+Tamanrasset | Algeria | 5.5228, 22.7850
+Tampa | United States of America | -82.4606, 27.9489
+Tampere | Finland | 23.7500, 61.5000
+Tampico | Mexico | -97.8700, 22.3000
+Tanjungpandan | Indonesia | 107.6500, -2.7500
+Tarakan | Indonesia | 117.6330, 3.3000
+Tarawa | Kiribati | 173.0176, 1.3382
+Taraz | Kazakhstan | 71.3650, 42.9000
+Tarija | Bolivia | -64.7500, -21.5167
+Tashkent | Uzbekistan | 69.2688, 41.3038
+Tbilisi | Georgia | 44.7888, 41.7270
+Tegucigalpa | Honduras | -87.2195, 14.1040
+Tehran | Iran | 51.4224, 35.6739
+Tel Aviv-Yafo | Israel | 34.7681, 32.0819
+Teresina | Brazil | -42.7820, -5.0931
+Ternate | Indonesia | 127.3630, 0.7930
+Tete | Mozambique | 33.5800, -16.1700
+The Hague | Netherlands | 4.2700, 52.0800
+Thessaloniki | Greece | 22.8831, 40.6981
+Thimphu | Bhutan | 89.6390, 27.4730
+Thiruvananthapuram | India | 76.9252, 8.5155
+Thompson | Canada | -97.8666, 55.7499
+Thunder Bay | Canada | -89.2750, 48.4462
+Tianjin | China | 117.1966, 39.0828
+Tianshui | China | 105.9180, 34.6020
+Tijuana | Mexico | -117.0819, 32.5020
+Tiksi | Russia | 128.8350, 71.6269
+Timbuktu | Mali | -3.0166, 16.7666
+Timmins | Canada | -81.3333, 48.4666
+Tirana | Albania | 19.8189, 41.3275
+Tiruchirappalli | India | 78.6875, 10.8005
+Tmassah | Libya | 15.8000, 26.3666
+Tokyo | Japan | 139.7495, 35.6870
+Toliara | Madagascar | 43.6900, -23.3568
+Tomsk | Russia | 84.9750, 56.4950
+Tongliao | China | 122.2680, 43.6219
+Topeka | United States of America | -95.6700, 39.0500
+Toronto | Canada | -79.3895, 43.6646
+Torreon | Mexico | -103.4219, 25.5720
+Toulouse | France | 1.4480, 43.6219
+Townsville | Australia | 146.7700, -19.2499
+Trento | Italy | 11.1200, 46.0804
+Trieste | Italy | 13.8000, 45.6504
+Trinidad | Bolivia | -64.9000, -14.8334
+Tripoli | Libya | 13.1800, 32.8925
+Troll Station | Antarctica | 2.5333, -72.0163
+Tromso | Norway | 18.9920, 69.6351
+Trondheim | Norway | 10.4167, 63.4167
+Trujillo | Peru | -79.0200, -8.1200
+Tucson | United States of America | -110.8919, 32.2069
+Tucuman | Argentina | -65.2186, -26.8141
+Tulsa | United States of America | -95.9300, 36.1200
+Tunis | Tunisia | 10.1797, 36.8028
+Turin | Italy | 7.6680, 45.0723
+Turkmenabat | Turkmenistan | 63.5800, 39.1100
+Turkmenbasy | Turkmenistan | 52.9697, 40.0230
+Tuxtla Gutierrez | Mexico | -93.1500, 16.7500
+Tver | Russia | 35.8900, 56.8600
+Tyumen | Russia | 65.5300, 57.1400
+Uberlandia | Brazil | -48.2800, -18.9000
+Ufa | Russia | 56.0381, 54.7919
+Ugolnye Kopi | Russia | 177.7000, 64.7333
+Ulaanbaatar | Mongolia | 106.9147, 47.9186
+Ulan Ude | Russia | 107.6250, 51.8250
+Ulanhot | China | 122.0800, 46.0800
+Ulyanovsk | Russia | 48.4100, 54.3300
+Upernavik | Greenland | -56.1417, 72.7094
+Upington | South Africa | 21.2300, -28.4600
+Urumqi | China | 87.5731, 43.8070
+Ust Nera | Russia | 143.2000, 64.5666
+Ust-Ulimsk | Russia | 102.6333, 57.9900
+Utqiaġvik | United States of America | -156.7886, 71.2906
+Vaasa | Finland | 21.6000, 63.1000
+Vadodara | India | 73.1781, 22.3120
+Vaduz | Liechtenstein | 9.5167, 47.1337
+Valdez | United States of America | -146.3483, 61.1360
+Valdivia | Chile | -73.2331, -39.8217
+Valencia | Spain | -0.4020, 39.4870
+Valencia | Venezuela | -67.9820, 10.2319
+Valletta | Malta | 14.5147, 35.8997
+Valparaiso | Chile | -71.6170, -33.0477
+Vancouver | Canada | -123.1236, 49.2754
+Vancouver | United States of America | -122.6400, 45.6303
+Varanasi | India | 82.9981, 25.3319
+Vatican City | Vatican | 12.4534, 41.9033
+Venice | Italy | 12.3350, 45.4387
+Veracruz | Mexico | -96.1600, 19.1773
+Victoria | Canada | -123.3500, 48.4333
+Victoria | Seychelles | 55.4500, -4.6166
+Vienna | Austria | 16.3647, 48.2020
+Vientiane | Laos | 102.6000, 17.9667
+Vigo | Spain | -8.7300, 42.2200
+Vijayawada | India | 80.6281, 16.5219
+Vila Velha | Brazil | -40.2902, -20.3380
+Vilhena | Brazil | -60.1166, -12.7166
+Vilnius | Lithuania | 25.3166, 54.6834
+Vishakhapatnam | India | 83.2198, 17.6829
+Vitoria da Conquista | Brazil | -40.8400, -14.8500
+Vladivostok | Russia | 131.9100, 43.1300
+Volgograd | Russia | 44.4980, 48.7120
+Vologda | Russia | 39.9200, 59.2100
+Vorkuta | Russia | 64.0100, 67.5000
+Voronezh | Russia | 39.1868, 51.6654
+Vostok | Antarctica | 106.8000, -78.4663
+Walvis Bay | Namibia | 14.5053, -22.9575
+Wangaratta | Australia | 146.3000, -36.3600
+Warri | Nigeria | 5.7600, 5.5200
+Warsaw | Poland | 21.0053, 52.2309
+Wasa Station | Antarctica | -13.4167, -73.0496
+Washington, D.C. | United States of America | -77.0114, 38.9015
+Wau | South Sudan | 27.9900, 7.7000
+Welkom | South Africa | 26.7300, -27.9700
+Wellington | New Zealand | 174.7772, -41.2921
+Wenzhou | China | 120.6481, 28.0219
+Whitehorse | Canada | -135.0500, 60.7167
+Whyalla | Australia | 137.5614, -33.0250
+Willemstad | Curacao | -68.8724, 12.1123
+Wilmington | United States of America | -77.9450, 34.2255
+Windhoek | Namibia | 17.0835, -22.5700
+Windorah | Australia | 142.6502, -25.4332
+Winnipeg | Canada | -97.1660, 49.8830
+Wonsan | North Korea | 127.4308, 39.1605
+Worcester | South Africa | 19.4399, -33.6400
+Wuhan | China | 114.2681, 30.5820
+Wuwei | China | 102.6410, 37.9280
+Wuxi | China | 120.2980, 31.5819
+Wuzhou | China | 111.3200, 23.4800
+Xai-Xai | Mozambique | 33.6400, -25.0400
+Xiamen | China | 118.0781, 24.4519
+Xian | China | 108.8931, 34.2770
+Xichang | China | 102.3000, 27.8800
+Xigaze | China | 88.8833, 29.2500
+Xining | China | 101.7681, 36.6219
+Xuzhou | China | 117.1781, 34.2820
+Yakutsk | Russia | 129.7350, 62.0350
+Yamoussoukro | Ivory Coast | -5.2755, 6.8184
+Yantai | China | 121.3981, 37.5324
+Yaounde | Cameroon | 11.5147, 3.8686
+Yaroslavl | Russia | 39.8700, 57.6200
+Yazd | Iran | 54.3700, 31.9201
+Yekaterinburg | Russia | 60.5980, 56.8520
+Yellowknife | Canada | -114.3970, 62.4420
+Yerevan | Armenia | 44.5116, 40.1831
+Yinchuan | China | 106.2711, 38.4699
+Yining | China | 81.3500, 43.9000
+Yueyang | China | 113.0981, 29.3820
+Yulin | China | 109.7333, 38.2833
+Yulin | China | 110.1481, 22.6319
+Yuzhno Sakhalinsk | Russia | 142.7400, 46.9650
+Zagreb | Croatia | 16.0000, 45.8000
+Zamboanga | Philippines | 122.0781, 6.9219
+Zanzibar | Tanzania | 39.2000, -6.1600
+Zaozhuang | China | 117.5681, 34.8819
+Zhangye | China | 100.4500, 38.9300
+Zhanjiang | China | 110.3781, 21.2019
+Zhengzhou | China | 113.6631, 34.7569
+Zhigansk | Russia | 123.3711, 66.7697
+Zhongshan Station | Antarctica | 76.3393, -69.4341
+Zhytomyr | Ukraine | 28.6622, 50.2456
+Zibo | China | 117.9965, 36.8214
+Zinder | Niger | 8.9833, 13.8000
+Zucchelli Station | Antarctica | 164.2190, -74.6192
+Zurich | Switzerland | 8.5481, 47.3819
+Zuwarah | Libya | 12.0791, 32.9344

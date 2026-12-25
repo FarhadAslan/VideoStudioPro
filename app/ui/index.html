@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Studio</title>
+<style>
+  /* one dark violet theme: near-black background, violet / magenta glow, glass cards with thin light edges */
+  :root {
+    --bg:#0d0b14; --solid:#16121f; --panel:rgba(255,255,255,.035); --panel2:rgba(255,255,255,.055); --soft:rgba(255,255,255,.04);
+    --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.13); --line3:rgba(255,255,255,.22); --line-soft:rgba(255,255,255,.05);
+    --ink:#f6f3ff; --dim:#a7a1bd; --dim2:#6f6987;
+    --accent:#a78bfa; --accent-h:#c4b5fd; --accent-soft:rgba(139,92,246,.15); --accent-line:rgba(167,139,250,.40);
+    --grad:linear-gradient(135deg,#7c3aed 0%,#8b5cf6 45%,#c084fc 100%); --grad-h:linear-gradient(135deg,#8b5cf6 0%,#a78bfa 45%,#d8b4fe 100%);
+    --grad-text:linear-gradient(90deg,#a78bfa 0%,#c084fc 55%,#e879f9 100%);
+    --grad-soft:linear-gradient(135deg,rgba(139,92,246,.24) 0%,rgba(192,132,252,.10) 100%);
+    --page:radial-gradient(900px 600px at 100% -10%,rgba(139,92,246,.22),transparent 60%),radial-gradient(800px 600px at 20% 110%,rgba(192,38,211,.12),transparent 60%),radial-gradient(600px 400px at 55% 40%,rgba(99,102,241,.06),transparent 70%),#0d0b14;
+    --glow:0 0 0 1px rgba(167,139,250,.25), 0 10px 40px -10px rgba(139,92,246,.55);
+    --ok:#34d399; --ok-soft:rgba(52,211,153,.12);
+    --bad:#ff4d67; --bad-soft:rgba(255,77,103,.13); --bad-line:rgba(255,77,103,.50); --bad-ink:#ffc3cc;
+    --info:#8b9cff; --info-soft:rgba(129,140,248,.12); --info-line:rgba(129,140,248,.35);
+    --warn:#fbbf24; --warn-soft:rgba(251,191,36,.10); --warn-line:rgba(251,191,36,.35);
+    --fix:#f472b6; --fix-soft:rgba(244,114,182,.13); --pulse:rgba(167,139,250,.5); --pulse-fix:rgba(244,114,182,.45);
+    --hover:rgba(255,255,255,.06); --seg:rgba(0,0,0,.35); --seg-h:rgba(255,255,255,.05); --header:rgba(13,11,20,.66);
+    --r:18px; --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -24px rgba(0,0,0,.8);
+    --side:272px;
+    color-scheme:dark;
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; font:14.5px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--page); background-color:var(--bg); background-attachment:fixed; min-height:100vh; -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent-h); text-decoration:none; } a:hover { text-decoration:underline; }
+  ::selection { background:rgba(167,139,250,.4); }
+  ::-webkit-scrollbar { width:10px; height:10px; } ::-webkit-scrollbar-thumb { background:rgba(255,255,255,.10); border-radius:10px; border:2px solid transparent; background-clip:padding-box; } ::-webkit-scrollbar-thumb:hover { background-color:rgba(167,139,250,.35); } ::-webkit-scrollbar-track { background:transparent; }
+  [hidden] { display:none !important; }
+
+  /* ---------- controls */
+  button { font:inherit; font-weight:600; border:1px solid var(--line2); border-radius:12px; padding:9px 16px; cursor:pointer; background:rgba(255,255,255,.02); color:var(--ink); transition:background .15s, border-color .15s, color .15s, box-shadow .15s, transform .15s; white-space:nowrap; }
+  button:hover { background:var(--hover); border-color:var(--line3); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .job:focus-visible, .nav a:focus-visible, .rcard:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  button.main { background:var(--grad); border-color:transparent; color:#fff; box-shadow:0 8px 24px -8px rgba(139,92,246,.75), inset 0 1px 0 rgba(255,255,255,.22); }
+  button.main:hover { background:var(--grad-h); border-color:transparent; box-shadow:0 10px 30px -8px rgba(167,139,250,.9), inset 0 1px 0 rgba(255,255,255,.3); }
+  button.ghost { background:transparent; border-color:transparent; color:var(--dim); }
+  button.ghost:hover { background:var(--hover); color:var(--ink); }
+  button.danger { color:var(--bad); }
+  button.danger:hover { background:var(--bad-soft); border-color:var(--bad-line); }
+  button.small { padding:6px 12px; font-size:13px; border-radius:10px; }
+  button.block { width:100%; }
+  button.pillb { border-radius:999px; }
+  button:disabled { opacity:.45; cursor:default; }
+  input, select, textarea { width:100%; font:inherit; color:var(--ink); background:rgba(0,0,0,.25); border:1px solid var(--line2); border-radius:12px; padding:10px 12px; outline:none; transition:border-color .15s, box-shadow .15s; }
+  select option { background:var(--solid); color:var(--ink); }
+  input::placeholder, textarea::placeholder { color:var(--dim2); }
+  input:focus, select:focus, textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); outline:none; }
+  input[type=file] { padding:8px; background:var(--soft); font-size:13px; }
+  textarea { resize:vertical; min-height:88px; line-height:1.5; }
+  input[type=range] { padding:0; height:4px; border:0; accent-color:#a78bfa; background:transparent; box-shadow:none; }
+  label { display:flex; align-items:baseline; gap:6px; font-size:12.5px; color:var(--dim); margin:18px 0 7px; font-weight:600; }
+  label .val { margin-left:auto; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .hint { font-size:12.5px; color:var(--dim); line-height:1.55; }
+  .err { color:var(--bad); font-size:13px; margin-top:8px; min-height:1em; }
+  .err:empty { min-height:0; margin:0; }
+  .gt { background:var(--grad-text); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .ico { width:18px; height:18px; flex:0 0 auto; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ---------- app frame: the sidebar is always on the left, the pages on the right */
+  .app { display:grid; grid-template-columns:var(--side) minmax(0,1fr); min-height:100vh; }
+  .sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:14px; padding:18px 14px 14px; background:linear-gradient(180deg,rgba(22,17,34,.78),rgba(13,11,20,.78)); border-right:1px solid var(--line); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); min-height:0; z-index:6; }
+  .brand { display:flex; align-items:center; gap:10px; padding:2px 6px 4px; }
+  .logo { width:26px; height:30px; border-radius:50% 50% 50% 50% / 58% 58% 42% 42%; background:#fff; border:2px solid #4c1d95; box-shadow:0 0 0 2px rgba(139,92,246,.35), 0 0 18px rgba(167,139,250,.55); position:relative; flex:0 0 auto; }
+  .logo:before, .logo:after { content:""; position:absolute; top:12px; width:4px; height:3px; background:#1b1b1a; border-radius:0 0 3px 3px; }
+  .logo:before { left:6px; } .logo:after { right:6px; }
+  .brand h1 { font-size:16px; margin:0; font-weight:800; letter-spacing:-.2px; color:var(--ink); }
+  .brand .pro { font-size:10px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; vertical-align:2px; margin-left:4px; padding:1px 7px; border-radius:999px; color:#fff; background:var(--grad); }
+  .newbtn { display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 14px; font-size:14.5px; border-radius:14px; }
+  .nav { display:flex; flex-direction:column; gap:2px; }
+  .nav a, .nav button { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:11px; color:var(--dim); font-weight:600; font-size:13.5px; border:1px solid transparent; background:transparent; text-align:left; width:100%; }
+  .nav a:hover, .nav button:hover { background:var(--hover); color:var(--ink); text-decoration:none; border-color:transparent; }
+  .nav a.on { color:var(--ink); background:var(--grad-soft); border-color:var(--accent-line); }
+  .nav a.on .ico { color:var(--accent-h); }
+  .side-h { display:flex; align-items:baseline; gap:8px; padding:6px 8px 0; font-size:11.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--dim2); }
+  .side-h .count { margin-left:auto; font-size:11.5px; color:var(--dim); background:var(--hover); border-radius:999px; padding:0 8px; letter-spacing:0; }
+
+  .jobs { display:flex; flex-direction:column; gap:3px; overflow:auto; min-height:0; flex:1; margin:0 -4px; padding:0 4px; }
+  .job { padding:10px 10px 10px 12px; border-radius:12px; cursor:pointer; border:1px solid transparent; position:relative; transition:background-color .15s, border-color .15s, box-shadow .15s; }
+  .job:hover { background:var(--soft); border-color:var(--line); }
+  .job.sel { background:var(--grad-soft); border-color:var(--accent-line); box-shadow:0 6px 24px -12px rgba(139,92,246,.8); }
+  .job.sel:before { content:""; position:absolute; left:0; top:10px; bottom:10px; width:3px; border-radius:3px; background:var(--grad); box-shadow:0 0 10px rgba(167,139,250,.8); }
+  .job .t { font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:26px; }
+  /* delete: a small bin on the right of a job, shown on hover, focus and for the selected job */
+  .job .del { position:absolute; top:7px; right:6px; width:26px; height:26px; padding:0; display:grid; place-items:center; border-radius:8px; font-size:13px; line-height:1; opacity:0; background:transparent; border:1px solid transparent; color:var(--dim2); transition:opacity .12s, background-color .12s; }
+  .job:hover .del, .job.sel .del, .job:focus-within .del { opacity:1; }
+  .job .del:hover { color:var(--bad); background:var(--bad-soft); border-color:var(--bad-line); }
+  .job .s { display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--dim2); margin-top:4px; }
+  .mini { height:3px; border-radius:3px; background:var(--line); overflow:hidden; margin-top:8px; }
+  .mini b { display:block; height:100%; background:var(--grad); border-radius:3px; transition:width .5s; }
+  .nojobs { padding:22px 10px; text-align:center; color:var(--dim); font-size:13px; }
+  .sidefoot { border-top:1px solid var(--line); padding-top:10px; }
+
+  .delopt { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13.5px; cursor:pointer; color:var(--ink); }
+  .delopt input { width:auto; margin:0; }
+  button.delgo { background:var(--bad); border-color:var(--bad); color:#fff; font-weight:600; box-shadow:0 8px 22px -10px rgba(255,77,103,.8); }
+  button.delgo:hover { filter:brightness(1.08); background:var(--bad); }
+
+  /* ---------- top bar of the page area */
+  .mainc { min-width:0; display:flex; flex-direction:column; }
+  .topbar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; padding:14px 28px; background:var(--header); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+  .topbar .crumb { font-size:12px; color:var(--dim2); font-weight:600; letter-spacing:.4px; }
+  .topbar h2 { margin:0; font-size:17px; font-weight:700; letter-spacing:-.1px; }
+  .topbar .sp { flex:1; }
+  .chip { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; padding:6px 12px; border-radius:999px; border:1px solid var(--line2); color:var(--dim); background:var(--soft); cursor:pointer; font-weight:500; }
+  .chip:hover { border-color:var(--line3); color:var(--ink); }
+  .chip i { width:7px; height:7px; border-radius:50%; background:var(--dim2); display:inline-block; }
+  .chip.ok i { background:var(--ok); box-shadow:0 0 8px var(--ok); }
+  .chip.warn i { background:var(--accent); }
+  .chip.warn { color:var(--accent-h); border-color:var(--accent-line); background:var(--accent-soft); }
+  .chip.bad i { background:var(--bad); }
+  .chip.bad { color:var(--bad); border-color:var(--bad-line); background:var(--bad-soft); }
+  .chip.wait i { background:var(--warn); }
+  .chip.wait { color:var(--warn); border-color:var(--warn-line); background:var(--warn-soft); }
+  .chip.off i { background:transparent; border:1.5px solid var(--dim2); width:8px; height:8px; }
+
+  .page { padding:26px 28px 36px; max-width:1480px; width:100%; margin:0 auto; animation:fadein .25s ease; }
+  @keyframes fadein { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+  .card { backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02)); border:1px solid var(--line); border-radius:var(--r); padding:22px; box-shadow:var(--shadow); }
+  .card-h { display:flex; align-items:baseline; gap:8px; margin:0 0 2px; }
+  .card-h h3 { font-size:15px; margin:0; font-weight:700; }
+  .card-h .sp { flex:1; }
+  .eyebrow { font-size:11.5px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--accent); }
+
+  /* ---------- home */
+  .hero { position:relative; overflow:hidden; padding:44px 40px; border-radius:24px; border:1px solid var(--line); background:radial-gradient(600px 300px at 85% 10%,rgba(167,139,250,.32),transparent 65%),radial-gradient(500px 300px at 10% 120%,rgba(192,38,211,.20),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)); box-shadow:var(--shadow); }
+  .hero:after { content:""; position:absolute; right:-80px; top:-80px; width:320px; height:320px; border-radius:50%; background:radial-gradient(circle,rgba(192,132,252,.28),transparent 65%); filter:blur(10px); pointer-events:none; }
+  .hero h3 { margin:10px 0 12px; font-size:38px; line-height:1.12; font-weight:800; letter-spacing:-.8px; max-width:720px; }
+  .hero p { margin:0; color:var(--dim); font-size:15px; max-width:620px; }
+  .hero .acts { display:flex; gap:12px; margin-top:26px; flex-wrap:wrap; position:relative; z-index:1; }
+  .hero .acts button { padding:12px 22px; font-size:14.5px; border-radius:999px; }
+  .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:18px; }
+  .stat { display:flex; align-items:center; gap:14px; padding:18px; }
+  .stat .si { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; background:var(--grad-soft); border:1px solid var(--accent-line); color:var(--accent-h); flex:0 0 auto; box-shadow:0 0 22px -6px rgba(167,139,250,.6); }
+  .stat .si .ico { width:20px; height:20px; }
+  .stat b { display:block; font-size:24px; line-height:1.1; font-weight:800; font-variant-numeric:tabular-nums; }
+  .stat span { font-size:12.5px; color:var(--dim); }
+  .sech { display:flex; align-items:center; gap:14px; margin:30px 0 14px; }
+  .sech h3 { margin:0; font-size:20px; font-weight:700; letter-spacing:-.2px; }
+  .sech .ln { flex:1; height:1px; background:linear-gradient(90deg,var(--line2),transparent); }
+  .recent { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; }
+  .rcard { position:relative; display:flex; flex-direction:column; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)); cursor:pointer; transition:border-color .15s, transform .15s, box-shadow .15s; }
+  .rcard:hover { border-color:var(--accent-line); transform:translateY(-2px); box-shadow:var(--glow); }
+  .rcard .im { height:120px; background-size:cover; background-position:center 30%; position:relative; }
+  .rcard .im:after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 30%,rgba(13,11,20,.92)); }
+  /* a frame of the video: shown WHOLE (contain), over a blurred copy of itself that fills the rest of the card */
+  .rcard .im.th { overflow:hidden; isolation:isolate; }
+  .rcard .im.th:before { content:""; position:absolute; inset:-14px; background:var(--img) center/cover no-repeat; filter:blur(12px) brightness(.55); z-index:0; }
+  .rcard .im.th img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:1; display:block; }
+  .rcard .im.th:after { background:linear-gradient(180deg,transparent 60%,rgba(13,11,20,.85)); z-index:2; }
+  .rcard .bd { padding:12px 14px 14px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .rcard .t { font-weight:600; font-size:13.5px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .rcard .s { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px; color:var(--dim2); margin-top:auto; }
+  .rcard .go { position:absolute; right:12px; top:12px; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:rgba(13,11,20,.6); border:1px solid var(--line2); color:#fff; font-size:13px; z-index:1; }
+  .rempty { padding:34px; text-align:center; color:var(--dim); }
+  .rcard .del { position:absolute; left:10px; top:10px; z-index:1; width:28px; height:28px; padding:0; display:grid; place-items:center; border-radius:50%; font-size:12px; line-height:1; background:rgba(13,11,20,.6); border:1px solid var(--line2); color:#fff; opacity:0; transition:opacity .12s, background-color .12s; }
+  .rcard:hover .del, .rcard:focus-within .del { opacity:1; }
+  .rcard .del:hover { background:var(--bad); border-color:var(--bad); }
+  .rcard .st { display:flex; align-items:center; gap:6px; min-width:0; }
+  .sech .count { font-size:12px; color:var(--dim); background:var(--hover); border-radius:999px; padding:1px 9px; font-weight:600; }
+  .filt { flex:0 0 auto; }
+  .filt button { flex:0 0 auto; padding:6px 12px; font-size:12.5px; }
+  .filt button small { margin-left:5px; color:var(--dim2); font-weight:600; }
+  .stat { cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+  .stat:hover { border-color:var(--line3); }
+  .stat.on { border-color:var(--accent-line); box-shadow:var(--glow); }
+  .pager { display:flex; justify-content:center; align-items:center; gap:6px; margin-top:20px; flex-wrap:wrap; }
+  .pager:empty { display:none; }
+  .pager button { min-width:38px; padding:7px 10px; border-radius:10px; font-size:13px; }
+  .pager button.on { background:var(--grad); border-color:transparent; color:#fff; box-shadow:0 6px 18px -8px rgba(139,92,246,.8); }
+  .pager .pi { font-size:12.5px; color:var(--dim); margin:0 8px; }
+  @media (max-width: 1100px) { .sech { flex-wrap:wrap; } .sech .ln { display:none; } .filt { width:100%; } }
+
+  /* ---------- new video page */
+  .newgrid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr); gap:18px; align-items:start; }
+  .newgrid .card > label:first-of-type { margin-top:14px; }
+  .seg { display:flex; background:var(--seg); border:1px solid var(--line); border-radius:12px; padding:3px; gap:3px; }
+  .seg button { flex:1; background:transparent; border:0; padding:7px 8px; font-size:13px; border-radius:9px; color:var(--dim); font-weight:600; }
+  .seg button:hover { background:var(--seg-h); color:var(--ink); }
+  .seg button.on { background:var(--grad-soft); color:var(--ink); box-shadow:0 0 0 1px var(--accent-line), 0 4px 14px -8px rgba(139,92,246,.9); }
+  .langs button { font-size:12.5px; padding:7px 4px; }
+  .lens { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .lenc { display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:12px 14px; border-radius:14px; text-align:left; white-space:normal; border:1.5px solid var(--line2); background:rgba(0,0,0,.2); position:relative; }
+  .lenc:hover { border-color:var(--line3); background:rgba(0,0,0,.2); }
+  .lenc.on { border-color:var(--accent); box-shadow:var(--glow); background:var(--grad-soft); }
+  .lenc.on:after { content:'✓'; position:absolute; top:10px; right:10px; width:20px; height:20px; border-radius:50%; background:var(--grad); color:#fff; font-size:11px; display:grid; place-items:center; }
+  .lenc .ln1 { font-size:16px; font-weight:800; color:var(--ink); }
+  .lenc .ln2 { font-size:11.5px; font-weight:500; color:var(--dim); }
+  .lenc .ln3 { margin-top:6px; font-size:12px; font-weight:700; color:var(--accent-h); }
+  .lenc .ln3.slow { color:var(--bad); }
+  .wcount { font-size:12.5px; font-weight:600; color:var(--dim); margin-top:-2px; }
+  .wcount.ok { color:var(--ok); } .wcount.warn { color:var(--warn); } .wcount.bad { color:var(--bad); }
+  .voice { display:flex; gap:6px; } .voice select { flex:1; min-width:0; }
+  /* style picker: a small picture of each style */
+  .styles { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .style { display:flex; flex-direction:column; padding:0; border:1.5px solid var(--line2); border-radius:14px; overflow:hidden; background:rgba(0,0,0,.2); text-align:left; font-weight:600; position:relative; white-space:normal; }
+  .style:hover { border-color:var(--line3); background:rgba(0,0,0,.2); transform:translateY(-1px); }
+  .style img { width:100%; aspect-ratio:4/5; object-fit:cover; object-position:center 30%; display:block; background:var(--line); }
+  .style .nm { padding:8px 10px 1px; font-size:13px; color:var(--ink); }
+  .style .ds { padding:0 10px 10px; font-size:11.5px; font-weight:500; color:var(--dim); line-height:1.35; }
+  .style.on { border-color:var(--accent); box-shadow:var(--glow); }
+  .style.on:after { content:"✓"; position:absolute; top:8px; right:8px; width:22px; height:22px; border-radius:50%; background:var(--grad); color:#fff; font-size:12px; display:grid; place-items:center; box-shadow:0 0 12px rgba(167,139,250,.9); }
+  .style.off { opacity:.5; }
+  .style.off .ds { color:var(--bad); }
+  .sthumb { width:14px; height:18px; border-radius:3px; object-fit:cover; flex:0 0 auto; border:1px solid var(--line2); }
+  #topic { min-height:150px; }
+  .create { margin-top:20px; padding:13px; font-size:15px; border-radius:14px; }
+  .kbd { font-size:11.5px; color:var(--dim2); text-align:center; margin-top:8px; }
+  .kbd b { font-weight:600; border:1px solid var(--line2); border-bottom-width:2px; border-radius:5px; padding:0 5px; font-size:11px; color:var(--dim); background:var(--soft); }
+  .flow { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+  .flow span { font-size:11.5px; color:var(--dim); border:1px solid var(--line); background:var(--soft); border-radius:999px; padding:2px 10px; }
+
+  .pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; padding:1px 8px; border-radius:20px; font-weight:600; background:var(--hover); color:var(--dim); line-height:1.6; }
+  .pill:before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.9; }
+  .pill.done { background:var(--ok-soft); color:var(--ok); }
+  .pill.failed, .pill.stopped { background:var(--bad-soft); color:var(--bad); }
+  .pill.working, .pill.rendering, .pill.queued, .pill.checking, .pill.reviewing { background:var(--accent-soft); color:var(--accent-h); }
+  .pill.waiting_voice { background:var(--info-soft); color:var(--info); }
+  .pill.waiting_scenes { background:var(--warn-soft); color:var(--warn); }
+
+  /* ---------- job page */
+  #detail { min-height:calc(100vh - 140px); display:flex; flex-direction:column; padding:26px 28px; }
+  .empty { margin:auto; text-align:center; color:var(--dim); max-width:340px; }
+  .empty .egg { width:54px; height:64px; margin:0 auto 14px; border-radius:50% 50% 50% 50% / 58% 58% 42% 42%; border:2px solid var(--line2); position:relative; box-shadow:0 0 30px -6px rgba(167,139,250,.4); }
+  .empty .egg:before, .empty .egg:after { content:""; position:absolute; top:26px; width:7px; height:4px; background:var(--line3); border-radius:0 0 4px 4px; }
+  .empty .egg:before { left:13px; } .empty .egg:after { right:13px; }
+  .empty b { display:block; color:var(--ink); font-size:15px; margin-bottom:4px; }
+  .empty button { margin-top:16px; }
+
+  .dhead { display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  .dhead .tt { min-width:0; flex:1 1 300px; }
+  .dhead h3 { margin:0; font-size:23px; line-height:1.3; font-weight:800; letter-spacing:-.3px; overflow-wrap:anywhere; }
+  .dhead .meta { color:var(--dim); font-size:13px; margin-top:10px; display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center; }
+  .dhead .acts { display:flex; gap:8px; }
+  .dhead details.topic { margin-top:10px; border:0; background:transparent; }
+  .dhead details.topic summary { padding:2px 0; font-size:12.5px; }
+  .topic-full { white-space:pre-wrap; overflow-wrap:anywhere; max-height:300px; overflow:auto; font-size:13px; line-height:1.55; color:var(--dim); background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:6px; }
+
+  .steps { display:grid; grid-template-columns:repeat(6, 1fr); margin:28px 0 24px; padding:0; list-style:none; }
+  .step { position:relative; text-align:center; padding:0 4px; }
+  .step:before { content:""; position:absolute; top:14px; left:-50%; right:50%; height:2px; background:var(--line2); z-index:0; }
+  .step:first-child:before { display:none; }
+  .step.done:before, .step.now:before, .step.wait:before, .step.fail:before { background:linear-gradient(90deg,var(--ok),var(--ok)); }
+  .step .n { position:relative; z-index:1; width:30px; height:30px; border-radius:50%; margin:0 auto 8px; display:grid; place-items:center; font-size:12.5px; font-weight:700; background:var(--solid); border:2px solid var(--line2); color:var(--dim2); }
+  .step .l { font-size:12px; color:var(--dim2); line-height:1.3; }
+  .step.done .n { background:var(--ok); border-color:var(--ok); color:#06140d; }
+  .step.done .l { color:var(--dim); }
+  .step.now .n { background:var(--grad); border-color:transparent; color:#fff; animation:pulse 1.8s ease-in-out infinite; }
+  .step.now .l { color:var(--ink); font-weight:600; }
+  .step.wait .n { background:var(--info); border-color:var(--info); color:#fff; }
+  .step.wait .l { color:var(--info); font-weight:600; }
+  .step.fail .n { background:var(--bad); border-color:var(--bad); color:#fff; }
+  .step.fail .l { color:var(--bad); font-weight:600; }
+  /* the way back: the check found defects and the job returned to the scenes to fix them */
+  .step.fix:before { background:var(--ok); }
+  .step.fix .n { background:var(--fix); border-color:var(--fix); color:#fff; animation:pulsefix 1.8s ease-in-out infinite; }
+  .step.fix .l { color:var(--fix); font-weight:600; }
+  .step.back:before { background:repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 10px); }
+  .step.back .n { background:var(--solid); border-color:var(--accent); color:var(--accent-h); font-size:15px; }
+  .step.back .l { color:var(--accent-h); font-weight:600; }
+  .step .l small { display:block; font-size:11px; font-weight:500; margin-top:2px; opacity:.9; }
+  @keyframes pulsefix { 0%,100% { box-shadow:0 0 0 0 var(--pulse-fix); } 50% { box-shadow:0 0 0 7px transparent; } }
+  @keyframes pulse { 0%,100% { box-shadow:0 0 0 0 var(--pulse); } 50% { box-shadow:0 0 0 7px transparent; } }
+
+  .body { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:24px; flex:1; min-height:0; }
+  #now { background:var(--soft); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+  #now .big { font-size:15.5px; font-weight:600; display:flex; align-items:center; gap:10px; }
+  #now .big .okmark { width:20px; height:20px; border-radius:50%; background:var(--ok); color:#06140d; display:grid; place-items:center; font-size:12px; flex:0 0 auto; }
+  .spin { width:15px; height:15px; border-radius:50%; border:2px solid var(--line2); border-top-color:var(--accent); animation:spin .9s linear infinite; flex:0 0 auto; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #now .sub { color:var(--dim); font-size:12.5px; margin-top:6px; display:flex; gap:4px 16px; flex-wrap:wrap; }
+  #now .sub:empty { display:none; }
+  .bar { height:6px; background:var(--line); border-radius:6px; overflow:hidden; margin-top:12px; }
+  .bar b { display:block; height:100%; width:0; background:var(--grad); border-radius:6px; transition:width .6s; box-shadow:0 0 12px rgba(167,139,250,.8); }
+  .barlbl { display:flex; justify-content:space-between; font-size:12px; color:var(--dim); margin-top:6px; font-variant-numeric:tabular-nums; }
+
+  .sect { font-size:11.5px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:1.2px; margin:22px 0 8px; }
+  .feed { display:flex; flex-direction:column; max-height:44vh; overflow:auto; border:1px solid var(--line); border-radius:14px; background:rgba(0,0,0,.2); }
+  .feed:empty:before { content:"Hələ qeyd yoxdur."; display:block; padding:14px; font-size:13px; color:var(--dim2); }
+  .feed .it { display:flex; gap:12px; padding:7px 14px; font-size:13px; color:var(--dim); border-top:1px solid var(--line-soft); }
+  .feed .it:first-child { border-top:0; }
+  .feed .it:last-child { color:var(--ink); background:var(--soft); }
+  .feed .it .tm { flex:0 0 40px; color:var(--dim2); font-variant-numeric:tabular-nums; font-size:12px; padding-top:1px; }
+  .feed .it.err, .feed .it.err:last-child { color:var(--bad); background:var(--bad-soft); }
+  .cpu-warn { margin-top:10px; padding:9px 12px; border-radius:10px; background:var(--bad-soft); color:var(--bad); border:1px solid var(--bad); font-weight:600; font-size:13px; }
+  .feed .it.back, .feed .it.back:last-child { color:var(--accent-h); background:var(--accent-soft); font-weight:600; }
+  .feed .it.back span:last-child:before { content:"↺ "; }
+  details { margin-top:14px; border:1px solid var(--line); border-radius:14px; background:var(--soft); }
+  summary { cursor:pointer; color:var(--dim); font-size:13px; font-weight:600; padding:11px 14px; list-style:none; display:flex; align-items:center; gap:8px; }
+  summary::-webkit-details-marker { display:none; }
+  summary:before { content:"›"; font-size:16px; line-height:1; transition:transform .15s; display:inline-block; }
+  details[open] summary:before { transform:rotate(90deg); }
+  summary:hover { color:var(--ink); }
+  .plan { padding:0 14px 14px; display:flex; flex-direction:column; gap:12px; }
+  .plan-h { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; font-size:13px; }
+  .plan pre { margin:0; max-height:32vh; overflow:auto; white-space:pre-wrap; font:12px/1.45 Consolas, "Cascadia Mono", monospace; color:var(--ink); background:rgba(0,0,0,.3); border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .plan .muted { font-size:13px; color:var(--dim); }
+  .notes { max-height:30vh; overflow:auto; font-size:13px; color:var(--dim); white-space:pre-wrap; padding:0 14px 14px; }
+  .notes:empty:before { content:"Hələ qeyd yoxdur."; color:var(--dim2); }
+  .notes div + div { margin-top:8px; padding-top:8px; border-top:1px solid var(--line-soft); }
+
+  .side { display:flex; flex-direction:column; gap:10px; min-width:0; }
+  video { width:100%; max-height:72vh; aspect-ratio:9/16; background:#000; border-radius:16px; display:block; object-fit:contain; border:1px solid var(--line); box-shadow:0 20px 50px -20px rgba(139,92,246,.6); }
+  .phone { aspect-ratio:9/16; max-height:60vh; border-radius:16px; border:1.5px dashed var(--line2); display:grid; place-items:center; text-align:center; color:var(--dim2); font-size:13px; padding:24px; background:radial-gradient(circle at 50% 40%,rgba(139,92,246,.12),transparent 70%),var(--soft); }
+  .script { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:12px 14px; white-space:pre-wrap; font-size:13.5px; max-height:300px; overflow:auto; line-height:1.65; }
+  .tok { margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft); display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; font-size:12.5px; color:var(--dim); font-variant-numeric:tabular-nums; }
+  .tok b { font-size:15px; color:var(--ink); }
+  .tok .tk-l { color:var(--dim2); }
+  .tok.live b { background:var(--grad-text); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sheets img { cursor:zoom-in; }
+  /* frame viewer: a sheet full screen, wheel / buttons zoom, drag to move */
+  #zoom { position:fixed; inset:0; z-index:1000; background:rgba(8,6,14,.97); overscroll-behavior:contain; display:none; overflow:hidden; cursor:grab; user-select:none; }
+  #zoom.on { display:block; }
+  #zoom.drag { cursor:grabbing; }
+  #zWrap { position:absolute; left:0; top:0; transform-origin:0 0; --zs:1; }
+  #zoom img { display:block; max-width:none; image-rendering:auto; }
+  /* numbered frames: a label on every tile of a sheet; in the panel a click puts the frame into the notes */
+  .sh { position:relative; }
+  .sh img { display:block; width:100%; }
+  .sgrid { position:absolute; inset:0; display:grid; }
+  .sgrid .fr { all:unset; position:relative; cursor:pointer; box-sizing:border-box; border:1px solid rgba(255,255,255,.18); }
+  .sgrid .fr:hover { background:rgba(139,92,246,.22); border-color:#a78bfa; }
+  .sgrid .fr span { position:absolute; left:2px; top:2px; padding:0 4px; border-radius:5px; background:rgba(12,8,24,.78); color:#fff; font:600 9.5px/1.35 system-ui, sans-serif; white-space:nowrap; pointer-events:none; }
+  .sgrid .fr span small { font-weight:400; opacity:.8; margin-left:3px; font-size:inherit; }
+  .sh .zbtn { position:absolute; right:6px; bottom:6px; z-index:1; padding:3px 8px; font-size:12px; background:rgba(12,8,24,.75); color:#fff; border-color:rgba(255,255,255,.25); }
+  #zWrap .sgrid .fr { cursor:inherit; }
+  #zWrap .sgrid .fr span small { margin-left:calc(5px / var(--zs)); }
+  #zWrap .sgrid .fr:hover { background:none; border-color:rgba(255,255,255,.18); }
+  #zWrap .sgrid .fr span { font-size:calc(13px / var(--zs)); left:calc(4px / var(--zs)); top:calc(4px / var(--zs)); padding:calc(1px / var(--zs)) calc(6px / var(--zs)); border-radius:calc(5px / var(--zs)); }
+  #zoom .zbar { position:fixed; top:12px; right:12px; display:flex; gap:6px; z-index:2; padding:6px; border-radius:12px; background:rgba(22,17,34,.85); border:1px solid var(--line2); }
+  #zoom .zbar button { background:rgba(255,255,255,.08); color:#fff; border-color:rgba(255,255,255,.18); min-width:38px; }
+  #zoom .zbar button:hover { background:rgba(167,139,250,.3); }
+  #zoom .zhint { position:fixed; left:50%; bottom:12px; transform:translateX(-50%); white-space:nowrap; padding:4px 12px; border-radius:999px; background:rgba(22,17,34,.85); color:rgba(255,255,255,.65); font-size:12px; z-index:2; pointer-events:none; }
+  .sheets { display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow:auto; border:1px solid var(--line); border-radius:14px; padding:8px; background:rgba(0,0,0,.25); }
+  .sheets img { width:100%; border-radius:8px; border:1px solid var(--line); display:block; background:var(--bg); }
+  .script .tag { color:var(--info); font-size:12px; font-weight:600; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  .err-box { background:var(--bad-soft); border:1px solid var(--bad-line); color:var(--bad-ink); border-radius:12px; padding:11px 14px; margin-top:14px; font-size:13.5px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .ok-box { background:var(--grad-soft); border:1px solid var(--accent-line); border-radius:14px; padding:13px 15px; font-size:13.5px; }
+  .ok-box b { color:var(--accent-h); }
+  .side label { margin:8px 0 0; }
+
+  /* ---------- settings page */
+  .setgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start; }
+  .setgrid .card h4 { margin:0 0 14px; font-size:16px; font-weight:700; display:flex; align-items:center; gap:10px; }
+  .setgrid .card h4 .si { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--grad-soft); border:1px solid var(--accent-line); color:var(--accent-h); }
+  .acct { display:flex; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .acct #claudeState { flex:1; min-width:160px; }
+  .okc { color:var(--ok); font-weight:600; }
+  .lock { display:flex; align-items:center; gap:6px; }
+  .setfoot { display:flex; align-items:center; gap:10px; margin-top:18px; flex-wrap:wrap; }
+  .setfoot .sp { flex:1; }
+  #acctOut { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:18px; }
+
+  /* ---------- dialog */
+  dialog { backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); background:rgba(22,17,34,.96); color:var(--ink); border:1px solid var(--line2); border-radius:18px; width:min(600px, 94vw); max-height:92vh; padding:0; box-shadow:0 30px 80px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(167,139,250,.12); }
+  dialog::backdrop { background:rgba(5,3,10,.6); backdrop-filter:blur(3px); }
+  .dlg-h { display:flex; align-items:flex-start; gap:10px; padding:20px 22px 4px; }
+  .dlg-h h2 { margin:0; font-size:18px; }
+  .dlg-b { padding:0 22px; }
+  .dlg-f { display:flex; gap:8px; justify-content:flex-end; padding:16px 22px 20px; border-top:1px solid var(--line); margin-top:16px; background:rgba(0,0,0,.2); border-radius:0 0 18px 18px; }
+
+  /* ---------- responsive: the sidebar stays, it only gets narrower */
+  @media (max-width: 1280px) { .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 1180px) { .body { grid-template-columns:1fr; } .side { max-width:400px; } .newgrid, .setgrid { grid-template-columns:1fr; } }
+  @media (max-width: 900px) {
+    :root { --side:228px; }
+    .page { padding:18px 16px 28px; } .topbar { padding:12px 16px; }
+    #detail { padding:18px; }
+    .hero { padding:30px 24px; } .hero h3 { font-size:28px; }
+    .side { max-width:none; }
+    .topbar .chip span { max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  }
+  @media (max-width: 640px) {
+    :root { --side:190px; }
+    .steps { grid-template-columns:repeat(3, 1fr); row-gap:16px; }
+    .step:nth-child(4):before { display:none; }
+    .dhead h3 { font-size:19px; }
+    .stats { grid-template-columns:1fr; }
+    .topbar { flex-wrap:wrap; }
+  }
+</style>
+<style>
+#lastFour{grid-template-columns:repeat(4,minmax(0,1fr))}
+#lastFour .empty{grid-column:1/-1}
+.newgrid{grid-template-columns:minmax(0,1.45fr) minmax(370px,1fr);gap:18px}
+.idea{display:grid;gap:18px;min-width:0}
+.newgrid .card{padding:19px;min-width:0}
+.newgrid .card-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;gap:8px}
+.brief label{font:inherit;color:inherit;margin:0;cursor:text}
+.brief #topic{display:block;min-height:136px;resize:vertical;font-size:15px;line-height:1.55;padding:15px}
+#chosenStyle{font-size:12px;color:var(--accent-h);font-weight:600}
+#styles{grid-template-columns:repeat(auto-fit,minmax(min(100%,204px),1fr));gap:10px}
+#styles .style{display:grid;grid-template-columns:65px 1fr;grid-template-rows:auto 1fr;text-align:left;gap:3px 10px;padding:7px;align-items:start;min-height:96px}
+#styles img{grid-row:1/3;height:82px;align-self:center;border-radius:8px}
+#styles .nm{padding:4px 0 0;line-height:1.3}
+#styles .ds{padding:0 2px 4px 0}
+#styles .style.on:after{left:4px;top:4px}
+.setup .create{margin:0;padding:10px 16px;font-size:14px}
+.setup label{margin:12px 0 6px}
+.setup .lenc{padding:10px;min-width:0}
+.setup .ln1{font-size:14px}
+.setup .ln3{font-size:11px;margin-top:3px}
+#lengths:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media(min-width:1050px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1120px){#lastFour{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:970px){.newgrid{grid-template-columns:1fr}.idea{display:contents}.gallery{grid-row:3}}
+@media(max-width:600px){#lastFour{grid-template-columns:1fr}}
+</style><style>
+.channelIntro{display:flex;gap:18px;align-items:flex-start;padding:24px 30px;margin-top:18px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(115deg,#ff285513,transparent 55%),var(--panel,#181621)}
+.channelIntro svg{flex:none}
+.channelIntro h3{font-size:21px;letter-spacing:-.35px;margin:0 0 7px;line-height:1.4}
+.channelIntro p{color:var(--dim);line-height:1.6;font-size:14px;margin:0;max-width:92ch}
+.channelLinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.channelLinks button{border-radius:24px;padding:10px 18px}
+@media(max-width:900px){.channelIntro{padding:18px;gap:12px}.channelIntro h3{font-size:18px}.channelIntro svg{width:32px;height:25px}}
+</style><style>
+.smGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.smTile{display:block;text-decoration:none;color:var(--ink);height:100%;background:linear-gradient(130deg,#fe234610,transparent),#181620}
+.smTile:last-child{background:linear-gradient(130deg,#be40f51a,transparent),#181620}
+.smTile:hover{border-color:var(--accent);transform:translateY(-2px)}
+.smLogo{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(35deg,#ffad35,#ec2474,#863df4);color:white;margin-bottom:20px;font-size:20px}
+.smGrid p,.smPreview{font-size:14px;line-height:1.6;color:var(--dim);overflow-wrap:anywhere}
+.smGrid h3{margin:0;font-size:20px}
+.smTile b,.smBack{color:var(--accent-h);text-decoration:none}
+.smBack{display:inline-block;margin-bottom:18px}
+.smPreview{margin-top:16px;display:grid;place-items:center;background:#0b0a10;border-radius:16px;min-height:310px;overflow:hidden}
+.smPreview video{width:100%;max-height:60vh}
+#igPinBox button{margin-top:10px}
+#igCaption,#ttTitle{min-height:120px}
+.ttSet{border:0;padding:0;margin:18px 0 0}.ttSet legend{padding:0;font-size:12.5px;font-weight:600;color:var(--dim)}
+.ttSet label{align-items:center;gap:9px;margin:9px 0 0;font-size:14px;color:var(--ink)}.ttSet input{width:17px;height:17px;flex:none;accent-color:#8b5cf6}.ttSet input:disabled,.ttSet label:has(:disabled){opacity:.45}
+#ttAds{padding-left:26px}#ttTerms a{color:var(--accent-h)}
+.smGrid select{max-width:100%}
+@media(max-width:990px){.smGrid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.7L16.5 9"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo" aria-hidden="true"></div><h1>Video Studio<span class="pro">Pro</span></h1></div>
+    <button class="main newbtn" onclick="go('#/new')"><svg class="ico"><use href="#i-plus"/></svg>Yeni video</button>
+    <nav class="nav">
+      <a href="#/" data-nav="home"><svg class="ico"><use href="#i-home"/></svg>Ana səhifə</a>
+      <a href="#/library" data-nav="library" onclick="filter='all';listPage=1;if(page==='library')paintHome()"><svg class="ico"><use href="#i-film"/></svg>Kitabxana</a>
+      <a href="#/social" data-nav="social"><svg class="ico" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M9 11L15 6M9 13L15 18"/></svg>Sosial Media Studio</a>
+      <a href="#/settings" data-nav="settings"><svg class="ico"><use href="#i-gear"/></svg>Ayarlar</a>
+      <button type="button" onclick="openFolder()"><svg class="ico"><use href="#i-folder"/></svg>Videolar qovluğu</button>
+    </nav>
+    <div id="activeBox" hidden style="display:flex;flex-direction:column;gap:8px;min-height:0;flex:1">
+      <div class="side-h">Aktiv işlər<span class="count" id="jobCount"></span></div>
+      <div class="jobs" id="jobs"></div>
+    </div>
+  </aside>
+
+  <div class="mainc">
+    <div class="topbar">
+      <div><div class="crumb" id="crumb">Video Studio</div><h2 id="pageTitle">Ana səhifə</h2></div>
+      <div class="sp"></div>
+      <span id="chipC" class="chip" title="Ayarları aç" onclick="openSettings()"><i></i><span>Claude</span></span>
+      <span id="chipE" class="chip" title="Ayarları aç" onclick="openSettings()"><i></i><span>ElevenLabs</span></span>
+    </div>
+
+    <!-- page: home -->
+    <section class="page" data-page="home">
+      <div class="hero">
+        <div class="eyebrow">Avtomatik video studiyası</div>
+        <h3>Video yarat <span class="gt">· Şaquli və ya üfüqi</span></h3>
+        <p>Mövzunu yaz və vizual stili seç. Proqram ssenarini, səsi və səhnələri hazırlayır, keyfiyyəti yoxlayır və videonu birləşdirir.</p>
+        <div class="acts"><button class="main" onclick="go('#/new')">Yeni video yarat →</button><button onclick="go('#/settings')">Ayarlar</button></div>
+      </div>
+      <section class="channelIntro" aria-labelledby="channelHeading">
+        <svg width="44" height="32" viewBox="0 0 44 32" aria-hidden="true"><rect y="1" width="44" height="30" rx="8" fill="#ff1642"/><path fill="white" d="M18 9v14l12-7z"/></svg>
+        <div><h3 id="channelHeading">YouTube kanalınızı bir yerdən idarə edin</h3>
+        <p>YouTube-da ilk addımlarınızı atırsınız? Təcrübəniz olmasa belə, kanalınızı qoşub videolarınızı buradan paylaşa bilərsiniz. Süni intellektlə başlıq, açıqlama və üz qabığı hazırlayın. Baxış sayını, izlənmə müddətini və abunəçi artımını izləyin.</p>
+        <div class="channelLinks"><button class="main" onclick="go('#/youtube/channels')">YouTube kanalını qoş →</button><button onclick="go('#/youtube/stats')">Statistikaya bax →</button></div>
+        </div>
+      </section>
+      <div class="stats" id="stats"></div>
+      <div class="sech"><h3>Son hazırlanan videolar</h3><div class="ln"></div><button class="small" onclick="setFilter('all')">Hamısına bax →</button></div>
+      <div class="recent" id="lastFour"></div>
+    </section>
+    <section class="page" data-page="library" hidden>
+      <div class="sech" style="margin-top:0;flex-wrap:wrap"><h3>Bütün videolar</h3><span class="count" id="listCount"></span><div class="ln"></div><div class="seg filt" id="filt"></div></div>
+      <div class="recent" id="recent"></div>
+      <div class="pager" id="pager"></div>
+    </section>
+
+    <!-- page: new video -->
+    <section class="page" data-page="new" hidden>
+      <div class="newgrid">
+        <div class="idea">
+          <div class="card brief">
+            <div class="card-h"><h3><label for="topic">Video üçün prompt</label></h3><span class="hint" id="topicCount"></span></div>
+            <textarea id="topic" oninput="$('topicCount').textContent=this.value.length?this.value.length+' simvol':''" placeholder="Nə haqqında video yaratmaq istəyirsən? Mövzunu, personajları və əsas hadisələri təsvir et."></textarea>
+          </div>
+          <div class="card gallery">
+            <div class="card-h"><h3>Vizual stil</h3><span id="chosenStyle"></span></div>
+            <div class="styles" id="styles"></div>
+          </div>
+        </div>
+        <div class="card setup">
+          <div class="card-h"><h3>Video ayarları</h3><button class="main create" onclick="createJob()" title="Ctrl + Enter">Video yarat →</button></div>
+          <div class="err" id="newErr"></div>
+          <label>Dil</label>
+          <div class="seg langs" id="langs">
+            <button data-v="azerbaijani">Azərbaycan</button><button data-v="turkish">Türk</button><button data-v="english">İngilis</button><button data-v="russian">Rus</button>
+          </div>
+          <label>Müddət</label>
+          <div class="lens" id="lengths"></div>
+          <label>Format</label>
+          <div class="lens" id="orients"></div>
+          <div id="vectorBox" hidden>
+            <label for="vectorAudio">Səs</label>
+            <select id="vectorAudio"><option value="effects">Yerli effektlər · diktorsuz</option><option value="manual">Səs yazısını özüm yükləyəcəyəm</option></select>
+            <div class="hint">Claude Code animasiyanı kodla qurur. ElevenLabs tələb olunmur.</div>
+          </div>
+          <div id="voiceApi">
+            <label for="voice">Səs</label>
+            <div class="voice"><select id="voice"></select><button class="small" title="Dinlə" aria-label="Səsi dinlə" onclick="preview()">▶</button></div>
+          </div>
+          <div id="engineBox" hidden>
+            <label for="cartoonEngine">Kartun dünya • yaradılma üsulu</label>
+            <select id="cartoonEngine" onchange="engineHint()">
+              <option value="hybrid">Hibrid (sınaq)</option>
+              <option value="classic">Klassik</option>
+            </select>
+            <div class="hint" style="margin-top:6px" id="engineHint" aria-live="polite"></div>
+          </div>
+          <label for="promptMode">Prompt rejimi</label>
+          <select id="promptMode" onchange="paintStoryHint()">
+            <option value="auto">Avtomatik</option>
+            <option value="balanced">Balanslı</option>
+            <option value="exact">Dəqiq icra</option>
+          </select>
+          <div class="hint" id="modeHint" aria-live="polite" style="margin-top:6px"></div>
+          <label for="story">Hekayə üslubu</label>
+          <select id="story" onchange="paintStoryHint()">
+            <option value="rick">rick-clips-plan</option>
+            <option value="self">Özüm hazırlayacağam</option>
+          </select>
+          <div class="hint" id="storyHint" style="margin-top:6px"></div>
+          <div id="ytNew"><label for="ytTarget">YouTube · <a href="#/youtube" style="color:var(--accent-h)">Kanalları idarə et</a></label><select id="ytTarget" onchange="YT.change()"><option value="">YouTube-a göndərmə</option></select><div hidden id="ytAuto"><label>Yükləmə rejimi</label><select id="ytMode" onchange="YT.change(true)"></select><label>Görünürlük</label><select id="ytPrivacy" onchange="YT.change(true)"></select><label>Yayım</label><select id="ytWhen" onchange="YT.change(true)"><option value="now">Dərhal</option><option value="date">Planlı · Bakı vaxtı</option><option value="calendar">Kanal təqvimi</option></select><input id="ytDate" type="datetime-local" onchange="YT.change(true)" hidden><p id="ytInfo"></p><div hidden id="ytAgree"><label><input type="checkbox" id="ytConsent">Bu videonun avtomatik hazırlanmış başlıq və təsvirlə göstərilən kanala yüklənməsinə və seçilmiş qaydada yayımına icazə verirəm. YouTube şərtlərini qəbul edirəm və müəllif hüquqlarına riayət edirəm.</label></div></div></div>
+          <div class="hint" style="margin-top:14px">Hazırlanma müddətinə səs və kadr təsdiqi üçün gözləmə vaxtı da daxildir. Videonu yaratmaq üçün Ctrl + Enter düymələrini bas.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- page: one job -->
+    <section class="page" data-page="job" hidden>
+      <div class="card" id="detail"><div class="empty"><div class="egg"></div><b>Video seçilməyib</b>Soldan bir video seç və ya yenisini yarat.</div></div>
+    </section>
+
+    <!-- page: settings -->
+    <section class="page" data-page="social" hidden>
+<div class="smGrid">
+<a href="#/youtube/channels" class="card smTile"><span class="smLogo" style="background:#e01336">▶</span><h3>YouTube Studio</h3><p>Kanalları idarə edin, videoları hazırlayın və nəticələri izləyin.</p><b>YouTube Studio-ya keç →</b></a>
+<a href="#/instagram" class="card smTile" id="igTile" hidden><span class="smLogo"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="18" cy="6" r=".65"/></svg></span><h3>Instagram Reels</h3><p>Peşəkar hesabınızı qoşun, videonu seçin və paylaşmazdan əvvəl yoxlayın.</p><b>Instagram-a keç →</b></a>
+<a href="#/tiktok" class="card smTile"><span class="smLogo" style="background:#000"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><path d="M13 3v12.2a4.2 4.2 0 1 1-4.2-4.2M13 3c.3 3 2.400 5 5.500 5.200"/></svg></span><h3>TikTok</h3><p>Hesabınızı qoşun, videonu seçin və kimin görəcəyini özünüz təyin edin.</p><b>TikTok-a keç →</b></a>
+</div></section>
+<section class="page" data-page="instagram" hidden>
+<a class="smBack" href="#/social">← Sosial Media Studio</a>
+<div class="smGrid">
+<div><div class="card"><h3>Instagram hesabı</h3><p>Kontent yaradıcısı (Creator) və ya biznes hesabı ilə davam edin. Instagram və ya Facebook ilə daxil ola bilərsiniz, Facebook Səhifəsi lazım deyil. Giriş zamanı yalnız bir Instagram hesabı seçin. Şifrənizi yalnız rəsmi Meta giriş səhifəsində daxil edin.</p>
+<div id="igAccount">Bağlantı yoxlanılır…</div>
+<div id="igPinBox" hidden><label for="igPin">Brauzerdə göstərilən 6 rəqəmli kod</label><input id="igPin" oninput="if(this.value.length===6)IG.act('poll')" maxlength="6" inputmode="numeric" autocomplete="one-time-code"><button class="main" onclick="IG.act('poll')">Davam et</button> <button onclick="IG.act('cancel')">Ləğv et</button></div>
+<p role="status" id="igMsg"></p>
+<details><summary>Şəxsi hesabım var</summary><p>Instagram profilində ☰ menyusunu açın. Hesab növü və alətlər bölməsində peşəkar hesaba keçidi seçin. Peşəkar profil açıq olur. Məxfiliyi qorumaq istəyirsinizsə, ayrıca hesabdan istifadə edin.</p></details>
+</div>
+<div class="card" style="margin-top:16px"><h3>Reels hazırlayın</h3>
+<label for="igVideo">Kitabxanadan video seçin</label><select id="igVideo" onchange="IG.preview()"></select>
+<label for="igCaption">Açıqlama və həştəqlər</label><textarea maxlength="2200" id="igCaption" placeholder="Videonuzu bir neçə cümlə ilə təqdim edin…" oninput="$('igCount').textContent=this.value.length+' / 2200'"></textarea><small id="igCount">0 / 2200</small>
+<p>Video yalnız təsdiqinizdən sonra birbaşa Meta-ya ötürülür. Paylaşım açıq olacaq.</p>
+<button class="main block" id="igSend" disabled onclick="IG.publish()">Reels paylaş</button>
+</div></div>
+<div class="card"><h3>Önizləmə</h3><div class="smPreview" id="igPreview">Video seçin.</div><p>Reels üçün şaquli 9:16 formatı tövsiyə olunur. Fayl həddi 99 MB-dır.</p></div>
+</div></section>
+<section class="page" data-page="tiktok" hidden>
+<a class="smBack" href="#/social">← Sosial Media Studio</a>
+<div class="smGrid">
+<div><div class="card"><h3>TikTok hesabı</h3><p>Giriş TikTok-un rəsmi səhifəsində açılır. Şifrənizi yalnız orada daxil edin. İcazə verəndən sonra hesab özü qoşulacaq.</p>
+<div id="ttAccount">Bağlantı yoxlanılır…</div>
+<p role="status" id="ttMsg"></p></div>
+<div class="card" style="margin-top:16px"><h3>Videonu hazırlayın</h3>
+<label for="ttVideo">Kitabxanadan video seçin</label><select id="ttVideo" onchange="TT.preview()"></select>
+<label for="ttTitle">Açıqlama və həştəqlər</label><textarea maxlength="2200" id="ttTitle" placeholder="Videonuzu bir neçə cümlə ilə təqdim edin…" oninput="$('ttCount').textContent=this.value.length+' / 2200'"></textarea><small id="ttCount">0 / 2200</small>
+<label for="ttPrivacy">Videonu kim görə bilər</label><select id="ttPrivacy" onchange="TT.check()"><option value="">Əvvəlcə hesabı qoşun</option></select>
+<fieldset class="ttSet"><legend>İcazə verin</legend>
+<label><input type="checkbox" id="ttComment">Şərh</label><label><input type="checkbox" id="ttDuet">Duet</label><label><input type="checkbox" id="ttStitch">Stitch</label></fieldset>
+<fieldset class="ttSet"><legend>Məzmun haqqında</legend>
+<label><input type="checkbox" id="ttAi" checked>Süni intellektlə yaradılıb</label>
+<label><input type="checkbox" id="ttAd" onchange="TT.check()">Video məhsul, xidmət və ya brend tanıdır</label>
+<div id="ttAds" hidden><label><input type="checkbox" id="ttOrganic" onchange="TT.check()">Öz brendim</label><label><input type="checkbox" id="ttBrand" onchange="TT.check()">Başqa brendlə ödənişli əməkdaşlıq</label><p id="ttAdNote"></p></div></fieldset>
+<p id="ttTerms"></p>
+<button class="main block" id="ttSend" disabled onclick="TT.publish()">TikTok-da paylaş</button>
+<p>Video yalnız təsdiqinizdən sonra birbaşa TikTok-a göndərilir. Emaldan sonra profildə görünməsi bir neçə dəqiqə çəkə bilər.</p>
+</div></div>
+<div class="card"><h3>Önizləmə</h3><div class="smPreview" id="ttPreview">Video seçin.</div><p id="ttLong" role="status"></p></div>
+</div></section>
+<section class="page" data-page="youtube" hidden><a class="smBack" href="#/social">← Sosial Media Studio</a>
+<style>
+#yt{max-width:1240px;margin:auto}
+#yt .ytbar,#ytNew .ytbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#yt .box,#ytNew{border:1px solid var(--line2);border-radius:18px;background:var(--panel);padding:20px;margin:14px 0}
+#yt .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:12px 18px}
+#yt .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+#yt .tabs button{border-radius:30px}
+#yt .on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-h)}
+#yt h2,#yt h3{margin:0 0 8px}
+#yt p,#ytNew p{color:var(--dim);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#yt label,#ytNew label{display:block;margin:6px 0;font-size:13px}
+#yt input:not([type=checkbox]),#yt textarea,#yt select,#ytNew select{width:100%;min-width:0;background:#191525;border:1px solid var(--line2);border-radius:10px;color:var(--ink);padding:10px;font:inherit;font-size:14px}
+#yt textarea{min-height:90px;resize:vertical}
+#yt input[type=checkbox],#ytNew input{width:16px;height:16px;accent-color:#a78bfa;vertical-align:middle;margin-right:6px}
+#yt button{white-space:normal;min-height:34px}
+#yt .badge{border-radius:9px;background:#312547;color:#decaff;padding:5px 10px;font-size:12px}
+#yt .warn,#ytNew .warn{color:#ffc089}
+#yt a{color:#c7b1ff;text-decoration:underline;cursor:pointer}
+#yt .item{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#yt .item strong{flex:1;min-width:145px}
+#yt details{padding:12px 0}
+#yt summary{cursor:pointer;font-weight:600}
+#yt .yttop{background:linear-gradient(120deg,#29203d,#18131f);padding:20px;border:1px solid var(--line);border-radius:20px}
+#ytMsg{position:sticky;top:8px;z-index:4;white-space:pre-wrap;background:#33204b;border-radius:12px;color:white}
+#ytMsg:not(:empty){padding:12px}
+#yt .accentRow{display:flex;align-items:center;gap:10px}
+#yt #yt_color{appearance:none;display:block;flex:0 0 82px;width:82px;height:46px;padding:3px;border-radius:11px;border:1px solid #ffffff52;background:#191525;cursor:pointer}
+#yt #yt_color::-webkit-color-swatch-wrapper{padding:0}
+#yt #yt_color::-webkit-color-swatch{border:none;border-radius:7px}
+#yt #yt_hex{height:46px;font:600 15px monospace;letter-spacing:1px;text-transform:uppercase}
+#yt #yt_hex[aria-invalid=true]{border-color:#ff746e}
+#yt .accentSet{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:12px 2px 8px}
+#yt .accentSet button{position:relative;width:100%;padding:0;min-height:28px;height:30px;border-radius:8px;background:var(--sw);border:1px solid #ffffff30;box-shadow:none}
+#yt .accentSet button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}
+#yt .accentSet button[aria-pressed=true]::after{content:"✓";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:#151020de;color:white;width:18px;height:18px;border-radius:50%;font:bold 13px Arial}
+#yt .accentSet button:focus-visible,#yt #yt_color:focus-visible{outline:3px solid #c3aaff;outline-offset:3px}
+#yt .ytChannelRow{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px;margin:14px 0;background:linear-gradient(110deg,#29223d,#201c2d);border:1px solid #433954;border-radius:16px}
+#yt .ytIdentity{display:flex;gap:12px;align-items:center;flex:1 1 240px;min-width:0}
+#yt .ytIdentity>div{min-width:0;overflow-wrap:anywhere}
+#yt .ytIdentity strong{display:block;font-size:16px;line-height:1.4}
+#yt .ytIdentity small{display:block;color:#c5bfd6;margin-top:3px}
+#yt .ytAvatar{display:grid;place-items:center;position:relative;flex:0 0 46px;height:46px;border-radius:50%;background:#6335ac;font-size:20px;font-weight:700}
+#yt .ytAvatar img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+#yt .ytActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#yt .ytActions button:last-child{color:#ffb4bc}
+#yt .ytChannelRow .badge{color:#a3efcb;background:#183937}
+#yt .grid>*{min-width:0;max-width:100%}
+#yt .grid{align-items:start}
+#yt .grid>.box{margin:0;align-self:stretch}
+#yt .box>select,#yt .box>textarea,#yt .box>input{margin-bottom:12px}
+#yt .box>button,#yt details>button,#yt .grid button.small{margin:8px 8px 4px 0}
+#yt details{margin:12px 0;padding:14px;overflow-wrap:anywhere}
+#yt input[type=file]{text-overflow:ellipsis}
+#yt input[type=file]::file-selector-button{border:0;border-radius:6px;background:#44345f;color:#fff;padding:6px 10px;margin-right:8px;cursor:pointer}
+#yt label:has(input[type=checkbox]),#ytNew label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:9px;line-height:1.55;margin:12px 0}
+#yt input[type=checkbox],#ytNew input[type=checkbox]{flex:0 0 16px;margin:2px 0 0;padding:0}
+#yt .grid label{line-height:1.45}
+#yt .grid .ytLong{grid-column:1/-1}
+#yt #yt_rules,#yt #yt_desc{min-height:158px;line-height:1.55}
+#yt #yt_slots{min-height:180px}
+#yt .ytSub{grid-column:1/-1;border-top:1px solid var(--line2);padding-top:16px;margin:8px 0 0;font-size:16px}
+#yt .ytbar,#yt .tabs{row-gap:10px}
+#yt select,#ytNew select{text-overflow:ellipsis}
+#ytNew{padding:14px;background:var(--panel2);min-width:0}
+#ytNew label{margin:10px 0 6px}
+#ytNew>label:first-child{margin-top:0}
+#ytNew #ytDate{margin-top:8px;min-width:0}
+#ytInfo{white-space:pre-line}
+#ytPanel,#ytNew,#ytStats,#ytReach{overflow-wrap:anywhere}
+#ytMsg{top:68px}
+#yt .ytMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(174px,100%),1fr));gap:10px;margin:18px 0}
+#yt .ytMetrics button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:14px;color:var(--dim);min-width:0;text-align:left}
+#yt .ytMetrics strong{font-size:24px;color:var(--ink)}
+#yt .ytMetrics small,#yt .ytRank small{font-size:11px;color:#bfb9d0}
+#yt .ytMetrics button[aria-pressed=true]{border-color:#a78bfa;background:var(--accent-soft);color:#eee8ff}
+#yt .ytPeriod select{flex:1 1 220px;min-width:0}
+#yt .ytTrend{margin-top:18px;padding:16px;border-radius:15px;background:#141221;border:1px solid var(--line2)}
+#ytPlot{display:block;width:100%;cursor:crosshair;overflow:visible}
+#ytPlot text{fill:#bfb9d0;font:12px 'Segoe UI'}
+#ytPoint{color:#62dfcb;font-variant-numeric:tabular-nums}
+#yt .ytFrames{display:flex;gap:10px;flex-wrap:wrap}
+#yt .ytFrames figure{margin:12px 0 0;width:min(28%,148px);text-align:center;font-size:12px}
+#yt .ytFrames img{display:block;width:100%;border-radius:10px;margin-bottom:7px}
+#yt .ytFrames figure:first-child img{outline:2px solid var(--accent)}
+#yt .ytTrack{background:#392f4b;border-radius:10px;margin:8px 0;height:7px;overflow:hidden}
+#yt .ytTrack i{display:block;height:100%;background:linear-gradient(90deg,#9165f3,#67d7be);border-radius:10px}
+#yt .ytRank{margin:16px 0}
+#yt .ytCover{display:block;margin:6px 0 16px}
+#yt .grid:has(#yt_mode),#yt .grid:has(#yt_privacy),#yt .grid:has(#yt_rules){grid-template-columns:repeat(2,minmax(0,1fr))}
+#yt .ytGuide{border-color:var(--accent)}
+#yt .ytGuide ol{margin:10px 0 16px;padding-left:22px;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+#yt .ytGuide li{margin:6px 0}
+#yt .ytGuide .ytbar{margin-top:14px}
+#yt .ytSteps{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 16px}
+#yt .ytSteps button{border-radius:30px;font-size:12px}
+#yt{container-type:inline-size}
+@container(max-width:650px){
+ #yt .grid,#yt .grid:has(#yt_mode),#yt .grid:has(#yt_privacy),#yt .grid:has(#yt_rules){grid-template-columns:minmax(0,1fr)}
+ #yt .box,#yt .yttop,#yt .ytChannelRow{padding:13px}
+ #yt .tabs button{padding:8px 10px}
+ #yt .ytIdentity{flex-basis:100%}
+ #yt .wide{min-width:0}
+}
+#yt .ytCover{max-width:100%;width:300px;border-radius:12px}
+#yt img.avatar{width:42px;height:42px;border-radius:50%}
+#yt .wide{flex:1;min-width:180px}
+</style>
+<div id="yt">
+<div class="yttop"><div class="ytbar"><svg width="42" height="32" viewBox="0 0 42 32"><rect y="2" width="42" height="28" rx="8" fill="#f13546"/><path d="M17 9L29 16L17 23Z" fill="white"/></svg><div class="wide"><h2>YouTube Studio</h2><div class="hint">Video Studio Pro · Kanal və yayım idarəetməsi</div></div><div id="ytCount"></div></div></div>
+<div id="ytGuide"></div>
+<div class="tabs" id="ytTabs"></div><div id="ytMsg" role="status"></div>
+<div id="ytPanel"></div>
+<p>Bu bölmə YouTube API xidmətlərindən istifadə edir. <a onclick="YT.link('terms')">YouTube şərtləri</a> · <a onclick="YT.link('google')">Google məxfilik siyasəti</a> · <a onclick="YT.link('permissions')">Google icazələri</a></p>
+<details><summary>Məlumatlardan istifadə</summary><p>Video Studio Pro kanal profilini, növbəni və media materiallarını kompüterdə saxlayır. Google açarları Windows DPAPI ilə qorunur. Seçilmiş videonun ssenarisi və kanalın SEO qaydaları yalnız SEO aktivdirsə Claude Code-a ötürülür. Yükləməyə icazə verdikdə video və seçilmiş məlumatlar YouTube-a göndərilir. Analitika yalnız sorğu zamanı göstərilir. Kanalı ayırmaq Google icazəsini ləğv edir və yerli kanal məlumatlarını, növbəni silir. YouTube-da olan videolar qalır. Google hesabından da icazəni ləğv edə bilərsiniz.</p></details>
+</div></section>
+<section class="page" data-page="settings" hidden>
+      <div class="hint" style="margin:0 0 16px">Hesablarını bağla. İstədiyin vaxt dəyişə bilərsən.</div>
+      <div class="setgrid">
+        <div class="card">
+          <h4><span class="si"><svg class="ico"><use href="#i-spark"/></svg></span>Claude</h4>
+          <div class="seg" id="segClaude"><button data-v="account" onclick="setMode('claude','account')">Claude hesabı ilə</button><button data-v="api" onclick="setMode('claude','api')">API açarı ilə</button></div>
+          <div id="claudeAccount">
+            <div class="acct"><div id="claudeState" class="hint">Yoxlanılır…</div>
+              <button class="main small" id="btnLogin" onclick="claudeLogin()">Claude hesabına gir</button><button class="small danger" id="btnLogout" onclick="claudeLogout()">Çıx</button></div>
+            <div class="hint" style="margin-top:12px">Giriş pəncərəsi və brauzer açılır, claude.ai-da öz hesabınla daxil olursan. Proqram şifrəni və tokeni görmür. Pro, Max və ya Ultra abunəsi lazımdır.</div>
+          </div>
+          <div id="claudeApi">
+            <label for="anthropicKey">Anthropic API açarı · <a href="#" onclick="openLink('console');return false">açar yarat</a></label>
+            <input id="anthropicKey" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+            <label for="budgetUsd">Bir video üçün büdcə limiti ($)</label><input id="budgetUsd" type="number" min="3" max="200" step="1">
+          </div>
+        </div>
+        <div class="card">
+          <h4><span class="si"><svg class="ico"><use href="#i-mic"/></svg></span>ElevenLabs</h4>
+          <div class="seg" id="segEleven"><button data-v="account" onclick="setMode('eleven','account')">ElevenLabs hesabı ilə</button><button data-v="api" onclick="setMode('eleven','api')">API açarı ilə</button></div>
+          <div id="elevenAccount">
+            <div class="acct"><div class="hint" style="flex:1;min-width:160px">Səsi öz ElevenLabs hesabınla səsləndirirsən.</div>
+              <button class="main small" onclick="openLink('elevenLogin')">ElevenLabs hesabına gir</button></div>
+            <div class="hint" style="margin-top:12px">Hər videoda emosiya teqli səsləndirmə mətni hazırlanır. Onu <a href="#" onclick="openLink('eleven');return false">elevenlabs.io</a>-da səsləndirib faylı yükləyirsən, qalanını proqram edir.</div>
+          </div>
+          <div id="elevenApi">
+            <label for="elevenKey">ElevenLabs API açarı · <a href="#" onclick="openLink('elevenKeys');return false">hesabına gir və açar yarat</a></label>
+            <input id="elevenKey" placeholder="sk_..." autocomplete="off" spellcheck="false">
+            <label for="elevenModel">Model</label>
+            <select id="elevenModel"><option value="eleven_v3">Eleven v3 (emosiya teqləri ilə)</option><option value="eleven_multilingual_v2">Multilingual v2</option></select>
+            <div class="hint" style="margin-top:6px">Açarı yaradanda Text to Speech və Voices icazələrini ver.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card setfoot">
+        <div class="hint lock">🔒 Açarlar yalnız bu kompüterdə saxlanır.</div>
+        <div class="sp"></div>
+        <div class="err" id="setErr"></div>
+        <button onclick="closeSettings()">Geri</button><button class="main" onclick="saveSettings()">Yadda saxla</button>
+      </div>
+      <div class="card" id="acctOut" style="display:none">
+        <span class="hint">Bu kompüterdə hesabdan çıx (yenidən giriş tələb olunacaq).</span>
+        <button class="small danger" onclick="logoutAccount()">Hesabdan çıx</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<dialog id="delDlg" style="width:min(440px, 94vw)">
+  <div class="dlg-h"><div style="flex:1"><h2>Videonu sil</h2><div class="hint" id="delTitle" style="overflow-wrap:anywhere"></div></div>
+    <button class="ghost small" aria-label="Bağla" onclick="delDlg.close()">✕</button></div>
+  <div class="dlg-b">
+    <div class="hint">İş siyahıdan silinəcək, onun gedişat qeydləri və iş faylları da (ssenari, səs, səhnələr, yoxlama kadrları) silinəcək. Bunu geri qaytarmaq olmur.</div>
+    <label class="delopt" id="delVideosRow"><input type="checkbox" id="delVideos"> Hazır videonu (mp4) da "Videolar" qovluğundan sil</label>
+    <div class="err" id="delErr"></div>
+  </div>
+  <div class="dlg-f"><button onclick="delDlg.close()">Ləğv et</button><button class="delgo" id="delGo" onclick="doDelete()">Sil</button></div>
+</dialog>
+
+<div id="zoom" onwheel="zWheel(event)" onpointerdown="zDown(event)" ondblclick="zDbl(event)">
+  <div id="zWrap"><img id="zImg" alt="kadrlar" draggable="false"><div id="zGrid"></div></div>
+  <div class="zbar"><button class="small" onclick="zStep(1/1.4)" title="Kiçilt">−</button><button class="small" onclick="zFit()" title="Ekrana sığdır">Sığdır</button><button class="small" onclick="z1()" title="Həqiqi ölçü">1:1</button><button class="small" onclick="zStep(1.4)" title="Böyüt">+</button><button class="small" onclick="closeZoom()" title="Bağla (Esc)">✕</button></div>
+  <div class="zhint">Təkər: yaxınlaşdır · sürüşdür: hərəkət · iki klik: böyüt / sığdır · Esc: bağla</div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let cfg = {}, voices = [], jobs = [], sel = null, es = null, audio = null, modes = {}, claudeSt = {}, lang = 'azerbaijani', tick = null, jobsLoaded = false;
+const api = async (p, o = {}) => { const r = await fetch(p, { headers: { 'Content-Type': 'application/json' }, ...o, body: o.body ? JSON.stringify(o.body) : undefined }); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ST = { queued: 'növbədə', working: 'işləyir', waiting_voice: 'səs gözlənilir', waiting_scenes: 'kadr təsdiqi', checking: 'yoxlanılır', reviewing: 'yoxlanılır', rendering: 'render', done: 'hazır', failed: 'xəta', stopped: 'dayandırıldı' };
+const STEPS = [['research', 'Araşdırma və ssenari'], ['voice', 'Səs'], ['scenes', 'Səhnələr və effektlər'], ['check', 'Keyfiyyət yoxlaması'], ['render', 'Render'], ['done', 'Hazır']];
+const LANG = { azerbaijani: 'Azərbaycan', turkish: 'Türk', english: 'English', russian: 'Русский' };
+// the styles: picture, name and one line; /api/styles says whether each is set up and its length range
+const canvasStyle = id=>id==='vector'||id==='board'||id==='poly'||id==='history'||id==='comic'||id==='pixel'||id==='a8';
+const STYLE_INFO = {
+  yumurta: { name: 'Yumurta başlılar', img: '/img/style-yumurta.jpg', desc: 'Ağ yumurta başlar, gecə işığı, mürəkkəb xətləri' },
+  cartoon: { name: 'Kartun dünya', img: '/img/style-cartoon.jpg', desc: '2D personajlar rəngli 3D dünyada' },
+  comic: { name: 'Hərəkətli komiks', img: '/img/style-comic.jpg', desc: 'Hərəkətli panellər, danışıq buludları və dramatik keçidlər' },
+  pixel: { name: 'Piksel dünyası', img: '/img/style-pixel.jpg', desc: '16-bit piksel animasiyası, qatlı mənzərələr və retro effektlər' },
+  a8: { name: 'A8-Studio Ghibli', img: '/img/style-a8.jpg', desc: 'Quaş fonlar, incə xətli fiqurlar və işıq-kölgə • Lokal A8' },
+  history: { name: 'Tarixi xəritələr', img: '/img/style-history.jpg', desc: 'Dövrlər, marşrutlar, şəhərlər və hərəkətli xəritələr' },
+  poly: { name: 'Low Poly 3D dünya', img: '/img/style-poly.jpg', desc: 'Həndəsi 3D modellər, işıq, kölgə və hərəkətli kamera' },
+  board: { name: 'Ağ lövhə', img: '/img/style-board.jpg', desc: 'Marker, əl yazısı və addım-addım çəkilən sxemlər' },
+  vector: { name: 'Rəngli vektor', img: '/img/style-vector.jpg', desc: 'Canlı rənglər, axıcı hərəkət və qatlı illüstrasiyalar' },
+  siluet: { name: 'Siluet', img: '/img/style-siluet.jpg', desc: '9:16 və 16:9 · qara siluet adamlar, isti işıq, "nə olsaydı" filmi', wide: true },
+};
+let styles = [{ id: 'yumurta', seconds: [30, 65, 45], ready: true }, { id: 'cartoon', seconds: [50, 70, 60], ready: true }], style = 'yumurta';
+const styleOfJob = j => (STYLE_INFO[j.style] ? j.style : 'yumurta');
+async function loadStyles() { try { styles = await api('/api/styles'); } catch {} paintStyles(false); }
+function engineHint(){
+  $('engineBox').hidden=style!=='cartoon';
+  $('engineHint').textContent=$('cartoonEngine').value==='classic'?'Əvvəlki üsul. Dekor və animasiya ayrı sessiyalarda hazırlanır.':'Hazır funksiyalar və səhnəyə uyğun xüsusi kod. Əvvəlki üsula qayıtmaq üçün Klassik seç.';
+}
+function paintStyles(changed) {
+  if(changed && !canvasStyle(style) && cfg.elevenMode==='api' && cfg.hasEleven && !voices.length)loadVoices();
+  $('vectorBox').hidden=!canvasStyle(style);
+  $('voiceApi').hidden=canvasStyle(style);
+  engineHint();
+  $('chosenStyle').textContent=STYLE_INFO[style]?.name||style;
+  $('styles').innerHTML = styles.map(s => { const i = STYLE_INFO[s.id] || { name: s.name, img: '', desc: '' };
+    return `<button type="button" class="style ${s.id === style ? 'on' : ''} ${s.ready ? '' : 'off'}" data-v="${s.id}" aria-pressed="${s.id === style}" title="${esc(i.desc||i.name)}">
+      <img src="${i.img}" alt="${esc(i.name)} stilindən kadr" loading="eager"><span class="nm">${esc(i.name)}</span><span class="ds">${s.ready ? esc(i.desc) : 'Bu kompüterdə qurulmayıb (QURASDIR.bat)'}</span></button>`; }).join('');
+  document.querySelectorAll('#styles .style').forEach(b => b.onclick = () => { style = b.dataset.v; paintStyles(true); });
+  paintOrients(); paintLengths();
+}
+// the picture format: only the formats the chosen style can make are offered (/api/styles `orients`)
+const ORIENTS = {
+  portrait: { name: 'Şaquli 9:16', sub: '1080×1920 · Shorts, Reels, TikTok' },
+  landscape: { name: 'Üfüqi 16:9', sub: '1920×1080 · YouTube videosu' },
+};
+let orientation = 'portrait';
+const orientsOf = id => { const s = styles.find(x => x.id === id); return (s && s.orients) || (canvasStyle(id) ? ['portrait','landscape'] : id === 'siluet' ? ['landscape','portrait'] : ['portrait']); };
+function paintOrients() {
+  const ok = orientsOf(style); if (!ok.includes(orientation)) orientation = ok[0];
+  $('orients').innerHTML = Object.entries(ORIENTS).map(([k, O]) => { const can = ok.includes(k);
+    return `<button type="button" class="lenc ${k === orientation ? 'on' : ''}" aria-pressed="${k === orientation}" ${can ? `onclick="orientation='${k}';paintOrients()"` : 'disabled style="opacity:.45;cursor:not-allowed"'}>
+    <span class="ln1">${O.name}</span><span class="ln2">${O.sub}</span>${can ? '' : '<span class="ln3 slow">Bu stildə yoxdur</span>'}</button>`; }).join('');
+}
+// the two lengths (2.4): short 20-30 s (never past 30 s, tolerated to 35 s) and long 50-60 s; the time is a rough
+// estimate measured on past jobs (it includes the waits for the voice and the frame approval)
+const LENGTHS = {
+  demo:{name:'10 saniyə',sub:'Sınaq · diktorsuz',time:'10 s video',target:10,from:10,to:10},
+  short: { name: '20–30 saniyə', sub: 'Qısa video', time: 'təxminən 40–70 dəqiqə', from: 20, to: 30, hard: 35, target: 25 },
+  long: { name: '50–60 saniyə', sub: 'Standart video', time: 'təxminən 1,5–3,5 saat', from: 50, to: 60, hard: 0, target: 55, slow: true },
+};
+const WPS = { azerbaijani: 2.7, turkish: 2.7, english: 3.6, russian: 3.0 };
+let length = 'long';
+function paintLengths() {
+  if(!canvasStyle(style)&&length==='demo')length='short';
+  $('vectorAudio').disabled=length==='demo';
+  if(length==='demo')$('vectorAudio').value='effects';
+  $('lengths').innerHTML = Object.entries(LENGTHS).filter(([k])=>k!=='demo'||canvasStyle(style)).map(([k, L]) => `<button type="button" class="lenc ${k === length ? 'on' : ''}" aria-pressed="${k === length}" onclick="length='${k}';paintLengths()">
+    <span class="ln1">${L.name}</span><span class="ln2">${L.sub}</span><span class="ln3 ${L.slow ? 'slow' : ''}">⏱ ${L.time}</span></button>`).join('');
+}
+// a job's word budget (the server sends job.words; same rule here for the live counter)
+const budgetOf = j => j.words || (j.length === 'short' ? (w => ({ target: Math.round(25 * w), max: Math.floor(30 * w * .9), hard: Math.floor(35 * w * .9), wps: w }))(WPS[j.language] || 2.7) : null);
+const countWords = t => (String(t || '').replace(/\[[^\]\n]{1,40}\]/g, ' ').match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || []).length;
+const fsec1 = s => (Math.round(s * 10) / 10).toString().replace('.', ',');
+function paintWordCount(j) {
+  const el = $('wcount'), ta = $('voiceEdit'); if (!el || !ta || !j) return true;
+  const b = budgetOf(j), n = countWords(ta.value), w = b?.wps || WPS[j.language] || 2.7, sec = n / w / .9;
+  if (!b || j.length !== 'short') { el.className = 'wcount'; el.textContent = `${n} söz ≈ ${fsec1(sec)} san`; return true; }
+  const cls = n > b.hard ? 'bad' : n > b.max ? 'warn' : 'ok';
+  el.className = 'wcount ' + cls;
+  el.textContent = `${n} söz ≈ ${fsec1(sec)} san · 30 san üçün ən çox ${b.max} söz` + (cls === 'bad' ? ` — 35 san limitini keçir, qısalt` : cls === 'warn' ? ' — 30-u keçir (35-ə qədər icazə var)' : '');
+  return cls !== 'bad';
+}
+const curJob = () => jobs.find(x => x.id === sel);
+const busyOf = j => ['queued', 'working', 'checking', 'reviewing', 'rendering'].includes(j.status);
+const pctOf = j => { const i = Math.max(0, STEPS.findIndex(s => s[0] === (j.phase || 'research'))); if (j.status === 'done') return 100; const base = i / 5 * 100; return j.status === 'rendering' ? 80 + (j.progress || 0) * 20 : Math.min(base + 6, 95); };
+const dur = ms => { const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} saat ${m} dəq` : m ? `${m} dəq ${s % 60} san` : `${s} san`; };
+// a long prompt as topic: the heading and the list show its first sentence; the whole text stays one click away
+const shortTitle = t => {
+  const s = String(t || '').trim(), line = s.split(/\n/)[0].trim(), dot = line.search(/[.!?](\s|$)/);
+  let h = dot > 15 && dot < 110 ? line.slice(0, dot + 1) : line;
+  if (h.length > 100) h = h.slice(0, 100).replace(/\s+\S*$/, '') + '…';
+  return h;
+};
+const clock = t => new Date(t).toLocaleTimeString('az', { hour: '2-digit', minute: '2-digit' });
+
+// ---------- pages: hash routes #/ (home), #/new, #/job/<id>, #/settings; the browser's back button walks them
+async function readyVideos(){
+ const list=await api('/api/jobs')
+ return '<option value="">Video seçin…</option>'+list.filter(j=>j.status==='done'&&j.video).sort((a,b)=>new Date(b.created)-new Date(a.created)).map(j=>'<option value="'+esc(j.id)+'">'+esc(shortTitle(j.topic))+' · '+new Date(j.created).toLocaleDateString('az')+'</option>').join('')
+}
+const IG=(()=>{
+ let state={},timer,working=false
+ const btn=(op,label)=>'<button class="main" onclick="IG.act(\''+op+'\')">'+label+'</button>'
+ function draw(x){
+  state=x
+  $('igPinBox').hidden=!x.pending||x.auto
+  $('igAccount').innerHTML=x.pending?(x.auto?'<p>Brauzerdə girişi tamamlayın. Hesab özü qoşulacaq.</p>'+btn('cancel','Ləğv et'):'Instagram-da girişi tamamlayın.'):!x.configured?'<p class="warn">Instagram bağlantısı hələ aktivləşdirilməyib. Videonu seçib önizləməyə baxa bilərsiniz.</p>':x.name?'<h3>@'+esc(x.name)+'</h3>'+(x.expired?btn('login','Yenidən qoş'):'Hesab qoşulub')+' '+btn('disconnect','Əlaqəni kəs'):btn('login','Instagram ilə qoşul →')
+  $('igMsg').textContent=[x.stage,x.warning].filter(Boolean).join(' ')
+  $('igSend').disabled=working||!x.configured||!x.name||x.expired||x.busy||!$('igVideo').value
+  clearTimeout(timer)
+  if((x.busy||x.pending&&x.auto)&&page==='instagram')timer=setTimeout(refresh,2500)
+ }
+ async function refresh(){try{draw(await api('/api/instagram'))}catch(e){$('igMsg').textContent=e.message}}
+ async function act(op,extra={}){
+  if(working)return
+  if(op==='disconnect'&&!confirm('Bu kompüterdə Instagram bağlantısı kəsilsin?'))return
+  if(op==='poll'&&!/^\d{6}$/.test($('igPin').value)){$('igMsg').textContent='6 rəqəmli kodu daxil edin.';return}
+  working=true;$('igSend').disabled=true;$('igMsg').textContent='Gözləyin…'
+  if(op==='publish')timer=setTimeout(refresh,2000)
+  let error=''
+  try{state=await api('/api/instagram',{method:'POST',body:{op,pin:$('igPin').value,...extra}});$('igPin').value=''}
+  catch(e){error=e.message;await refresh()}
+  finally{working=false;draw(state);if(error)$('igMsg').textContent=error}
+ }
+ function preview(){
+  const j=jobs.find(x=>x.id===$('igVideo').value)
+  $('igPreview').innerHTML=j?'<video controls preload="metadata" src="/videos/'+encodeURIComponent(j.video)+'"></video>':'Video seçin.'
+  draw(state)
+ }
+ function publish(){
+  const j=jobs.find(x=>x.id===$('igVideo').value)
+  if(!j||!state.name||working)return
+  const caption=$('igCaption').value
+  if(confirm('@'+state.name+' hesabında bu video hamıya açıq paylaşılacaq.\n'+j.video+'\n'+caption.slice(0,180)+'\nPaylaşımı təsdiqləyirsiniz?'))act('publish',{job:j.id,video:j.video,caption,id:state.id,confirm:true})
+ }
+ async function open(){
+  const old=$('igVideo').value
+  $('igVideo').innerHTML=await readyVideos()
+  $('igVideo').value=old;await refresh()
+ }
+ return {open,preview,publish,act}
+})()
+
+
+const TT=(()=>{
+ let state={},creator=null,timer,working=false,asked=''
+ const NAMES={PUBLIC_TO_EVERYONE:'Hamı',MUTUAL_FOLLOW_FRIENDS:'Dostlar (qarşılıqlı izləyənlər)',FOLLOWER_OF_CREATOR:'İzləyicilər',SELF_ONLY:'Yalnız mən'}
+ const btn=(op,label)=>'<button class="main" onclick="TT.act(\''+op+'\')">'+label+'</button>'
+ const link=(url,label)=>'<a target="_blank" rel="noopener" href="https://www.tiktok.com/legal/page/global/'+url+'/en">'+label+'</a>'
+ const on=id=>$(id).checked, video=()=>jobs.find(x=>x.id===$('ttVideo').value)
+ // TikTok's posting rules: nothing chosen in advance, only what the account allows, paid content is never private
+ function check(){
+  const ad=on('ttAd'),brand=ad&&on('ttBrand'),organic=ad&&on('ttOrganic'),only=[...$('ttPrivacy').options].find(o=>o.value==='SELF_ONLY')
+  $('ttAds').hidden=!ad
+  if(only){only.disabled=brand;only.title=brand?'Ödənişli əməkdaşlıq videosu gizli ola bilməz':'';if(brand&&only.selected)$('ttPrivacy').value=''}
+  $('ttAdNote').textContent=brand?'Video “Ödənişli əməkdaşlıq” kimi işarələnəcək. Belə video “Yalnız mən” ola bilməz.':organic?'Video “Tanıtım məzmunu” kimi işarələnəcək.':'Videonun öz brendinizi, başqasını, yoxsa hər ikisini tanıtdığını seçin.'
+  $('ttTerms').innerHTML='Paylaşmaqla TikTok-un '+(brand?link('bc-policy','Brendli məzmun siyasəti')+' və ':'')+link('music-usage-confirmation','Musiqi istifadəsi təsdiqi')+' şərtlərini qəbul edirsiniz.'
+  const v=$('ttPreview').querySelector('video'),long=!!(creator?.max&&v?.duration>creator.max)
+  $('ttLong').textContent=long?'Bu hesab üçün video ən çox '+creator.max+' saniyə ola bilər.':''
+  $('ttSend').disabled=working||!creator||state.busy||state.expired||!video()||!$('ttPrivacy').value||long||(ad&&!brand&&!organic)
+ }
+ function rights(){
+  $('ttPrivacy').innerHTML='<option value="">'+(creator?'Seçin…':'Əvvəlcə hesabı qoşun')+'</option>'+(creator?.privacy||[]).map(p=>'<option value="'+esc(p)+'">'+esc(NAMES[p]||p)+'</option>').join('')
+  for(const [id,k] of [['ttComment','comment'],['ttDuet','duet'],['ttStitch','stitch']]){const el=$(id);el.checked=false;el.disabled=!creator?.[k];el.parentElement.title=creator&&!creator[k]?'TikTok ayarlarınızda bağlıdır':''}
+ }
+ function draw(x){
+  state=x
+  $('ttAccount').innerHTML=x.pending?'<p>Brauzerdə girişi tamamlayın. Hesab özü qoşulacaq.</p>'+btn('cancel','Ləğv et'):x.id?'<h3>'+esc(x.nick||x.name)+'</h3><p>@'+esc(x.name)+'</p>'+(x.expired?btn('login','Yenidən qoş')+' ':'')+btn('disconnect','Əlaqəni kəs'):btn('login','TikTok ilə qoşul →')
+  $('ttMsg').textContent=[x.stage,x.warning].filter(Boolean).join(' ')
+  if(!x.id&&creator){creator=null;rights()}
+  check()
+  clearTimeout(timer)
+  if((x.busy||x.pending)&&page==='tiktok')timer=setTimeout(refresh,2500)
+  else if(x.id&&!x.expired&&asked!==x.id&&!working&&page==='tiktok'){asked=x.id;act('creator')}
+ }
+ async function refresh(){try{draw(await api('/api/tiktok'))}catch(e){$('ttMsg').textContent=e.message}}
+ async function act(op,extra={}){
+  if(working)return
+  if(op==='disconnect'&&!confirm('TikTok bağlantısı kəsilsin?'))return
+  if(op==='login')asked=''
+  working=true;check();$('ttMsg').textContent='Gözləyin…'
+  if(op==='publish')timer=setTimeout(refresh,2000)
+  let error=''
+  try{const x=await api('/api/tiktok',{method:'POST',body:{op,...extra}});state=x;if(x.creator){creator=x.creator;rights()}}
+  catch(e){error=e.message;await refresh()}
+  finally{working=false;draw(state);if(error)$('ttMsg').textContent=error}
+ }
+ function preview(){
+  const j=video()
+  $('ttPreview').innerHTML=j?'<video controls preload="metadata" onloadedmetadata="TT.check()" src="/videos/'+encodeURIComponent(j.video)+'"></video>':'Video seçin.'
+  check()
+ }
+ function publish(){
+  const j=video(),privacy=$('ttPrivacy').value,ad=on('ttAd')
+  if($('ttSend').disabled||!j||!privacy)return
+  if(confirm((state.nick||state.name)+' (@'+state.name+') hesabında bu video paylaşılacaq.\n'+j.video+'\nKim görəcək: '+(NAMES[privacy]||privacy)+'\n'+$('ttTitle').value.slice(0,180)+'\nPaylaşımı təsdiqləyirsiniz?'))
+   act('publish',{job:j.id,video:j.video,id:state.id,title:$('ttTitle').value,privacy,comment:on('ttComment'),duet:on('ttDuet'),stitch:on('ttStitch'),ai:on('ttAi'),brand:ad&&on('ttBrand'),organic:ad&&on('ttOrganic'),confirm:true})
+ }
+ async function open(){
+  asked='';const old=$('ttVideo').value
+  $('ttVideo').innerHTML=await readyVideos();$('ttVideo').value=old;await refresh()
+ }
+ return {open,preview,publish,act,check}
+})()
+
+
+const IG_READY = false; // true once Meta has approved the app (instagram-server/APP_REVIEW.md); shows the tile and the page
+const PAGES = { tiktok:'TikTok', social:'Sosial Media Studio', ...(IG_READY && { instagram:'Instagram Reels' }), library:'Kitabxana', youtube:'YouTube Studio', home: 'Ana səhifə', new: 'Yeni video', job: 'Video', settings: 'Ayarlar' };
+let page = '', backTo = '#/';
+function go(h) { if (location.hash === h) route(); else location.hash = h; }
+function parseRoute() {
+  const [p, id] = location.hash.replace(/^#\/?/, '').split('/');
+  if (p === 'job' && id) return { p: 'job', id: decodeURIComponent(id) };
+  return { p: PAGES[p] && p !== 'job' ? p : 'home' };
+}
+function route() {
+  const r = parseRoute(), was = page; page = r.p;
+  document.querySelectorAll('.page').forEach(s => { s.hidden = s.dataset.page !== page; });
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === (['youtube','instagram','tiktok'].includes(page)?'social':page)));
+  $('pageTitle').textContent = PAGES[page]; $('crumb').textContent = page === 'job' ? 'Videolar' : 'Video Studio';
+  if (page !== 'settings') backTo = location.hash || '#/';
+  if (page !== 'job' && sel) leaveJob();
+  if(page==='tiktok')TT.open();else $('ttPreview').querySelector('video')?.pause();
+  if(page==='instagram')IG.open();else $('igPreview').querySelector('video')?.pause();
+  if (page === 'youtube') YT.open(location.hash==='#/youtube/stats'?'stats':location.hash==='#/youtube/channels'?'channels':undefined);if(page==='new'&&was!=='new')YT.init();
+  if (page === 'job') openJob(r.id);
+  if (page === 'settings' && was !== 'settings') fillSettings();
+  if (page === 'new' && was !== 'new') setTimeout(() => $('topic').focus(), 50);
+  if (page === 'home'||page==='library') paintHome();
+  if (was !== page) scrollTo(0, 0);
+}
+function leaveJob() {
+  sel = null; es?.close(); es = null; clearInterval(tick); clearInterval(sceneTick); sideKey = '';
+  document.querySelectorAll('#jobs .job').forEach(e => e.classList.remove('sel'));
+}
+const EMPTY = (b, t) => `<div class="empty"><div class="egg"></div><b>${b}</b>${t}<br><button class="main" onclick="go('#/new')">Yeni video</button></div>`;
+function openJob(id) {
+  if (sel === id && $('dh')) { const J = jobs.find(x => x.id === id); if (J) $('pageTitle').textContent = shortTitle(J.topic); return; }
+  if (!jobsLoaded) { $('detail').innerHTML = EMPTY('Yüklənir…', ''); return; }
+  const j = jobs.find(x => x.id === id);
+  if (!j) { if (sel) leaveJob(); $('detail').innerHTML = EMPTY('Video tapılmadı', 'Bu video silinib və ya yoxdur.'); return; }
+  clearInterval(sceneTick); sel = id; document.querySelectorAll('#jobs .job').forEach(e => e.classList.toggle('sel', e.dataset.id === id));
+  $('pageTitle').textContent = shortTitle(j.topic);
+  renderDetail(j, true);
+}
+function select(id) { go('#/job/' + encodeURIComponent(id)); }
+
+// home: counts and the latest videos as cards
+const ICON = n => `<svg class="ico"><use href="#i-${n}"/></svg>`;
+// all videos live here (newest first), 12 cards a page, with a filter; the stat cards are filter buttons too
+const PER_PAGE = 12;
+const waitingOf = j => j.status === 'waiting_voice' || j.status === 'waiting_scenes';
+const activeOf = j => busyOf(j) || waitingOf(j);
+const FILTERS = { all: ['Hamısı', () => true], done: ['Hazır', j => j.status === 'done'], busy: ['İşləyir', busyOf], wait: ['Səni gözləyir', waitingOf], fail: ['Dayanıb', j => ['failed', 'stopped'].includes(j.status)] };
+let filter = 'all', listPage = 1;
+const byNew = () => [...jobs].sort((a, b) => new Date(b.created) - new Date(a.created));
+function setFilter(f) { filter = FILTERS[f] ? f : 'all'; listPage = 1; if(page!=='library')go('#/library');else paintHome(); }
+function setPage(p) { listPage = p; paintHome(); $('recent').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function paintHome() {
+  if (!['home','library'].includes(page)) return;
+  const home=page==='home';
+  const n = f => jobs.filter(f).length;
+  const S = [['film', jobs.length, 'Cəmi video', 'all'], ['check', n(FILTERS.done[1]), 'Hazır', 'done'], ['bolt', n(busyOf), 'İşləyir', 'busy'], ['clock', n(waitingOf), 'Səni gözləyir', 'wait']];
+  $('stats').innerHTML = S.map(([i, v, l, f]) => `<div class="card stat ${!home && filter === f ? 'on' : ''}" tabindex="0" title="Siyahını süz: ${l}" onclick="setFilter('${f}')" onkeydown="if(event.key==='Enter')setFilter('${f}')"><div class="si">${ICON(i)}</div><div><b>${v}</b><span>${l}</span></div></div>`).join('');
+  // the "stopped" filter is shown only when there is such a job (or it is the chosen one)
+  $('filt').innerHTML = Object.entries(FILTERS).filter(([k, [, f]]) => k !== 'fail' || filter === 'fail' || n(f)).map(([k, [l, f]]) => `<button class="${filter === k ? 'on' : ''}" onclick="setFilter('${k}')">${l}<small>${n(f)}</small></button>`).join('');
+  const list = byNew().filter(FILTERS[filter][1]), pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  listPage = Math.min(Math.max(1, listPage), pages);
+  $('listCount').textContent = list.length || '';
+  const shown = home ? byNew().filter(j=>j.status==='done'&&j.video).slice(0,4) : list.slice((listPage - 1) * PER_PAGE, listPage * PER_PAGE);
+  $(home?'lastFour':'recent').innerHTML = shown.length ? shown.map(j => { const si = STYLE_INFO[styleOfJob(j)]; return `<div class="rcard" tabindex="0" onclick="select('${j.id}')" onkeydown="if(event.key==='Enter')select('${j.id}')">
+      ${j.video ? `<div class="im th" style="--img:url('/thumb/${j.id}.jpg?v=${esc(j.video)}')"><img src="/thumb/${j.id}.jpg?v=${esc(j.video)}" alt="" loading="lazy" onerror="this.parentNode.className='im';this.parentNode.style.backgroundImage='url(${si.img})';this.remove()"></div>` : `<div class="im" style="background-image:url('${si.img}')"></div>`}<span class="go">→</span>
+      ${busyOf(j) ? '' : `<button class="del" title="Sil" aria-label="Videonu sil" onclick="event.stopPropagation();askDelete('${j.id}')" onkeydown="event.stopPropagation()">🗑</button>`}
+      <div class="bd"><div class="t" title="${esc(String(j.topic).slice(0, 400))}">${esc(shortTitle(j.topic))}</div>
+      <div class="s"><span class="st"><img class="sthumb" src="${si.img}" alt="" title="${si.name}"><span class="pill ${j.status}">${ST[j.status] || j.status}</span></span><span title="${new Date(j.created).toLocaleString('az')}">${new Date(j.created).toLocaleDateString('az')} · ${clock(j.created)}</span></div>
+      ${activeOf(j) ? `<div class="mini"><b style="width:${pctOf(j)}%"></b></div>` : ''}</div></div>`; }).join('')
+    : home ? EMPTY("Hələ hazır video yoxdur","Tamamlanan videolar burada görünəcək.") : jobs.length ? `<div class="card rempty" style="grid-column:1/-1">Bu filtrdə video yoxdur. <a href="#" onclick="setFilter('all');return false">Hamısını göstər</a></div>`
+    : `<div class="card rempty" style="grid-column:1/-1">Hələ video yoxdur. İlk videonu yaratmaq üçün <a href="#/new">Yeni video</a> səhifəsinə keç.</div>`;
+  // page buttons: first, last and two around the current one, gaps as …
+  let pg = '';
+  if (pages > 1) {
+    const nums = [...new Set([1, pages, listPage - 1, listPage, listPage + 1])].filter(p => p >= 1 && p <= pages).sort((a, b) => a - b);
+    pg = `<button ${listPage === 1 ? 'disabled' : ''} onclick="setPage(${listPage - 1})" aria-label="Əvvəlki səhifə">‹</button>`;
+    nums.forEach((p, i) => { if (i && p - nums[i - 1] > 1) pg += '<span class="pi">…</span>'; pg += `<button class="${p === listPage ? 'on' : ''}" onclick="setPage(${p})">${p}</button>`; });
+    pg += `<button ${listPage === pages ? 'disabled' : ''} onclick="setPage(${listPage + 1})" aria-label="Növbəti səhifə">›</button><span class="pi">${(listPage - 1) * PER_PAGE + 1}–${(listPage - 1) * PER_PAGE + shown.length} / ${list.length}</span>`;
+  }
+  $('pager').innerHTML = pg;
+}
+
+// ---------- settings and accounts
+async function loadConfig() {
+  cfg = await api('/api/config');
+  lang = cfg.language || 'azerbaijani'; paintLangs();
+  // open the slider wide first, so the saved length is not cut to the page's default range before the style sets it
+  length = LENGTHS[cfg.length] ? cfg.length : 'long'; paintLengths();
+  orientation = ORIENTS[cfg.orientation] ? cfg.orientation : 'portrait';
+  style = STYLE_INFO[cfg.style] ? cfg.style : 'yumurta'; await loadStyles();
+  $('cartoonEngine').value=cfg.cartoonEngine==='classic'?'classic':'hybrid'; engineHint();
+  $('promptMode').value = ['balanced','exact'].includes(cfg.promptMode) ? cfg.promptMode : 'auto';
+  $('story').value = STORY_HINT[cfg.story] ? cfg.story : 'rick'; paintStoryHint();
+  if (page === 'settings') fillSettings();
+  await refreshClaude(); paintChips(); refreshEleven();
+  const ready = (cfg.claudeMode === 'api' ? cfg.hasAnthropic : claudeSt.loggedIn) && (canvasStyle(style)||cfg.elevenMode === 'account' || cfg.hasEleven);
+  if (!ready) openSettings();
+  if (!canvasStyle(style) && cfg.elevenMode === 'api' && cfg.hasEleven) loadVoices();
+  $('voiceApi').style.display = cfg.elevenMode === 'api' ? '' : 'none';
+  if (window.vs && window.vs.logout) $('acctOut').style.display = 'flex';
+}
+// the story style: rick-clips-plan plans the story first (scene table, build brief, title/description); "Özüm hazırlayacağam"
+// lets the chosen style's own rules write the story directly
+const STORY_HINT = {
+  rick: 'Əvvəlcə plan: paradoks hook, səhnə cədvəli, detallı video promptu, başlıq və təsvir.',
+  self: 'Plan yoxdur: hekayəni seçilmiş stilin öz qaydaları ilə Claude özü qurur.',
+};
+const MODE_LABEL = {auto:'Avtomatik',balanced:'Balanslı',exact:'Dəqiq icra'};
+let previousStory;
+function paintStoryHint() {
+  const mode = $('promptMode').value, story = $('story'), exact = mode === 'exact';
+  if (exact && !story.disabled) previousStory = story.value;
+  if (exact) story.value = 'self';
+  else if (story.disabled && previousStory) story.value = previousStory;
+  story.disabled = exact;
+  $('modeHint').textContent = {auto:'Claude mövzunu seçilmiş hekayə stilinə uyğun inkişaf etdirir.',balanced:'Yazdığın tələblər əsas götürülür. Claude çatışmayan detalları tamamlayır.',exact:'Ssenari və animasiya yalnız promptuna və seçdiyin stilin orijinal qaydalarına əsaslanır. Ziddiyyət olduqda promptun üstün tutulur.'}[mode];
+  $('storyHint').textContent = exact ? 'Dəqiq icrada avtomatik hekayə planı söndürülür.' : STORY_HINT[story.value] || '';
+}
+function logoutAccount() { if (!(window.vs && window.vs.logout)) return; if (confirm('Hesabdan çıxmaq istəyirsən? Yenidən giriş tələb olunacaq.')) window.vs.logout(); }
+function paintLangs() { document.querySelectorAll('#langs button').forEach(b => { b.classList.toggle('on', b.dataset.v === lang); b.onclick = () => { lang = b.dataset.v; paintLangs(); }; }); }
+function paintChips() {
+  const cOk = cfg.claudeMode === 'api' ? cfg.hasAnthropic : claudeSt.loggedIn;
+  $('chipC').className = 'chip ' + (cOk ? 'ok' : 'warn'); $('chipC').lastElementChild.textContent = cfg.claudeMode === 'api' ? 'Claude · API' : (claudeSt.loggedIn ? 'Claude · hesab' : 'Claude · giriş yoxdur');
+  paintEleven();
+}
+// the ElevenLabs chip shows what the server really found: green only for an API key ElevenLabs accepted
+let elevenSt = null;
+function paintEleven() {
+  const c = $('chipE'), s = elevenSt;
+  let cls = 'wait', txt = 'ElevenLabs · yoxlanılır', tip = 'Açar yoxlanılır…';
+  if (cfg.elevenMode !== 'api') { cls = 'off'; txt = 'ElevenLabs · əl ilə'; tip = 'Bağlantı yoxdur: səsi elevenlabs.io-da özün səsləndirib yükləyirsən. API ilə bağlamaq üçün Ayarlar.'; }
+  else if (s && s.ok === true) { cls = 'ok'; txt = 'ElevenLabs · API'; tip = 'API açarı işləyir.'; }
+  else if (s && s.ok === false) { cls = 'bad'; txt = 'ElevenLabs · açar işləmir'; tip = s.error || ''; }
+  else if (s && s.ok === null) { cls = 'wait'; txt = 'ElevenLabs · yoxlanılmadı'; tip = s.error || ''; }
+  c.className = 'chip ' + cls; c.lastElementChild.textContent = txt; c.title = tip + ' (Ayarları açmaq üçün bas)';
+}
+async function refreshEleven(force) {
+  if(canvasStyle(style)&&!force)return;
+  if (cfg.elevenMode !== 'api') { elevenSt = { mode: 'account' }; return paintEleven(); }
+  elevenSt = null; paintEleven();
+  try { elevenSt = await api('/api/eleven/status' + (force ? '?force=1' : '')); } catch (e) { elevenSt = { ok: null, error: e.message }; }
+  paintEleven();
+}
+async function refreshClaude() {
+  try { claudeSt = await api('/api/claude/status'); } catch (e) { claudeSt = { loggedIn: false, error: e.message }; }
+  $('claudeState').innerHTML = claudeSt.loggedIn ? `<span class="okc">✓ Daxil olunub</span>${claudeSt.email ? ' · ' + esc(claudeSt.email) : ''}` : esc(claudeSt.error || 'Daxil olunmayıb');
+  $('btnLogout').style.display = claudeSt.loggedIn ? '' : 'none'; $('btnLogin').style.display = claudeSt.loggedIn ? 'none' : '';
+}
+async function loadVoices() {
+  try { voices = await api('/api/voices'); } catch (e) { $('newErr').textContent = e.message; return; }
+  $('voice').innerHTML = voices.map(v => `<option value="${v.id}">${esc(v.name)}${v.labels.gender ? ' · ' + esc(v.labels.gender) : ''}${v.labels.accent ? ' · ' + esc(v.labels.accent) : ''}</option>`).join('');
+  if (cfg.voiceId && voices.some(v => v.id === cfg.voiceId)) $('voice').value = cfg.voiceId;
+}
+function preview() { const v = voices.find(v => v.id === $('voice').value); if (!v?.preview) return; audio?.pause(); audio = new Audio(v.preview); audio.play(); }
+function setMode(which, v) {
+  modes[which] = v;
+  document.querySelectorAll(`#seg${which === 'claude' ? 'Claude' : 'Eleven'} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (which === 'claude') { $('claudeAccount').style.display = v === 'account' ? '' : 'none'; $('claudeApi').style.display = v === 'api' ? '' : 'none'; if (v === 'account') refreshClaude(); }
+  else { $('elevenAccount').style.display = v === 'account' ? '' : 'none'; $('elevenApi').style.display = v === 'api' ? '' : 'none'; }
+}
+let loginPoll = null;
+async function claudeLogin() {
+  await api('/api/claude/login', { method: 'POST' });
+  $('claudeState').textContent = 'Açılan pəncərədə və brauzerdə daxil ol…';
+  clearInterval(loginPoll); let n = 0;
+  loginPoll = setInterval(async () => { n++; await refreshClaude(); if (claudeSt.loggedIn || n > 100) { clearInterval(loginPoll); paintChips(); } }, 3000);
+}
+async function claudeLogout() { await api('/api/claude/logout', { method: 'POST' }); await refreshClaude(); paintChips(); }
+function openLink(target) { api('/api/open', { method: 'POST', body: { target } }); }
+// settings is its own page now: open = go there; the fields are filled when the page is entered
+function openSettings() { if (page === 'settings') fillSettings(); else go('#/settings'); }
+function fillSettings() {
+  $('anthropicKey').value = cfg.anthropicKey || ''; $('elevenKey').value = cfg.elevenKey || '';
+  $('budgetUsd').value = cfg.budgetUsd ?? ''; $('elevenModel').value = cfg.elevenModel || 'eleven_v3'; $('setErr').textContent = '';
+  setMode('claude', cfg.claudeMode || 'account'); setMode('eleven', cfg.elevenMode || 'account');
+}
+function closeSettings() { go(backTo && !backTo.startsWith('#/settings') ? backTo : '#/'); }
+async function saveSettings() {
+  $('setErr').textContent = 'Yoxlanılır…';
+  try {
+    cfg = await api('/api/config', { method: 'POST', body: { claudeMode: modes.claude, elevenMode: modes.eleven,
+      anthropicKey: modes.claude === 'api' ? $('anthropicKey').value : '', elevenKey: modes.eleven === 'api' ? $('elevenKey').value : '',
+      budgetUsd: $('budgetUsd').value, elevenModel: $('elevenModel').value } });
+    if (cfg.claudeMode === 'api' && !cfg.hasAnthropic) throw new Error('Anthropic API açarını yaz.');
+    if (cfg.elevenMode === 'api' && !cfg.hasEleven) throw new Error('ElevenLabs API açarını yaz.');
+    if (cfg.claudeMode === 'account') { await refreshClaude(); if (!claudeSt.loggedIn) throw new Error('Əvvəlcə "Claude hesabına gir" düyməsi ilə daxil ol.'); }
+    $('setErr').textContent = ''; paintChips(); refreshEleven(true); $('voiceApi').style.display = cfg.elevenMode === 'api' ? '' : 'none'; if (cfg.elevenMode === 'api') loadVoices();
+    closeSettings();
+  } catch (e) { $('setErr').textContent = e.message; }
+}
+
+// ---------- jobs
+let creating = false;
+async function createJob() {
+  if (creating) return;
+  $('newErr').textContent = '';
+  const v = !canvasStyle(style) && cfg.elevenMode === 'api' ? voices.find(v => v.id === $('voice').value) : null;
+  const btn = document.querySelector('.create'); creating = true; btn.disabled = true;
+  try {
+    const story = $('story').value, promptMode = $('promptMode').value;
+    await api('/api/config', { method: 'POST', body: { voiceId: v?.id || '', voiceName: v?.name || '', language: lang, length, style, story, promptMode, orientation, cartoonEngine:style==='cartoon'?$('cartoonEngine').value:undefined } });
+    const j = await api('/api/jobs', { method: 'POST', body: { youtube:YT.selection(), vectorAudio:canvasStyle(style)?$('vectorAudio').value:undefined, topic: $('topic').value, language: lang, length, voiceId: v?.id, voiceName: v?.name, style, story, promptMode, orientation, cartoonEngine:style==='cartoon'?$('cartoonEngine').value:undefined } });
+    $('topic').value = ''; await loadJobs(); select(j.id);
+  } catch (e) { $('newErr').textContent = e.message; }
+  finally { creating = false; btn.disabled = false; }
+}
+$('topic').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); createJob(); } });
+// ---- alerts: a job that starts waiting for the user (the voice file, the scene approval) plays a chime and shows a
+// Windows notification, so a long build can run in the background. Only a CHANGE alerts (not what was already waiting
+// when the page opened).
+const ALERT = {
+  waiting_voice: j => j.voiceMode === 'api' ? 'Səs mətni hazırdır: yoxla və təsdiqlə.' : 'Səs mətni hazırdır: səsləndir və faylı yüklə.',
+  waiting_scenes: () => 'Səhnələr hazırdır: kadrları yoxla və təsdiqlə (5 dəqiqədən sonra avtomatik təsdiqlənir).',
+};
+let lastStatus = null, audioCtx = null;
+function chime() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t0 = audioCtx.currentTime;
+    [[880, 0], [1175, .18], [1568, .36]].forEach(([f, d]) => {        // three soft rising notes
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.25, t0 + d + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .5);
+      o.start(t0 + d); o.stop(t0 + d + .55);
+    });
+  } catch {}
+}
+function alertFor(j) {
+  chime();
+  const text = ALERT[j.status](j), title = shortTitle(j.topic);
+  try {
+    if ('Notification' in window) {
+      const show = () => { const n = new Notification('Video Studio — ' + title, { body: text, tag: 'vs-' + j.id + '-' + j.status }); n.onclick = () => { window.focus(); select(j.id); n.close(); }; };
+      if (Notification.permission === 'granted') show(); else if (Notification.permission !== 'denied') Notification.requestPermission().then(p => { if (p === 'granted') show(); });
+    }
+  } catch {}
+}
+function checkAlerts() {
+  const now = {}; for (const j of jobs) now[j.id] = j.status;
+  if (lastStatus) for (const j of jobs) if (ALERT[j.status] && lastStatus[j.id] !== j.status) alertFor(j);
+  lastStatus = now;
+}
+async function loadJobs() {
+  jobs = await api('/api/jobs'); jobsLoaded = true;
+  checkAlerts();
+  // the sidebar lists only the jobs that are running or waiting for the user; all videos are on the home page
+  const act = byNew().filter(activeOf);
+  $('activeBox').hidden = !act.length;
+  $('jobCount').textContent = act.length || '';
+  $('jobs').innerHTML = act.length ? act.map(j => `<div class="job ${j.id === sel ? 'sel' : ''}" data-id="${j.id}" tabindex="0" onclick="select('${j.id}')" onkeydown="if(event.key==='Enter')select('${j.id}')">
+      <div class="t" title="${esc(String(j.topic).slice(0, 400))}">${esc(shortTitle(j.topic))}</div>
+      ${busyOf(j) ? '' : `<button class="del" title="Sil" aria-label="Videonu sil" onclick="event.stopPropagation();askDelete('${j.id}')" onkeydown="event.stopPropagation()">🗑</button>`}
+      <div class="s"><img class="sthumb" src="${STYLE_INFO[styleOfJob(j)].img}" alt="" title="${STYLE_INFO[styleOfJob(j)].name}"><span class="pill ${j.status}">${ST[j.status] || j.status}</span><span>${new Date(j.created).toLocaleDateString('az')} · ${clock(j.created)}</span></div>
+      ${busyOf(j) || j.status === 'waiting_voice' || j.status === 'waiting_scenes' ? `<div class="mini"><b style="width:${pctOf(j)}%"></b></div>` : ''}</div>`).join('')
+    : '<div class="nojobs">Hələ video yoxdur.<br>"Yeni video" ilə başla.</div>';
+  if (sel) renderDetail(jobs.find(j => j.id === sel), false);
+  paintHome();
+}
+// delete a job (not while it is busy): the list entry, its log and working files; the finished mp4 only if ticked
+let delId = null;
+function askDelete(id) {
+  const j = jobs.find(x => x.id === id); if (!j) return;
+  delId = id;
+  $('delTitle').textContent = shortTitle(j.topic);
+  $('delVideosRow').style.display = j.video ? '' : 'none'; $('delVideos').checked = false; $('delErr').textContent = '';
+  delDlg.showModal();
+}
+async function doDelete() {
+  const id = delId; if (!id) return;
+  const btn = $('delGo'); btn.disabled = true;
+  try {
+    await api(`/api/jobs/${id}/delete`, { method: 'POST', body: { videos: $('delVideos').checked } });
+    delDlg.close();
+    const open = sel === id;
+    if (open) leaveJob();
+    await loadJobs();
+    if (open) { history.replaceState(null, '', '#/'); route(); }
+  } catch (e) { $('delErr').textContent = e.message; }
+  finally { btn.disabled = false; }
+}
+// frame viewer
+let zs = 1, zx = 0, zy = 0, zFitS = 1;
+const zApply = () => { const w = $('zWrap'); w.style.transform = `translate(${zx}px,${zy}px) scale(${zs})`; w.style.setProperty('--zs', zs); };
+// frame numbers for a job's sheets: hook tiles H1…, the rest #1… in order; label = the mark that goes into the notes
+const fsec = t => (Math.round(t * 10) / 10).toString().replace('.', ',');
+function sheetFrames(j) {
+  let n = 0; const out = {};
+  for (const m of j.sceneMeta || []) out[m.name] = { cols: m.cols, rows: m.rows || Math.ceil(m.times.length / m.cols), tiles: m.times.map((t, i) => { const id = m.hook ? `H${i + 1}` : `#${++n}`; return { id, t, mark: `${id} (${fsec(t)} san)` }; }) };
+  return out;
+}
+const gridHtml = (g, click) => g ? `<div class="sgrid" style="grid-template-columns:repeat(${g.cols},1fr);grid-template-rows:repeat(${g.rows},1fr)">${g.tiles.map(f => `<div class="fr" ${click ? `title="Qeydə əlavə et: ${f.mark}" onclick="addMark('${f.mark}')"` : ''}><span>${f.id}<small>${fsec(f.t)}s</small></span></div>`).join('')}</div>` : '';
+function addMark(mark) {
+  const ta = $('sceneNote'); if (!ta) return;
+  ta.value = (ta.value && !ta.value.endsWith('\n') ? ta.value + '\n' : ta.value) + mark + ': ';
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+function openZoom(src, name) {
+  const J = jobs.find(x => x.id === sel); $('zGrid').innerHTML = J && name ? gridHtml(sheetFrames(J)[name], false) : '';
+  const im = $('zImg'); $('zoom').classList.add('on'); document.documentElement.style.overflow = 'hidden';
+  const go = () => zFit(); im.onload = go; im.src = src; if (im.complete && im.naturalWidth) go();
+}
+function closeZoom() { $('zoom').classList.remove('on'); document.documentElement.style.overflow = ''; }
+function zFit() {
+  const im = $('zImg'), W = innerWidth, H = innerHeight; if (!im.naturalWidth) return;
+  zFitS = zs = Math.min((W - 40) / im.naturalWidth, (H - 80) / im.naturalHeight);
+  zx = (W - im.naturalWidth * zs) / 2; zy = (H - im.naturalHeight * zs) / 2; zApply();
+}
+function zAt(f, cx, cy) { const n = Math.min(8, Math.max(zFitS * .5, zs * f)); zx = cx - (cx - zx) * n / zs; zy = cy - (cy - zy) * n / zs; zs = n; zApply(); }
+function zStep(f) { zAt(f, innerWidth / 2, innerHeight / 2); }
+function z1() { zAt(1 / zs, innerWidth / 2, innerHeight / 2); }
+function zWheel(e) { e.preventDefault(); zAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }
+function zDbl(e) { if (e.target.closest('.zbar')) return; if (zs > zFitS * 1.05) zFit(); else zAt(3, e.clientX, e.clientY); }
+function zDown(e) {
+  if (e.target.closest('.zbar')) return;
+  const sx = e.clientX - zx, sy = e.clientY - zy, z = $('zoom'); let moved = false; z.classList.add('drag');
+  const mv = ev => { moved = true; zx = ev.clientX - sx; zy = ev.clientY - sy; zApply(); };
+  const up = () => { z.classList.remove('drag'); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+}
+addEventListener('keydown', e => { if (!$('zoom').classList.contains('on')) return; if (e.key === 'Escape') closeZoom(); else if (e.key === '+' || e.key === '=') zStep(1.4); else if (e.key === '-') zStep(1 / 1.4); else if (e.key === '0') zFit(); });
+
+let feed = [], notes = [], sideKey = '', topicOpen = false;
+// background planning (rick-clips-plan): what the planning session wrote (BRIEF.md is the detailed prompt the build follows)
+let planText = {};
+async function loadPlan() {
+  const el = $('planBody'); if (!el || !sel) return;
+  try { planText = await api(`/api/jobs/${sel}/plan`); } catch { planText = {}; }
+  const parts = [['brief', 'Video promptu (build brief)'], ['plan', 'Səhnə cədvəli'], ['publish', 'Başlıq, təsvir, örtük']].filter(([k]) => planText[k]);
+  el.innerHTML = parts.length ? parts.map(([k, l]) => `<div class="plan-part"><div class="plan-h"><b>${l}</b><button class="small" onclick="copyPlan('${k}', this)">Kopyala</button></div><pre>${esc(planText[k])}</pre></div>`).join('')
+    : '<div class="muted">Plan hələ yazılmayıb: araşdırma və ssenari addımında hazırlanır.</div>';
+}
+function copyPlan(k, b) { navigator.clipboard.writeText(planText[k] || '').then(() => { b.textContent = 'Kopyalandı'; setTimeout(() => b.textContent = 'Kopyala', 1500); }); }
+function renderDetail(j, fresh) {
+  if (!j) return;
+  if (fresh) {
+    feed = []; notes = []; sideKey = ''; topicOpen = false;
+    $('detail').innerHTML = `<div id="dh"></div><ol class="steps" id="steps"></ol><div class="body"><div style="min-width:0"><div class="now" id="now"></div>
+      <div class="sect">Gedişat</div><div class="feed" id="feed"></div>${j.plan ? `<details id="plan" ontoggle="if(this.open)loadPlan()"><summary>Plan və video promptu</summary><div class="plan" id="planBody"><div class="muted">Yüklənir…</div></div></details>` : ''}<details id="det"><summary>Claude-un qeydləri</summary><div class="notes" id="notes"></div></details></div><div class="side" id="side"></div></div>`;
+    es?.close(); es = new EventSource(`/api/jobs/${j.id}/events`);
+    es.onmessage = e => {
+      const ev = JSON.parse(e.data), J = jobs.find(x => x.id === sel); if (!J) return;
+      if (ev.type === 'progress') { const [a, b] = ev.text.split('/'); J.progress = a / b; paintNow(J); return; }
+      if (ev.type === 'warn') { J.cpuRender = true; J.renderStart = ev.t; J.progress = 0; paintNow(J); }
+      if (ev.type === 'act' || ev.type === 'error' || ev.type === 'warn') { feed.push(ev); paintFeed(); if (ev.type === 'act') { J.activity = ev.text; paintNow(J); } }
+      if (ev.type === 'say') { notes.push(ev); paintNotes(); }
+      if (ev.type === 'phase') { J.phase = ev.text; paintSteps(J); paintNow(J); }
+      if (ev.type === 'status') loadJobs();
+      if (ev.type === 'tokens') { try { J.tokens = JSON.parse(ev.text); paintNow(J); } catch {} }
+    };
+    clearInterval(tick); tick = setInterval(() => { const J = jobs.find(x => x.id === sel); if (J && busyOf(J)) paintNow(J); }, 1000);
+  }
+  paintHead(j); paintSteps(j); paintNow(j); paintSide(j);
+}
+function paintHead(j) {
+  const busy = busyOf(j);
+  const title = shortTitle(j.topic), full = String(j.topic || '').trim();
+  $('dh').innerHTML = `<div class="dhead"><div class="tt"><h3 title="${esc(title)}">${esc(title)}</h3>
+    <div class="meta"><span class="pill ${j.status}">${ST[j.status] || j.status}</span><span style="display:inline-flex;align-items:center;gap:6px"><img class="sthumb" src="${STYLE_INFO[styleOfJob(j)].img}" alt="">${STYLE_INFO[styleOfJob(j)].name}</span><span>${LANG[j.language] || j.language}</span><span>${j.length ? (LENGTHS[j.length] || {}).name : '~' + j.seconds + ' san'}${j.videoSec ? ' · video ' + fsec1(j.videoSec) + ' san' : j.voiceSec ? ' · səs ' + fsec1(j.voiceSec) + ' san' : ''}</span>${j.style==='cartoon'?'<span>'+(j.cartoonEngine==='hybrid'?'Hibrid':'Klassik')+'</span>':''}<span>${MODE_LABEL[j.promptMode] || MODE_LABEL.auto}</span>${j.story ? `<span>${j.story === 'rick' ? 'rick-clips-plan' : 'Özüm hazırlayacağam'}</span>` : ''}${j.costUsd ? `<span>$${j.costUsd.toFixed(2)}</span>` : ''}</div>
+    ${full !== title ? `<details class="topic" ${topicOpen ? 'open' : ''} ontoggle="topicOpen=this.open"><summary>Mövzunun tam mətni</summary><div class="topic-full">${esc(full)}</div></details>` : ''}</div>
+    <div class="acts">
+    ${busy ? `<button class="small danger" onclick="cancelJob()">Dayandır</button>` : ''}
+    ${!busy && ['failed', 'stopped'].includes(j.status) && j.sessionId ? `<button class="main small" onclick="cont()">Davam et</button>` : ''}</div></div>
+    ${j.error && ['failed', 'stopped'].includes(j.status) ? `<div class="err-box">${esc(j.error)}</div>` : ''}`;
+}
+function paintSteps(j) {
+  const cur = j.status === 'done' ? 5 : Math.max(0, STEPS.findIndex(s => s[0] === (j.phase || 'research')));
+  const round = j.round || 0, ord = n => n + (n === 3 || n === 4 ? '-cü' : '-ci');
+  // the check found defects and the job went back to the scenes: scenes glow, the check waits with ↺
+  const fixing = round > 0 && j.status === 'working' && ['scenes', 'check'].includes(j.phase);
+  $('steps').innerHTML = STEPS.map(([k, l], i) => {
+    let c = i < cur ? 'done' : i === cur ? 'now' : '', sub = '';
+    if (i === cur && j.status === 'waiting_voice') c = 'wait';
+    if (i === cur && ['failed', 'stopped'].includes(j.status)) c = 'fail';
+    if (j.status === 'done') c = 'done';
+    if (fixing && k === 'scenes') { c = 'fix'; sub = `Düzəliş · ${ord(round)} dövr`; }
+    else if (fixing && k === 'check') { c = 'back'; sub = j.found ? `${j.found} düzəliş tapdı` : 'düzəliş tapdı'; }
+    else if (fixing && i > 3) c = '';
+    else if (round > 0 && k === 'check') sub = c === 'done' ? `${round} dövr düzəlişlə` : c === 'now' ? 'yenidən yoxlanılır' : '';
+    const n = c === 'done' ? '✓' : c === 'fail' ? '!' : c === 'back' ? '↺' : i + 1;
+    return `<li class="step ${c}"><div class="n">${n}</div><div class="l">${l}${sub ? `<small>${sub}</small>` : ''}</div></li>`;
+  }).join('');
+}
+function paintNow(j) {
+  const el = $('now'); if (!el) return;
+  const busy = busyOf(j);
+  const elapsed = j.startedAt ? dur((j.status === 'done' && j.finishedAt ? j.finishedAt : Date.now()) - j.startedAt) : '';
+  let eta = '';
+  if (j.status === 'rendering' && j.renderStart && j.progress > .03) eta = 'təxminən ' + dur((Date.now() - j.renderStart) / j.progress * (1 - j.progress)) + ' qalıb';
+  const title = j.status === 'done' ? 'Video hazırdır' : j.status === 'waiting_voice' ? 'Səsləndirmə gözlənilir' : j.status === 'queued' ? 'Növbədə gözləyir' : ['failed', 'stopped'].includes(j.status) ? 'İş dayandı' : (j.activity || 'İşləyir');
+  const pct = Math.round((j.progress || 0) * 100);
+  el.innerHTML = `<div class="big">${busy ? '<span class="spin"></span>' : j.status === 'done' ? '<span class="okmark">✓</span>' : ''}<span style="min-width:0;overflow-wrap:anywhere">${esc(title)}</span></div>
+    <div class="sub">${elapsed ? `<span>Keçən vaxt: ${elapsed}</span>` : ''}${j.status === 'waiting_voice' ? '<span>Sağdakı mətni səsləndir və faylı yüklə</span>' : ''}</div>
+    ${j.cpuRender ? `<div class="cpu-warn">⚠ Qrafik kart işləmədi: render prosessorla (CPU) gedir. Bu, renderi təxminən 6 dəfə yavaşladır; video keyfiyyəti dəyişmir.</div>` : ''}
+    ${tokHtml(j)}
+    ${j.status === 'rendering' ? `<div class="bar"><b style="width:${pct}%"></b></div><div class="barlbl"><span>${pct}%</span><span>${eta}</span></div>` : ''}`;
+}
+// token counter: all model calls of the job (builder + reviewer); "kontekst" = the size of the last call
+const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n || 0);
+function usagePanel(j) {
+  const t=j.tokens;
+  if(!t?.byStage)return '';
+  const labels={hybrid:'Hibrid səhnələr və səs',script:'Ssenari və plan',voice:'Səs emalı',build:'Səhnələrin qurulması',acting:'Animasiya və kamera',polish:'Kadrlar və səs effektləri',review:'Müstəqil yoxlama',fix:'Düzəlişlər',other:'Əvvəlki sərfiyyat'};
+  const sum=x=>x.in+x.cw+x.cr+x.out;
+  const total=sum(t);
+  const rows=Object.entries(t.byStage).filter(([k,v])=>labels[k]&&v.calls);
+  const rest={};
+  for(const key of ['in','cw','cr','out','calls'])rest[key]=t[key]-rows.reduce((n,[,v])=>n+v[key],0);
+  if(rest.calls>0)rows.unshift(['other',rest]);
+  if(!rows.length)return '';
+  const fmt=n=>Number(n).toLocaleString('az-AZ');
+  let compare='';
+  if(j.status==='done'){
+    const baseline=jobs.filter(x=>x.status==='done'&&x.created<j.created&&x.style===j.style&&x.length===j.length&&x.language===j.language&&x.story===j.story&&(x.promptMode||'auto')===(j.promptMode||'auto')&&x.tokens?.calls);
+    if(baseline.length){
+      const mean=baseline.reduce((n,x)=>n+sum(x.tokens),0)/baseline.length;
+      if(mean>0)compare='<div style="margin-top:6px">Oxşar əvvəlki videoların ortalaması ilə fərq ('+baseline.length+' video) '+(total>mean?'+':'')+((total/mean-1)*100).toFixed(1)+'%. Mövzu və düzəlişlər nəticəyə təsir edir.</div>';
+    }
+  }
+  return '<div style="margin-top:10px;font-size:12px;overflow:auto"><b>Mərhələlər üzrə token sərfi</b><table style="width:100%;text-align:right;white-space:nowrap;border-spacing:6px"><thead><tr><th style="text-align:left">Mərhələ</th><th>Çağırış</th><th>Keşdən oxu</th><th>Cəmi</th><th>Pay</th></tr></thead><tbody>'+
+    rows.map(([k,x])=>'<tr><td style="text-align:left">'+labels[k]+'</td><td>'+fmt(x.calls)+'</td><td>'+fmt(x.cr)+'</td><td>'+fmt(sum(x))+'</td><td>'+Math.round(100*sum(x)/Math.max(1,total))+'%</td></tr>').join('')+'</tbody></table>'+compare+'</div>';
+}
+
+function tokHtml(j) {
+  const t = j.tokens; if (!t || !t.calls) return busyOf(j) ? '<div class="tok"><span class="tk-l">Token: hələ çağırış yoxdur</span></div>' : '';
+  const total = t.in + t.cw + t.cr + t.out;
+  return `<div class="tok ${busyOf(j) ? 'live' : ''}" title="Claude-un bu işdə işlətdiyi bütün tokenlər (qurucu + yoxlayıcı)">
+    <span><span class="tk-l">Token: </span><b>${kfmt(total)}</b></span>
+    <span><span class="tk-l">keşdən oxu </span>${kfmt(t.cr)}</span><span><span class="tk-l">keşə yazı </span>${kfmt(t.cw)}</span>
+    <span><span class="tk-l">yeni giriş </span>${kfmt(t.in)}</span><span><span class="tk-l">çıxış </span>${kfmt(t.out)}</span>
+    <span><span class="tk-l">çağırış </span>${t.calls}</span>${busyOf(j) && t.ctx ? `<span><span class="tk-l">kontekst </span>${kfmt(t.ctx)}</span>` : ''}</div>`+usagePanel(j);
+}
+function paintFeed() {
+  const el = $('feed'); if (!el) return;
+  el.innerHTML = feed.slice(-60).map(e => `<div class="it ${e.type === 'error' || e.type === 'warn' ? 'err' : /səhnələrə qayıdılır/.test(e.text) ? 'back' : ''}"><span class="tm">${clock(e.t)}</span><span>${esc(e.text)}</span></div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+function paintNotes() { const el = $('notes'); if (!el) return; el.innerHTML = notes.slice(-40).map(n => `<div>${esc(n.text)}</div>`).join(''); }
+function paintSide(j) {
+  const key = j.status + '|' + (j.video || ''); if (key === sideKey) return; sideKey = key;
+  const busy = busyOf(j);
+  const wideAR = (j.orientation === 'landscape' || (!j.orientation && (STYLE_INFO[styleOfJob(j)] || {}).wide)) ? ' style="aspect-ratio:16/9"' : '';
+  if (j.status === 'waiting_scenes') {
+    const sheets = j.sceneSheets || [];
+    $('side').innerHTML = `<div class="ok-box"><b>Səhnələr hazırdır — kadrları təsdiqlə</b>
+        <div class="hint" style="margin-top:4px">Kadrlara bax. Təsdiqləsən final render başlayır. Dəyişiklik istəsən qeyd yaz — proqram yalnız həmin hissələri yenidən işləyir.</div>
+        <div class="hint" style="margin-top:6px;font-weight:600;color:var(--warn)" id="sceneTimer"></div></div>
+      <div class="sheets" id="sheets">${sheets.length ? (() => { const G = sheetFrames(j); return sheets.map(f => `<div class="sh"><img src="/qa/${j.id}/${esc(f)}" alt="kadrlar" loading="lazy" ${G[f] ? '' : `style="cursor:zoom-in" onclick="openZoom(this.src, '${esc(f)}')"`}>${gridHtml(G[f], true)}<button class="small zbtn" onclick="openZoom('/qa/${j.id}/${esc(f)}', '${esc(f)}')">⤢ Böyüt</button></div>`).join(''); })() : '<div class="hint">Kadr tapılmadı.</div>'}</div>
+      <label for="sceneNote">Dəyişiklik qeydləri (boş qoysan təsdiq olur)</label>
+      ${(j.sceneMeta || []).length ? '<div class="hint" style="margin:-2px 0 6px">Kadra bas: onun nömrəsi və saniyəsi qeydə yazılır, sonra nəyi dəyişmək istədiyini yaz.</div>' : ''}
+      <textarea id="sceneNote" placeholder="Məsələn:&#10;#12 (5,5 san): personaj çox sola baxır&#10;#27 (20,5 san): işıq çox parlaqdır"></textarea>
+      <div class="row"><button class="main" onclick="approveScenes()">Təsdiqlə və render et</button><button onclick="changeScenes()">Dəyişiklik istə</button></div>
+      <div class="err" id="scErr"></div>`;
+    startSceneCountdown(j);
+  } else if (j.status === 'waiting_voice') {
+    const apiV = j.voiceMode === 'api';
+    $('side').innerHTML = apiV
+      ? `<div class="ok-box"><b>Bu mətni təsdiqləyirsinizmi?</b><div class="hint" style="margin-top:4px">Lazım olsa mətni dəyiş, sonra təsdiqlə. Proqram ElevenLabs API ilə səsləndirəcək. Mötərizədəki teqlər emosiya üçündür.</div></div>
+        <textarea id="voiceEdit" oninput="paintWordCount(curJob())" spellcheck="false" style="min-height:230px;max-height:46vh;line-height:1.6">…</textarea><div class="wcount" id="wcount"></div>
+        <button class="main" onclick="approveVoice()">Təsdiqlə və səsləndir</button><div class="err" id="upErr"></div>`
+      : `<div class="ok-box"><b>Bu mətni təsdiqləyirsinizmi?</b><div class="hint" style="margin-top:4px">${canvasStyle(j.style)?'Mətni yoxlayın və öz səs yazınızı yükləyin.':'Mətni və ya özünüzdə olan mətni ElevenLabs-da səsləndirin və faylı burada yerləşdirin. Mötərizədəki teqlər səslənmir.'}</div></div>
+        <textarea id="voiceEdit" oninput="paintWordCount(curJob())" spellcheck="false" style="min-height:200px;max-height:40vh;line-height:1.6">…</textarea><div class="wcount" id="wcount"></div>
+        <div class="row"><button class="small" onclick="copyScript(this)">Mətni kopyala</button><button class="small" onclick="openLink('eleven')" ${canvasStyle(j.style)?'hidden':''}>ElevenLabs-i aç</button></div>
+        <input type="file" id="voiceFile" accept="audio/*,.mp3,.wav">
+        <button class="main" onclick="uploadVoice()">Yüklə və davam et</button><div class="err" id="upErr"></div>`;
+    api(`/api/jobs/${j.id}/script`).then(r => { const el = $('voiceEdit'); if (el) { el.value = r.text || ''; paintWordCount(j); } });
+  } else if (j.video) {
+    $('side').innerHTML = `<video controls src="/videos/${j.video}"${wideAR}></video>
+      <a href="/videos/${j.video}" download style="text-decoration:none"><button class="block">Yüklə (mp4)</button></a>
+      <label for="note">Dəyişiklik istə</label><textarea id="note" placeholder="Məsələn: son kadrda kamera daha yavaş olsun"></textarea>
+      <button class="main" ${busy ? 'disabled' : ''} onclick="revise()">Dəyiş və yenidən render et</button>`;
+  } else $('side').innerHTML = `<div class="phone"${wideAR}>${busy ? 'Video hazır olanda burada görünəcək' : ['failed', 'stopped'].includes(j.status) ? 'İş dayandı. "Davam et" ilə qaldığı yerdən davam etdir.' : ''}</div>`;
+}
+async function copyScript(btn) { await navigator.clipboard.writeText($('voiceEdit')?.value || ''); btn.textContent = 'Kopyalandı ✓'; setTimeout(() => btn.textContent = 'Mətni kopyala', 1500); }
+async function uploadVoice() {
+  const f = $('voiceFile').files[0]; if (!f) { $('upErr').textContent = 'Səs faylını seç.'; return; }
+  if (!paintWordCount(curJob())) { $('upErr').textContent = 'Mətn 35 saniyədən uzundur: əvvəl qısalt.'; return; }
+  $('upErr').textContent = 'Yüklənir…';
+  // save the edited text first, so the word-timing (script.txt) matches what was voiced
+  const txt = $('voiceEdit')?.value.trim();
+  if (txt) { try { await api(`/api/jobs/${sel}/script`, { method: 'POST', body: { text: txt } }); } catch {} }
+  const ext = (f.name.split('.').pop() || 'mp3').toLowerCase();
+  const r = await fetch(`/api/jobs/${sel}/voice?ext=${encodeURIComponent(ext)}`, { method: 'POST', body: f });
+  const j = await r.json(); if (!r.ok) { $('upErr').textContent = j.error; return; }
+  sideKey = ''; loadJobs();
+}
+async function approveVoice() {
+  const txt = $('voiceEdit')?.value.trim(); if (!txt) { $('upErr').textContent = 'Mətn boşdur.'; return; }
+  if (!paintWordCount(curJob())) { $('upErr').textContent = 'Mətn 35 saniyədən uzundur: əvvəl qısalt.'; return; }
+  $('upErr').textContent = 'Təsdiqlənir…';
+  try { await api(`/api/jobs/${sel}/approve`, { method: 'POST', body: { text: txt } }); sideKey = ''; loadJobs(); }
+  catch (e) { $('upErr').textContent = e.message; }
+}
+// scene-review gate: a live 5-minute countdown to the automatic approval
+let sceneTick = null;
+function startSceneCountdown(j) {
+  clearInterval(sceneTick);
+  const upd = () => {
+    const el = $('sceneTimer'); if (!el) { clearInterval(sceneTick); return; }
+    const ms = (j.sceneDeadline || 0) - Date.now();
+    if (ms <= 0) { el.textContent = 'Avtomatik təsdiqlənir…'; clearInterval(sceneTick); setTimeout(loadJobs, 1500); return; }
+    const s = Math.floor(ms / 1000);
+    el.textContent = `Avtomatik təsdiqə: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+  upd(); sceneTick = setInterval(upd, 1000);
+}
+async function approveScenes() { await sendScenes(''); }
+async function changeScenes() { const note = $('sceneNote')?.value.trim(); if (!note) { $('scErr').textContent = 'Dəyişiklik üçün qeyd yaz, yoxsa "Təsdiqlə" bas.'; return; } await sendScenes(note); }
+async function sendScenes(note) {
+  if ($('scErr')) $('scErr').textContent = note ? 'Göndərilir…' : 'Təsdiqlənir…';
+  clearInterval(sceneTick);
+  try { await api(`/api/jobs/${sel}/scenes`, { method: 'POST', body: { note } }); sideKey = ''; loadJobs(); }
+  catch (e) { if ($('scErr')) $('scErr').textContent = e.message; }
+}
+async function cancelJob() { if (confirm('Bu işi dayandırım?')) { await api(`/api/jobs/${sel}/cancel`, { method: 'POST' }); loadJobs(); } }
+async function cont() { try { await api(`/api/jobs/${sel}/continue`, { method: 'POST' }); loadJobs(); } catch (e) { alert(e.message); } }
+async function revise() { const note = $('note').value.trim(); if (!note) return; try { await api(`/api/jobs/${sel}/revise`, { method: 'POST', body: { note } }); sideKey = ''; loadJobs(); } catch (e) { alert(e.message); } }
+async function openFolder() { await api('/api/open-folder', { method: 'POST' }); }
+
+;
+const YT=(()=>{
+ let data,tab='channels',selected='',editing='',timer=0,logo='',active=false
+ const labels={channels:'Kanallar',profile:'Kanal profili',publish:'Video hazırla',queue:'Yayım növbəsi',stats:'Analitika'}
+ const states={prepare:'Hazırlanır',draft:'Qaralama',queued:'Yükləmə',processing:'YouTube emalı',done:'Tamamlandı',error:'Diqqət tələb edir',cancel:'Dayandırıldı'}
+ const msg=t=>{$('ytMsg').textContent=t||''}
+ const post=(op,b={})=>api('/api/yt',{method:'POST',body:{op,...b}})
+ const links={terms:'https://www.youtube.com/t/terms',google:'https://policies.google.com/privacy',permissions:'https://myaccount.google.com/permissions',console:'https://console.cloud.google.com/apis/credentials',quota:'https://console.cloud.google.com/apis/dashboard',studio:'https://studio.youtube.com/'}
+ const link=k=>post('link',{key:k}).catch(e=>msg(e.message))
+ const opt=(a,v)=>Object.entries(a).map(([k,t])=>'<option value="'+esc(k)+'" '+(v===k?'selected':'')+'>'+esc(t)+'</option>').join('')
+ const chan=()=>data.channels.find(c=>c.id===selected)
+ const profile=()=>chan()?.profile||data.local
+ const picker=(empty=true)=>'<select class="wide" id="ytChannel" onchange="YT.choose(this.value)">'+opt(Object.fromEntries([...(empty?[['','Lokal hazırlıq · yükləməsiz']]:[]),...data.channels.map(c=>[c.id,c.name+' '+(c.handle||'')])]),selected)+'</select>'
+ const btn=(t,op,k='',primary=false)=>'<button class="'+(primary?'main':'small')+'" onclick="YT.act(\''+op+'\',\''+k+'\')">'+esc(t)+'</button>'
+ const val=k=>$('yt_'+k)?.value||''
+ const field=(k,t,v,options)=>'<div><label for="yt_'+k+'">'+t+'</label>'+(typeof options==='object'?'<select id="yt_'+k+'">'+opt(options,v)+'</select>':options==='area'?'<textarea id="yt_'+k+'">'+esc(v)+'</textarea>':'<input id="yt_'+k+'" type="'+(options||'text')+'" value="'+esc(v)+'">')+'</div>'
+ const ck=(k,t,v)=>'<label><input type="checkbox" id="yt_'+k+'" '+(v?'checked':'')+'>'+t+'</label>'
+ const yes=k=>!!$('yt_'+k)?.checked
+ const languages={az:'Azərbaycan',en:'English',ru:'Русский',tr:'Türkçe'}
+ const modes={manual:'Əl ilə · qaralama',review:'Yarımavtomatik · təsdiqlə',auto:'Tam avtomatik'}
+ const privacy={private:'Gizli',unlisted:'Linklə',public:'Hamıya açıq'}
+ const date=t=>new Date(t).toLocaleString('az-AZ',{timeZone:'Asia/Baku'})
+ const disclosure={'':'Qərar verilməyib',yes:'Bəli',no:'Xeyr'}
+ function accent(c){
+  const colors=['#ff4159','#ff8a38','#ffcf40','#3bd483','#27cbd9','#498aff','#a78bfa','#ffffff']
+  c=/^#[a-f0-9]{6}$/i.test(c)?c.toLowerCase():colors[0]
+  return '<div><label for="yt_color">Vurğu rəngi</label><div class="accentRow"><input id="yt_color" type="color" title="Başqa rəng seç" value="'+c+'" oninput="YT.tint(this.value)"><input id="yt_hex" maxlength="7" spellcheck="false" aria-label="HEX rəng kodu" value="'+c.toUpperCase()+'" oninput="YT.tint(this.value,true)" onblur="YT.tint(document.getElementById(&quot;yt_color&quot;).value)"></div><div class="accentSet" role="group" aria-label="Rəng palitrası">'+colors.map(x=>'<button type="button" style="--sw:'+x+'" title="'+x.toUpperCase()+'" aria-label="'+x+'" aria-pressed="'+(x===c)+'" onclick="YT.tint(this.title)"></button>').join('')+'</div><div class="hint">Başqa rəng üçün böyük rəng xanasına kliklə.</div></div>'
+ }
+ function tint(v,typing=false){
+  const hex=$('yt_hex'),code='#'+v.trim().replace(/^#/,'').toLowerCase()
+  const valid=/^#[a-f0-9]{6}$/.test(code)
+  hex.setAttribute('aria-invalid',String(!valid))
+  if(!valid)return
+  $('yt_color').value=code
+  if(!typing)hex.value=code.toUpperCase()
+  document.querySelectorAll('#yt .accentSet button').forEach(b=>b.setAttribute('aria-pressed',String(b.title.toLowerCase()===code)))
+ }
+ function settings(p,editor=false){
+  logo=p.logo
+  return '<div class="grid">'+(editor?'':field('mode','Yükləmə rejimi',p.mode,modes))+field('privacy','Görünürlük',p.privacy,privacy)+field('when','Yayım · Bakı vaxtı',p.when,{now:'Dərhal',date:'Tarix və saat',calendar:'Növbəti boş vaxt'})+field('date','Planlı tarix və saat',p.date,'datetime-local')+field('slots','Həftəlik cədvəl · 1 bazar ertəsi, 7 bazar',p.slots,'area')+field('category','Kateqoriya',p.category,{'1':'Film və animasiya','2':'Avtomobil','10':'Musiqi','15':'Heyvanlar','17':'İdman','19':'Səyahət','20':'Oyun','22':'İnsanlar və bloqlar','23':'Komediya','24':'Əyləncə','25':'Xəbərlər','26':'Təlim','27':'Təhsil','28':'Elm və texnologiya'})+
+  '<div>'+field('playlist','Pleylist ID · istəyə bağlı',p.playlist)+(selected?btn('Pleylistləri gətir','lists'):'')+'<div id="ytLists"></div></div>'+
+  field('kids','Uşaqlar üçün nəzərdə tutulub?',p.kids,disclosure)+field('synthetic','Realistik dəyişdirilmiş və ya sintetik məzmun?',p.synthetic,disclosure)+'<h3 class="ytSub">Üz qabığı</h3>'+field('thumb','Dizayn',p.thumb,{none:'İstifadə etmə',frame:'Videodan kadr',enhance:'Başlıqlı kadr',design:'Xüsusi kompozisiya'})+field('font','Başlıq şrifti',p.font,{'Segoe UI':'Segoe UI',Arial:'Arial',Georgia:'Georgia'})+accent(p.color)+
+  '<div><label>Loqo · PNG və ya JPEG</label><input type="file" accept="image/png,image/jpeg" onchange="YT.logo(this)"><small id="ytLogo">'+(logo?'Loqo saxlanılıb':'')+'</small>'+btn('Loqonu sil','clearLogo')+'</div></div>'+
+  '<p>Planlı yayım üçün hamıya açıq görünürlük seçin. Shorts üçün üç real kadr və vaxtları lokal hazırlanır. Shorts üçün kadrı YouTube tətbiqində seçin.</p>'+
+  ck('audio','Səs yoxdursa yükləməni dayandır',p.audio)+ck('captions','Nitqdən SRT hazırla',p.captions)+field('track','Subtitrin göndərilməsi',p.track||'auto',{auto:'Avtomatik · kadrda subtitr yoxdursa göndər',local:'Yalnız kompüterdə saxla',send:'Ayrıca subtitr kimi göndər'})+'<p>Avtomatik rejimdə nəticə qeyri-müəyyəndirsə SRT lokal qalır. SEO aktivdirsə Claude Code mətnlə birlikdə 15 kiçik kadrı yoxlayır.</p>'
+ }
+ function collect(p){
+  const x={track:'auto',...p,logo}
+  for(const k of Object.keys(x))if($('yt_'+k))x[k]=typeof p[k]==='boolean'?yes(k):typeof p[k]==='number'?Number(val(k)):val(k)
+  return x
+ }
+ let lastRead=0,metric=0,period=28,report=null,serial=0
+ const metricNames=['Baxışlar','İzlənmə · dəq','Yeni abunəçi','Ayrılan abunəçi','Orta baxış · san','Bəyənmə','Şərh','Paylaşım']
+ const num=n=>n==null?'—':Number(n).toLocaleString('az-AZ',{maximumFractionDigits:1})
+ const known={MOBILE:'Telefon',DESKTOP:'Kompüter',TV:'TV',TABLET:'Planşet',YT_SEARCH:'YouTube axtarışı',EXT_URL:'Xarici keçidlər',RELATED_VIDEO:'Əlaqəli videolar',SHORTS:'Shorts',SUBSCRIBER:'Abunəliklər',NO_LINK_OTHER:'Digər',NO_LINK_EMBEDDED:'Saytdakı video'}
+ function statsPanel(){
+  return '<div class="box"><div class="ytbar"><h3 class="wide">Kanalın nəticələri</h3>'+btn('Yenilə','analytics')+'</div><div class="ytbar ytPeriod">'+picker()+[7,28,90,365].map(n=>'<button class="small '+(period===n?'on':'')+'" onclick="YT.period('+n+')">'+n+' gün</button>').join('')+'</div><div id="ytStats" aria-live="polite"></div></div><div class="box"><h3>Üz qabığının göstərimləri və klik faizi</h3><p>YouTube Reporting · son hazır gündəlik hesabat</p>'+btn('Göstərimlər və CTR','reach')+btn('YouTube Studio','studio')+'<div id="ytReach"></div></div>'
+ }
+ async function getStats(){
+  const el=$('ytStats'),id=selected,n=++serial
+  if(!el)return
+  if(!id){el.textContent='Hesabat üçün kanal seçin.';return}
+  el.innerHTML='<p>Google hesabatı alınır…</p>'
+  try{
+   const x=await post('analytics',{channel:id,days:period})
+   if(n!==serial||!el.isConnected||id!==selected)return
+   report=x;drawStats()
+  }catch(e){el.textContent=e.message}
+ }
+ function ranks(key,title){
+  const err=report.errors[key],rows=report[key].slice().sort((a,b)=>b[1]-a[1]),max=rows[0]?.[1]||1
+  return '<div class="box"><h3>'+title+'</h3>'+(err?'<p class="warn">'+esc(err)+'</p>':!rows.length?'<p>Bu dövr üçün məlumat yoxdur.</p>':'<p>Baxışlar · İzlənmə müddəti</p>'+rows.map(([name,v,t,avg,likes,comments,shares])=>{
+   let label=known[name]||name
+   if(key==='countries'&&/^[A-Z]{2}$/.test(name))label=new Intl.DisplayNames('az',{type:'region'}).of(name)||name
+   return '<div class="ytRank"><div class="ytbar"><strong class="wide">'+esc(label)+'</strong><span>'+num(v)+' · '+num(t)+' dəq</span></div><div class="ytTrack"><i style="width:'+100*v/max+'%"></i></div>'+(avg==null?'':'<small>Orta '+num(avg)+' san · '+num(likes)+' bəyənmə · '+num(comments)+' şərh · '+num(shares)+' paylaşım</small>')+'</div>'
+  }).join(''))+'</div>'
+ }
+ function drawStats(){
+  const x=report,el=$('ytStats');if(!el||!x)return
+  const prev=x.prior[0]||[],daily=new Map(x.daily.map(r=>[r[0],r]))
+  const series=Array.from({length:x.days},(_,i)=>{
+   const day=new Date(Date.parse(x.start)+i*86400000).toISOString().slice(0,10)
+   return {day,v:daily.get(day)?.[metric+1]??null}
+  })
+  const values=series.filter(z=>z.v!=null),max=Math.max(1,...values.map(z=>z.v)),X=i=>48+i*730/(series.length-1),Y=v=>184-v/max*156
+  let line='',points='',gap=true
+  series.forEach(({v,day},i)=>{
+   if(v==null){gap=true;return}
+   line+=(gap?'M':'L')+X(i)+' '+Y(v)+' ';gap=false
+   points+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(x.days>90?1.4:3)+'" fill="#62dfcb"><title>'+day+' · '+num(v)+'</title></circle>'
+  })
+  const chart='<svg id="ytPlot" viewBox="0 0 800 220" role="img" aria-label="'+metricNames[metric]+'">'+[0,.5,1].map(f=>'<path d="M48 '+Y(f*max)+'H778" stroke="#453e58"/><text x="42" y="'+(Y(f*max)+4)+'" text-anchor="end">'+Intl.NumberFormat('en',{notation:'compact'}).format(f*max)+'</text>').join('')+'<path d="'+line+'" fill="none" stroke="#62dfcb" stroke-width="2.5"/>'+points+[0,.25,.5,.75,1].map(f=>{const i=Math.round(f*(series.length-1));return '<text x="'+X(i)+'" y="210" text-anchor="middle">'+series[i].day.slice(5).split('-').reverse().join('.')+'</text>'}).join('')+'</svg>'
+  el.innerHTML='<p>'+x.start+' — '+x.end+' · '+values.length+'/'+x.days+' gün üzrə məlumat · YouTube Analytics</p><div class="ytMetrics">'+metricNames.map((m,i)=>{
+   const v=x.all[i],old=prev[i],d=v==null||old==null?null:v-old
+   return '<button aria-pressed="'+(metric===i)+'" onclick="YT.metric('+i+')"><span>'+m+'</span><strong>'+num(v)+'</strong><small>'+(d==null?'Müqayisə yoxdur':(d>0?'+':'')+num(d)+' əvvəlki dövrə görə')+'</small></button>'
+  }).join('')+'</div><div class="ytTrend"><div class="ytbar"><h3 class="wide">'+metricNames[metric]+'</h3><span id="ytPoint"></span></div>'+(values.length?chart:'<p>'+esc(x.errors.daily||'Gündəlik məlumat yoxdur.')+'</p>')+'<p>Boş sahələr üçün Google məlumat qaytarmayıb. 0 ölçülmüş nəticədir.</p></div><p>Abunəçi balansı · '+(x.all.length?num(x.all[2]-x.all[3]):'—')+'</p>'+ranks('top','Ən çox baxılan videolar')+'<div class="grid">'+ranks('sources','Baxış mənbələri')+ranks('devices','Cihazlar')+ranks('countries','Ölkələr')+'</div>'
+  const plot=$('ytPlot')
+  if(plot)plot.onpointermove=e=>{
+   const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(plot.getScreenCTM().inverse())
+   const z=series[Math.max(0,Math.min(series.length-1,Math.round((pos.x-48)/730*(series.length-1))))]
+   $('ytPoint').textContent=z.day+' · '+(z.v===null?'Məlumat yoxdur':num(z.v))
+  }
+ }
+ function extras(q){
+  const a=q.actual,t=q.transfer,live=q.status==='queued'&&t&&Date.now()-t.at<20000&&!q.error
+  const speed=live?'<div class="ytTrack"><i style="width:'+q.percent+'%"></i></div><p>'+num(t.bytes/1048576)+' / '+num(t.total/1048576)+' MB · '+num(t.rate/1048576)+' MB/s · təxminən '+Math.ceil((t.total-t.bytes)/Math.max(1,t.rate))+' san qalıb</p>':''
+  const status=q.remote?'<p class="'+(q.syncError||a&&a.privacy!==q.p.privacy?'warn':'')+'">YouTube · '+(a?esc(privacy[a.privacy]||a.privacy)+' · '+(a.at?'Plan '+date(a.at):'Yayım tarixi təyin edilməyib')+' · Yoxlama '+date(a.checked):'Hələ yoxlanmayıb')+(q.syncError?' · '+esc(q.syncError):'')+'</p>':''
+  const frames=q.shortTimes?'<details><summary>Shorts · tövsiyə olunan kadr '+num(q.shortTimes[0])+' san</summary><div class="ytFrames">'+q.shortTimes.map((t,i)=>'<figure><img src="/api/yt/short/'+q.id+'/'+i+'"><figcaption>'+(i===0?'★ ':'')+num(t)+' san</figcaption></figure>').join('')+'</div><p>'+esc(q.frameReason||'')+'</p><p>Bu vaxtdakı kadrı YouTube mobil tətbiqində seçin. Video dəyişməyib.</p></details>':''
+  const audio=q.remote?'<p>Səs dili · '+esc(q.actualAudio||'YouTube-da göstərilməyib')+(q.asrLanguages?.length?' · YouTube avtomatik tanıması · '+esc(q.asrLanguages.join(', ')):'')+'</p>':q.audioLang?'<p>Səs dili · '+esc(q.audioLang)+'</p>':''
+  const burn=q.burned?'<p>Kadrlarda subtitr · '+({yes:'aşkarlandı',no:'aşkarlanmadı',uncertain:'qeyri-müəyyəndir'}[q.burned])+'</p>':''
+  const track=q.trackState?'<p>Subtitrin YouTube statusu · '+esc(({serving:'Aktiv',syncing:'Emal edilir',pending:'Təsdiq gözlənilir',failed:'Emal alınmadı',draft:'Qaralama',wrongLanguage:'Dil uyğun gəlmir'})[q.trackState]||q.trackState)+'</p>':''
+  return speed+status+audio+burn+track+frames+(q.localSrt||q.meta.srt?'<p>Subtitr · '+(q.captionSent?'YouTube-a göndərilib':'Lokal SRT')+' · '+(q.captionSource==='timings'?'söz vaxtları':q.captionSource==='Whisper'?'Whisper':'mətn')+'</p>':'')
+ }
+
+ function queue(){
+  return '<div class="box"><div class="ytbar"><h3 class="wide">Növbə və tarixçə</h3>'+btn('YouTube-dan yoxla','sync')+btn('Yenilə','refresh')+'</div>'+ (data.queue.map(q=>{
+   const c=data.channels.find(c=>c.id===q.channel)
+   return '<div class="item"><div class="ytbar"><strong>'+esc(q.meta.title)+' · v'+q.version+'</strong><span class="badge">'+(q.status==='draft'&&q.channel&&q.p.mode==='review'?'Təsdiq gözləyir':states[q.status])+(q.status==='queued'?' '+(q.percent||0)+'%':'')+'</span></div><p>'+esc(c?.name||'Lokal')+' · Seçim: '+privacy[q.p.privacy]+' · '+date(q.created)+(q.publishAt?' · Plan '+date(q.publishAt):'')+(q.next>Date.now()?' · Növbəti cəhd '+date(q.next):'')+'</p>'+
+   extras(q)+(q.error?'<p class="warn">'+esc(q.error)+'</p>':'')+'<div class="ytbar">'+(q.status==='done'&&q.remote?btn('Subtitri yoxla','trackStatus',q.id):'')+(q.generated?btn('Fayllar','export',q.id):'')+(q.status==='done'&&!q.localSrt?btn('Yerli kadr və SRT hazırla','localExtras',q.id):'')+(q.remote?btn('YouTube-da aç','video',q.remote):'')+
+   (q.status==='error'?btn('Yenidən cəhd','retry',q.id):'')+
+   (['draft','error'].includes(q.status)&&!q.locked?btn('Bax və redaktə et','edit',q.id,true):'')+
+   (!['cancel','done'].includes(q.status)&&data.busy!==q.id?btn('Dayandır','cancel',q.id):'')+'</div></div>'
+  }).join('')||'<p>Hələlik növbədə video yoxdur.</p>')+'</div>'
+ }
+ function editor(q){
+  const m=q.meta
+  return '<div class="box"><div class="ytbar"><h3 class="wide">Yayım məlumatları · v'+q.version+'</h3>'+btn('Geri','back')+'</div><p>'+esc(q.video)+'</p>'+picker()+
+  (q.check?'<p class="warn">'+(q.check.silent?'Səs yoxdur. ':'')+(q.check.black?'Qara kadr aşkarlanıb. ':'')+(q.check.vertical?'Şaquli video. ':'')+'</p>':'')+
+  extras(q)+(q.variants?.length?'<h3>SEO variantları</h3><p>Birinci seçim tövsiyə olunur. Bal redaktə qiymətidir, baxış proqnozu deyil.</p>'+q.variants.map((a,i)=>'<details><summary>'+esc(a.title)+' · '+a.score+'/100</summary><p>'+esc(a.desc)+'</p>'+btn('Bu variantı seç','variant',String(i))+'</details>').join(''):'')+(q.cover?'<img class="ytCover" src="/api/yt/cover/'+q.id+'?v='+q.cover+'">':'')+
+  field('title','Başlıq · 100 simvoladək',m.title)+field('desc','Açıqlama və hashtaglar',m.desc,'area')+field('tags','Teqlər · vergüllə ayırın',m.tags)+field('cover','Üz qabığı mətni',m.cover)+(m.lang==='az'?btn('Qrammatikanı yoxla','proof',q.id):'')+field('lang','Video dili',m.lang,languages)+field('srt','Subtitrlər · SRT',m.srt,'area')+settings(q.p,true)+
+  '<p>Yükləmə ilə YouTube xidmət şərtlərini və icma qaydalarını qəbul etdiyinizi, başqalarının müəlliflik və məxfilik hüquqlarını pozmadığınızı təsdiqləyirsiniz.</p><div class="ytbar">'+btn('Saxla və üz qabığını yenilə','save',q.id)+(selected?btn('YouTube-a yüklə','upload',q.id,true):'')+'</div></div>'
+ }
+
+ // First-channel guide. localStorage.ytGuide: missing = not asked yet, 0-5 = open step, 'off' = ended.
+ const site=(url,t)=>'<a target="_blank" rel="noopener" href="https://'+url+'">'+t+'</a>'
+ const steps=[
+  ['Google hesabı','<p>YouTube kanalı Google hesabına bağlıdır. Gmail ünvanınız varsa, hesabınız hazırdır.</p><ol><li>Hesabınız yoxdursa, '+site('accounts.google.com/signup','Google hesabı yaradın')+'.</li><li>Varsa, brauzerdə həmin hesabla daxil olun və növbəti addıma keçin.</li></ol>'],
+  ['Kanalı yaradın','<ol><li>'+site('www.youtube.com/account','YouTube hesab ayarlarını açın')+'.</li><li>“Kanal əlavə et və ya idarə et” (Add or manage channel(s)), sonra “Kanal yarat” (Create a channel) seçin.</li><li>Şəkil seçin, kanalın adını və istifadəçi adını (@ad) yazın.</li><li>“Kanal yarat” düyməsi ilə bitirin.</li></ol><p>Qısa, yadda qalan və mövzuya uyğun ad seçin.</p>'],
+  ['Telefonu təsdiqləyin','<p>Təsdiqdən sonra videoya öz üz qabığınızı qoya və 15 dəqiqədən uzun video yükləyə bilərsiniz.</p><ol><li>'+site('studio.youtube.com','YouTube Studio-nu açın')+' və Ayarlar → Kanal → Funksiyalara giriş (Settings → Channel → Feature eligibility) bölməsinə keçin.</li><li>Orta səviyyəli funksiyalar (Intermediate features) sətrində telefonu təsdiqləyin.</li><li>SMS və ya zənglə gələn kodu yalnız YouTube səhifəsində yazın.</li></ol>'],
+  ['Kanalı bəzəyin','<ol><li>'+site('studio.youtube.com','YouTube Studio-da')+' “Fərdiləşdirmə” (Customization) bölməsini açın.</li><li>Profil şəkli və banner yükləyin.</li><li>Açıqlamada kanalın nə haqqında olduğunu və kimlər üçün video hazırladığınızı 2–3 cümlə ilə yazın.</li></ol><p>Bu addımı sonra da edə bilərsiniz.</p>'],
+  ['Google açarı','<p>Açar proqrama videonu kanalınıza yükləmək imkanı verir. Bu addım bir dəfə edilir. Hər yerdə kanalın Google hesabı ilə daxil olun.</p><ol><li>'+site('console.cloud.google.com/auth/overview/personal','Google-un şəxsi açar səhifəsini açın')+'. Tətbiq növü kimi “Desktop app” seçin, şərtləri oxuyub qəbul edin və “Continue” basın.</li><li>Açılan pəncərədə “Download JSON” basın. Bu fayl yalnız bir dəfə verilir, onu heç kimə göndərməyin.</li><li>Səhifənin yuxarısında həmin layihənin seçildiyini yoxlayın (adətən “personal-mode-app”) və hər üç xidmətdə “Enable” basın: '+site('console.cloud.google.com/apis/library/youtube.googleapis.com','YouTube Data')+', '+site('console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com','Analytics')+', '+site('console.cloud.google.com/apis/library/youtubereporting.googleapis.com','Reporting')+'.</li><li>Endirdiyiniz JSON faylını burada seçin.</li></ol>'],
+  ['Kanalı qoşun','']]
+ const guideAt=()=>localStorage.getItem('ytGuide')
+ function guide(){
+  const at=guideAt(),n=+at,c=data.channels[0]
+  if(at==='off'||editing||at===null&&(c||data.configured))return ''
+  if(at===null)return '<div class="box ytGuide"><h3>YouTube kanalını ilk dəfə açırsınız?</h3><p>Kanal yaratmaqdan proqrama qoşmağa qədər addım-addım kömək edək. Bələdçini istənilən vaxt bitirə bilərsiniz.</p><div class="ytbar">'+btn('Bəli, ilk dəfə açıram','guide','0',true)+btn('Xeyr, kanalım var','guide','off')+'</div></div>'
+  let body=steps[n][1]
+  if(n===4)body+=data.configured?'<p>✓ Açar əlavə edilib.</p>':'<input type="file" accept=".json" aria-label="Google JSON faylı" onchange="YT.client(this)">'
+  if(n===5)body=c?'<p>✓ <strong>'+esc(c.name)+'</strong> qoşuldu. İndi “Video hazırla” bölməsindən ilk videonuzu hazırlaya bilərsiniz.</p>':!data.configured?'<p class="warn">Əvvəlcə “Google açarı” addımında JSON faylını seçin.</p>':'<p>Brauzerdə kanalın Google hesabını seçin və icazə verin. Statistika da lazımdırsa, əvvəlcə aşağıdakı “Google hesabı” hissəsində icazə qutusunu işarələyin.</p>'+btn('Google ilə kanal qoş','login','',true)+'<p>'+esc(data.login)+'</p>'
+  return '<div class="box ytGuide"><div class="ytbar"><h3 class="wide">İlk kanal bələdçisi · '+(n+1)+' / '+steps.length+'</h3>'+btn('Bələdçini bitir','guide','off')+'</div><div class="ytSteps">'+steps.map((x,i)=>'<button class="small '+(i===n?'on" aria-current="step':'')+'" onclick="YT.act(\'guide\',\''+i+'\')">'+(i+1)+'. '+x[0]+'</button>').join('')+'</div><h3>'+steps[n][0]+'</h3>'+body+'<div class="ytbar">'+(n?btn('← Geri','guide',String(n-1)):'')+(n<5?btn('Növbəti →','guide',String(n+1),true):c?btn('Bitir','guide','off',true):'')+'</div></div>'
+ }
+ function render(){
+  $('ytGuide').innerHTML=guide()
+  $('ytTabs').innerHTML=Object.entries(labels).map(([k,t])=>'<button class="'+(tab===k?'on':'')+'" onclick="YT.open(\''+k+'\')">'+t+'</button>').join('')
+  $('ytCount').innerHTML='<span class="badge">'+data.channels.length+' kanal · '+data.queue.filter(q=>!['done','cancel'].includes(q.status)).length+' iş</span>'+(guide()||editing?'':' '+btn('Bələdçi','guide','0'))
+  const c=chan(),p=profile()
+  let html=''
+  if(tab==='channels'){
+   html='<div class="box"><h3>Google hesabı</h3>'+
+    data.channels.map(x=>'<div class="ytChannelRow"><div class="ytIdentity"><span class="ytAvatar">'+esc(x.name.slice(0,1))+(x.image?.startsWith('https://')?'<img referrerpolicy="no-referrer" alt="" onerror="this.hidden=true" src="'+esc(x.image)+'">':'')+'</span><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.handle||x.id)+'</small></div></div>'+(x.id===data.primary?'<span class="badge">Əsas kanal</span>':'')+'<div class="ytActions">'+btn('Profil','profile',x.id)+btn('Ayır','remove',x.id)+'</div></div>').join('')+
+    '<details '+(!data.configured?'open':'')+'><summary>'+(data.configured?'Desktop app qoşulub':'İlk qoşulma')+'</summary><p>1. Google Cloud-da YouTube Data API v3 və analitika üçün YouTube Analytics API və YouTube Reporting API aktiv edin.<br>2. OAuth razılıq ekranını və test istifadəçisini qurun. Desktop app müştərisi yaradıb JSON faylını endirin.<br>3. Faylı aşağıda seçin. Google şifrənizi yalnız Google səhifəsində yazın.</p>'+btn('Google Cloud-u aç','console')+'<input type="file" accept=".json" onchange="YT.client(this)"></details>'+
+    (data.configured?ck('analytics','Baxış, izlənmə və abunəçi statistikasına icazə ver',false)+btn('Google ilə kanal qoş','login','',true):'')+'<p>'+esc(data.login)+'</p></div>'+
+    '<div class="grid"><div class="box"><h3>Gündəlik API istifadəsi</h3><p>Bu proqram üzrə təxmin · '+esc(data.quota.day||'bu gün')+' (PT)</p><strong>'+(data.quota.uploads||0)+' / 100 yükləmə · '+(data.quota.units||0)+' / 10 000 vahid</strong><p>Standart limitlər göstərilir. Dəqiq istifadə üçün Google Cloud-a baxın.</p>'+btn('Kvotanı aç','quota')+'</div><div class="box"><h3>Lokal qaralama</h3><p>Hazır videodan mətn, üz qabığı və subtitr hazırlayın. Fayllar YouTube-a göndərilmir.</p>'+btn('Video seç','publish')+'</div></div>'
+  }
+  if(tab==='profile')html='<div class="box"><h3>Yayım ayarları</h3>'+picker()+(c?ck('primary','Əsas kanal',c.id===data.primary):'')+settings(p)+
+   '<h3 style="margin-top:20px">SEO profili</h3>'+ck('seo','Claude Code ilə başlıq, açıqlama, teqlər və üz qabığı mətni hazırla',p.seo)+ck('emoji','Emoji istifadəsinə icazə ver',p.emoji)+
+   '<div class="grid">'+field('lang','Dil',p.lang,{'':'Video dili',...languages})+field('titleLimit','Maksimum başlıq uzunluğu',p.titleLimit,'number')+field('hashtags','Hashtag sayı · 0–10',p.hashtags,'number')+field('cta','Abunə çağırışı',p.cta)+field('rules','Mövzu, auditoriya, ton və xüsusi SEO qaydaları',p.rules,'area')+field('footer','Daimi açıqlama və linklər',p.footer,'area')+'</div><br>'+btn('Profili saxla','profileSave','',true)+'</div>'
+  if(tab==='publish'){
+   const done=Object.fromEntries(jobs.filter(j=>j.video&&j.status==='done').map(j=>[j.id,j.topic.slice(0,95)+' · v'+j.version]))
+   html='<div class="box"><h3>Hazır videodan qaralama</h3><p>Bu menyudan başlayan bütün işlər təsdiq gözləyir. Avtomatik yükləmə üçün “Yeni video” bölməsində kanalı seçin.</p>'+picker()+field('job','Video','',done)+ck('seo','Claude Code ilə SEO hazırla',p.seo)+ck('captions','Nitqdən SRT hazırla',p.captions)+'<p>SEO aktiv olduqda Claude Code mətnlə yanaşı 15 kiçik kadrı təhlil edir.</p>'+btn('Qaralama yarat','new','',true)+'</div>'
+  }
+  if(tab==='queue')html=editing?editor(data.queue.find(q=>q.id===editing)):queue()
+  if(tab==='stats')html=statsPanel()
+  $('ytPanel').innerHTML=html
+  if(tab==='stats')getStats()
+  if($('yt_track')){
+    const syncTrack=()=>{$('yt_track').parentElement.hidden=!yes('captions')}
+    $('yt_captions').onchange=syncTrack;syncTrack()
+   }
+   if($('yt_when')){
+   const sync=()=>{
+    const mode=$('yt_when').value
+    $('yt_date').parentElement.hidden=mode!=='date'
+    $('yt_slots').parentElement.hidden=mode!=='calendar'
+   }
+   $('yt_when').onchange=sync;sync()
+   for(const id of ['yt_rules','yt_slots','yt_footer'])$(id)?.parentElement.classList.add('ytLong')
+  }
+ }
+ async function open(t=tab){
+  clearTimeout(timer);tab=t;editing='';msg('')
+  try{
+   data=await api('/api/yt')
+   if(selected&&!chan())selected=''
+   if(tab==='queue'&&data.queue.some(q=>q.remote&&q.status==='done'&&(!q.actual||Date.now()-q.actual.checked>300000))&&Date.now()-lastRead>60000){
+    lastRead=Date.now();await post('visibility');data=await api('/api/yt')
+   }
+   if(tab==='publish')await loadJobs();if(!selected&&['stats','profile'].includes(tab)&&data.primary)selected=data.primary
+   render()
+   if((tab==='queue'&&data.queue.some(q=>['queued','processing','prepare'].includes(q.status)))||(tab==='channels'&&data.pending))timer=setTimeout(()=>{if(page==='youtube'&&!editing&&!active)open(tab)},data.queue.some(q=>q.status==="queued")?1000:3500)
+  }catch(e){msg(e.message)}
+ }
+ async function act(op,k){
+  if(active)return
+  active=true;msg('')
+  try{
+   if(links[op])return link(op)
+   if(op==='guide'){
+    localStorage.setItem('ytGuide',k);await open('channels')
+    if(k==='off')msg('Bələdçini yuxarıdakı “Bələdçi” düyməsi ilə yenidən aça bilərsiniz.')
+    return
+   }
+   if(op==='export')return await post(op,{id:k})
+   if(op==='video')return await post('link',{key:'video',id:k})
+   if(op==='profile'){selected=k;return open('profile')}
+   if(op==='publish'){selected='';return open('publish')}
+   if(op==='clearLogo'){logo='';$('ytLogo').textContent='';return}
+   if(op==='refresh'||op==='back')return open('queue')
+   if(op==='edit'){clearTimeout(timer);editing=k;selected=data.queue.find(q=>q.id===k).channel;render();return}
+   if(op==='remove'&&!confirm('Kanal ayrılsın? Onun yerli növbəsi və profili silinəcək. Eyni Google hesabındakı digər kanallar üçün təkrar giriş lazım ola bilər.'))return
+   if(op==='cancel'&&!confirm('Yerli növbə dayandırılsın? Artıq göndərilmiş videonu YouTube Studio-da yoxlayın.'))return
+   if(op==='profileSave'){
+    await post('profile',{channel:selected,p:collect(profile()),primary:yes('primary')});await open('profile');msg('Profil saxlanıldı.');return
+   }
+   if(op==='lists'){
+    const list=await post('lists',{channel:selected})
+    $('ytLists').innerHTML='<select onchange="$(\'yt_playlist\').value=this.value">'+opt(Object.fromEntries([['','Pleylist seçin'],...list.map(x=>[x.id,x.name])]),'')+'</select>';return
+   }
+   if(op==='reach'||op==='reachCreate'){
+    const r=await post('reach',{channel:selected,create:op==='reachCreate'})
+    $('ytReach').innerHTML=r.missing?'<p>Gündəlik CTR hesabatı aktiv deyil. Aktivləşdirdikdə Google kanal üçün gündəlik hesabat hazırlayacaq.</p>'+btn('Hesabatı aktiv et','reachCreate'):r.pending?'<p>İlk hesabat Google tərəfindən hazırlanır.</p>':'<h3>Son gündəlik hesabat · ilk 20 sətir</h3>'+r.rows.map(([day,id,n,ctr])=>'<p>'+esc(day)+' · '+esc(id)+' · '+esc(n)+' göstərim · CTR '+esc(ctr)+' (API dəyəri)</p>').join('');return
+   }
+   if(op==='analytics')return await getStats()
+   if(op==='trackStatus'){msg('YouTube subtitri yoxlanılır…');await post('trackStatus',{id:k});return open('queue')}
+   if(op==='variant'){
+    const a=data.queue.find(q=>q.id===editing)?.variants?.[Number(k)]
+    if(a){for(const n of ['title','desc','cover'])$('yt_'+n).value=a[n];msg('Variant seçildi. Yadda saxlamaq üçün “Saxla” düyməsini basın.')}
+    return
+   }
+   if(op==='sync'){msg('YouTube-dan yoxlanılır…');await post('visibility');return open('queue')}
+   if(op==='localExtras'){msg('Yerli kadr və subtitrlər hazırlanır…');await post('localExtras',{id:k});return open('queue')}
+   if(op==='proof'){
+    msg('Azərbaycan dili yoxlanılır…')
+    const fields=['title','desc','tags','cover'],before=fields.map(val)
+    const m=await post('proof',{meta:Object.fromEntries(fields.map((n,i)=>[n,before[i]]))})
+    if(tab==='queue'&&editing===k&&fields.every((n,i)=>val(n)===before[i])){
+     fields.forEach(n=>$('yt_'+n).value=m[n])
+     msg('Mətn yoxlanıldı. Redaktəni nəzərdən keçirib saxlayın.')
+    }else msg('Mətn dəyişdiyi üçün düzəliş tətbiq edilmədi.')
+    return
+   }
+   if(op==='new'){msg('Qaralama növbəyə əlavə edilir…');await post('new',{channel:selected,p:{...profile(),seo:yes('seo'),captions:yes('captions')},job:val('job')});return open('queue')}
+   if(op==='upload'||op==='save'){
+    const q=data.queue.find(x=>x.id===k),p=collect(q.p),meta=Object.fromEntries(Object.keys(q.meta).map(n=>[n,val(n)]))
+    if(op==='upload'&&!confirm(chan().name+' · '+chan().id+'\n'+meta.title+'\n'+privacy[p.privacy]+' · '+(p.when==='now'?'Dərhal':p.when==='date'?p.date:'Təqvim üzrə')+'\nVideonu yükləməyə icazə verirsiniz?'))return
+    msg('Fayllar yoxlanılır…');await post(op,{channel:selected,id:k,p,meta,consent:op==='upload'})
+    await open('queue');return
+   }
+   await post(op,{id:k,channel:k||selected,analytics:yes('analytics')});await open(tab)
+  }catch(e){msg(e.message)}finally{active=false}
+ }
+ async function init(){
+  try{
+   const d=await api('/api/yt');data=d
+   $('ytTarget').innerHTML=opt(Object.fromEntries([['','YouTube-a göndərmə'],...d.channels.map(c=>[c.id,c.name+' · '+modes[c.profile.mode]])]),'')
+   $('ytAuto').hidden=true
+  }catch(e){$('ytInfo').textContent=e.message}
+ }
+ function change(keep=false){
+  const c=data.channels.find(x=>x.id===$('ytTarget').value)
+  $('ytAuto').hidden=!c;$('ytConsent').checked=false
+  if(!c)return
+  if(!keep){
+   $('ytMode').innerHTML=opt(modes,c.profile.mode)
+   $('ytPrivacy').innerHTML=opt(privacy,c.profile.privacy)
+   $('ytWhen').value=c.profile.when;$('ytDate').value=c.profile.date
+  }
+  $('ytDate').hidden=$('ytWhen').value!=='date'
+  const p={...c.profile,...options()}
+  $('ytInfo').textContent=c.name+' · '+c.id+' · '+privacy[p.privacy]+' · '+(p.when==='now'?'Dərhal':p.when==='date'?p.date:p.slots)+' · '+modes[p.mode]+(p.playlist?' · '+p.playlist:'')+' · Uşaqlar üçün '+disclosure[p.kids]+' · Sintetik '+disclosure[p.synthetic]
+  $('ytAgree').hidden=p.mode!=='auto'
+ }
+ function options(){return {mode:$('ytMode').value,privacy:$('ytPrivacy').value,when:$('ytWhen').value,date:$('ytDate').value}}
+ function selection(){
+  const channel=$('ytTarget').value
+  if(!channel)return null
+  const c=data.channels.find(x=>x.id===channel)
+  if(!c)throw Error('Kanalı yenidən seçin')
+  return {channel,options:options(),consent:$('ytConsent').checked,p:c.profile}
+ }
+ return {open,act,init,change,selection,link,tint,period(n){period=n;render()},metric(i){metric=i;drawStats()},choose(id){selected=id;if(editing){$('ytChannel').value=id;const up=$('ytPanel').querySelector('button[onclick*="upload"]');if(up)up.hidden=!id;else if(id)$('ytPanel').lastElementChild.lastElementChild.insertAdjacentHTML('beforeend',btn('YouTube-a yüklə','upload',editing,true))}else render()},
+ async client(el){try{const client=JSON.parse(await el.files[0].text());await post('client',{client});await open('channels')}catch(e){el.value='';msg(e.message)}},
+ async logo(el){try{const f=el.files[0];if(f.size>330000)throw Error('330 KB-dan kiçik loqo seçin');const r=new FileReader();r.onload=()=>{logo=r.result.split(',')[1];$('ytLogo').textContent='Loqo seçildi'};r.readAsDataURL(f)}catch(e){msg(e.message)}}}
+})()
+
+;
+$('igTile').hidden = !IG_READY;
+addEventListener('hashchange', route);
+route();
+loadJobs().then(() => { if (page === 'job') route(); }).catch(() => {});
+loadConfig(); setInterval(loadJobs, 10000); setInterval(() => refreshEleven(), 600000);
+</script>
+</body>
+</html>
+

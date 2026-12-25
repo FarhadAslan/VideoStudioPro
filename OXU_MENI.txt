@@ -1,0 +1,23 @@
+VIDEO STUDIO PRO
+================
+
+Qurasdirma
+  1. dist\VideoStudioPro-Setup-<versiya>.exe faylini isle salin.
+  2. Qovlugu secin (adeten oz istifadecinizin qovlugu, administrator lazim deyil) ve "Install" basin.
+  3. Masaustunde ve Start menyusunda "Video Studio Pro" ikonu yaranir.
+
+Ilk acilis
+  Proqram lazim olan hisseleri bir defe yukleyir (~1.5 GB, 10-30 deqiqe):
+  Node.js, ffmpeg, Git Bash, Python + Whisper, Claude Code, video muherrikleri.
+  Evvelki Video Studio artiq qurulubsa (C:\Users\<ad>\AppData\Local\VideoStudio), hec ne yeniden yuklenmir,
+  kohne videolar ve ayarlar da gorunur.
+
+Istifade
+  - Sag yuxarida "Ayarlar": Claude hesabi ve ya API acari, ElevenLabs.
+  - Stil secin (Yumurta kafa / Kartun dunya), movzunu yazin, "Video yarat".
+  - Her video arxa fonda evvelce planlanir (ssenari, sehne cedveli, video promptu, basliq).
+  - Kohne BASLAT.bat versiyasi ile eyni anda acmayin: ikisi eyni melumatlari istifade edir.
+
+Silmek
+  Windows "Proqramlar" bolmesinden "Video Studio Pro"-nu silin. Videolar ve yuklenen hisseler
+  (AppData\Local\VideoStudio) silinmir.

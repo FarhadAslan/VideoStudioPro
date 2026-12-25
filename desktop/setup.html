@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'unsafe-inline'">
+<title>Video Studio Pro — quraşdırma</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<div class="card">
+  <div class="logo"><div class="egg"></div><h1>Video Studio Pro</h1></div>
+  <div id="intro">
+    <h2>İlk quraşdırma</h2>
+    <p>Video hazırlamaq üçün lazım olan hissələr bir dəfə yüklənəcək (~1.5 GB, internetin sürətindən asılı olaraq 10–30 dəqiqə):
+      Node.js, ffmpeg, Git Bash, Python və Whisper, Claude Code, video mühərrikləri.</p>
+    <p id="missing"></p>
+    <p style="font-size:12.5px">Qovluq: <span id="home"></span></p>
+    <div class="row"><button id="go">Quraşdırmaya başla</button><button class="ghost" id="quit">Bağla</button></div>
+  </div>
+  <div id="run" hidden>
+    <h2 id="title">Quraşdırılır…</h2>
+    <p id="stepTxt">Hazırlanır</p>
+    <div class="bar"><b id="bar"></b></div>
+    <div class="barlbl"><span id="pct">0%</span><span id="stepN"></span></div>
+    <div class="log" id="log"></div>
+    <div class="row" id="failRow" hidden><button id="again">Yenidən cəhd et</button><button class="ghost" id="openLog">Jurnalı aç</button></div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const STEPS = 9;
+let buf = '';
+vs.on('setup:info', d => {
+  $('home').textContent = d.home;
+  $('missing').textContent = d.missing.length && d.missing.length < 8 ? 'Çatışmayan hissələr: ' + d.missing.join(', ') + '.' : '';
+});
+function start() {
+  $('intro').hidden = true; $('run').hidden = false; $('failRow').hidden = true;
+  $('title').textContent = 'Quraşdırılır…'; $('title').className = ''; $('log').textContent = '';
+  vs.startSetup();
+}
+$('go').onclick = start; $('again').onclick = start;
+$('quit').onclick = () => vs.quit();
+$('openLog').onclick = () => vs.openLog();
+vs.on('setup:out', t => {
+  buf += t;
+  const lines = buf.split(/\r?\n/); buf = lines.pop();
+  for (const l of lines) {
+    const m = l.match(/^@@STEP (\d+) (.*)$/);
+    if (m) {
+      const n = +m[1];
+      $('stepTxt').textContent = m[2]; $('stepN').textContent = `Addım ${n} / ${STEPS}`;
+      const p = Math.round((n - 1) / STEPS * 100); $('bar').style.width = p + '%'; $('pct').textContent = p + '%';
+      continue;
+    }
+    if (l.startsWith('@@DONE')) continue;
+    if (!l.trim()) continue;
+    $('log').textContent += l + '\n';
+  }
+  $('log').scrollTop = $('log').scrollHeight;
+});
+vs.on('setup:done', () => {
+  $('bar').style.width = '100%'; $('pct').textContent = '100%';
+  $('title').textContent = 'Hazırdır'; $('stepTxt').textContent = 'Proqram açılır…';
+});
+vs.on('setup:fail', d => {
+  $('title').textContent = 'Quraşdırma yarımçıq qaldı'; $('title').className = 'err';
+  $('stepTxt').textContent = d.missing.length ? 'Çatışmayan: ' + d.missing.join(', ') + '. İnterneti yoxlayıb yenidən cəhd edin: hazır olan addımlar təkrar yüklənmir.' : 'Xəta baş verdi. Jurnala baxın.';
+  $('failRow').hidden = false;
+});
+</script>
+</body>
+</html>

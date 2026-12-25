@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'unsafe-inline'">
+<title>Video Studio Pro</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<div class="card">
+  <div class="logo"><div class="egg"></div><h1>Video Studio Pro</h1></div>
+  <h2 id="t"></h2>
+  <p id="x" style="user-select:text"></p>
+  <div class="row"><button id="retry" hidden>Yenidən yoxla</button><button class="ghost" id="quit">Bağla</button></div>
+</div>
+<script>
+vs.on('msg', d => {
+  document.getElementById('t').textContent = d.title;
+  document.getElementById('x').textContent = d.text;
+  document.getElementById('retry').hidden = !d.retry;
+});
+document.getElementById('retry').onclick = () => vs.retry();
+document.getElementById('quit').onclick = () => vs.quit();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "_comment": "Supabase project URL and the public (publishable) key. Both are safe to ship. The secret key is NEVER put here.",
+  "url": "https://wlzbckhezecwllgreimt.supabase.co",
+  "anonKey": "sb_publishable_rnvauATQtUECfcS0R5YdBQ_rZFOdrXg"
+}

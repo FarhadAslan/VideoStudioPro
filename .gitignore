@@ -1,4 +1,6 @@
-*.zip
-*.exe
-*.dll
 node_modules/
+dist/
+__pycache__/
+*.log
+*.vault
+.env*

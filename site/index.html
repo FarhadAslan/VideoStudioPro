@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Studio Pro: mövzudan hazır qısa videoya</title>
+<meta name="description" content="Mövzunu yaz, Video Studio Pro ssenarini, səhnələri və hazır videonu yaratsın. Windows üçün proqram.">
+<link rel="icon" href="img/icon.png">
+<style>
+:root{color-scheme:dark;--bg:#0d0b14;--ink:#f6f3ff;--dim:#b3adc8;--line:rgba(255,255,255,.12);--accent:#c4b5fd}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:radial-gradient(1000px 600px at 85% -10%,rgba(139,92,246,.28),transparent 65%),var(--bg)}
+main{max-width:1040px;margin:auto;padding:72px 24px 40px}
+a{color:var(--accent)}a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.top{display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center;max-width:820px}
+.top img{width:148px;height:148px}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance}
+.top p{margin:0;color:var(--dim);font-size:19px;max-width:56ch}
+.get{margin:36px 0 64px;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.btn{display:inline-block;padding:16px 34px;border-radius:14px;font-size:19px;font-weight:700;color:#fff;text-decoration:none;background:#7c3aed;transition:background .15s}
+.btn:hover{background:#6d28d9}.btn[aria-disabled]{background:#3a3450;color:var(--dim);cursor:default}
+.get span{color:var(--dim);font-size:15px}
+h2{font-size:26px;line-height:1.2;margin:0 0 18px}
+.styles{list-style:none;margin:0 0 64px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.styles img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 60%;border-radius:12px}
+.styles li{font-size:15px;color:var(--dim)}.styles img{margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;border-top:1px solid var(--line);padding-top:44px}
+.two ol,.two ul{margin:0;padding-left:22px}.two li{margin-bottom:12px;color:var(--dim)}.two b{color:var(--ink)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding-top:22px;color:var(--dim);font-size:15px;display:flex;flex-wrap:wrap;gap:6px 24px}
+@media(max-width:720px){main{padding-top:36px}.top{grid-template-columns:1fr;gap:20px}.top img{width:96px;height:96px}.get{margin-bottom:48px}.btn{width:100%;text-align:center}.styles{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr;gap:36px}}
+</style>
+</head>
+<body><main>
+<header class="top"><img src="img/icon.png" alt=""><div>
+<h1>Mövzunu yaz, videon hazır olsun</h1>
+<p>Video Studio Pro mövzudan ssenari qurur, səhnələri çəkir, səsi və altyazını birləşdirir. Sonda paylaşmağa hazır şaquli və ya üfüqi video alırsan.</p></div></header>
+<p class="get"><a class="btn" id="dl" href="https://github.com/FarhadAslan/VideoStudioPro/releases/latest">Windows üçün yüklə</a><span id="ver">Windows 10 və 11, 64-bit</span></p>
+<h2>Videonun stilini sən seçirsən</h2>
+<ul class="styles">
+<li><img src="img/vector.jpg" alt="Boşqabda uçan tülkü">Rəngli vektor</li>
+<li><img src="img/comic.jpg" alt="Əlində ulduz tutan robot">Hərəkətli komiks</li>
+<li><img src="img/poly.jpg" alt="Mayaklı kiçik ada">Low Poly 3D dünya</li>
+<li><img src="img/pixel.jpg" alt="Gün batanda yelkənli qayıq">Piksel dünyası</li>
+<li><img src="img/yumurta.jpg" alt="Çıraq tutan iki yumurta baş personaj">Yumurta kafa</li>
+<li><img src="img/cartoon.jpg" alt="Gəmi göyərtəsində iki dəniz qulduru">Kartun dünya</li>
+<li><img src="img/history.jpg" alt="Tiflis və Bakı arasında dəmir yolu xəritəsi">Tarixi xəritələr</li>
+<li><img src="img/board.jpg" alt="Su dövranını izah edən lövhə çəkimi">Ağ lövhə</li>
+</ul>
+<div class="two">
+<section><h2>Necə başlamalı</h2><ol>
+<li><b>Yüklə və quraşdır.</b> Windows “naməlum naşir” xəbərdarlığı göstərsə, “Ətraflı məlumat”, sonra “Yenə də işlət” seç.</li>
+<li><b>Qeydiyyatdan keç.</b> Hesabın təsdiqlənəndən sonra proqram açılır. Bir hesab bir kompüterdə işləyir.</li>
+<li><b>İlk hazırlığı gözlə.</b> Proqram lazım olan hissələri özü yükləyir, bu, təxminən 1,5 GB-dır.</li>
+<li><b>Mövzunu yaz.</b> Sonrakı versiyalar proqramın içindən yenilənir.</li></ol></section>
+<section><h2>Nə lazımdır</h2><ul>
+<li><b>Kompüter:</b> Windows 10 və ya 11 (64-bit) və daimi internet.</li>
+<li><b>Claude:</b> öz Claude hesabın və ya API açarın. Ssenarini və səhnələri o hazırlayır.</li>
+<li><b>ElevenLabs:</b> səsləndirmə üçün öz hesabın və ya API açarın.</li></ul>
+<p style="color:var(--dim)">Bu xidmətlərin haqqı proqrama daxil deyil.</p></section>
+</div>
+<footer><a href="https://video-studio-reels.mrfarhadaslan.workers.dev/privacy">Məxfilik siyasəti</a><a href="terms.html">İstifadə şərtləri</a><a href="mailto:mrfarhadaslan@gmail.com">mrfarhadaslan@gmail.com</a></footer>
+</main>
+<script>
+// the button always points to the newest installer; without an answer from GitHub it opens the release page
+fetch('https://api.github.com/repos/FarhadAslan/VideoStudioPro/releases/latest').then(r=>r.ok?r.json():Promise.reject()).then(r=>{
+  const a=r.assets.find(x=>/^VideoStudioPro-Setup-.*\.exe$/.test(x.name)),b=document.getElementById('dl')
+  if(a){b.href=a.browser_download_url;document.getElementById('ver').textContent='Versiya '+r.tag_name.replace(/^v/,'')+', '+Math.round(a.size/1e6)+' MB, Windows 10 və 11 (64-bit)'}
+  else{b.removeAttribute('href');b.setAttribute('aria-disabled','true');b.textContent='Tezliklə'}
+}).catch(()=>{})
+</script>
+</body></html>
