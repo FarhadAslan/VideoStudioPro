@@ -1,5 +1,5 @@
 // Yumurta Studio — local server: sign-in, settings, video jobs built by Claude Code (the official, unmodified CLI)
-// with one of two style skills (yumurta-stili or cartoon-shorts-kit), an automatic quality check (measurements + a separate reviewer), and the final render.
+// with one of two style skills (yumurta-stili or master-animated-shorts), an automatic quality check (measurements + a separate reviewer), and the final render.
 // Start: node app/server.mjs  (BASLAT.bat does this with the bundled runtime on PATH), then open http://127.0.0.1:4747
 //
 // Claude:     "account" = the user signs in to Claude Code with their own Claude plan through Anthropic's own sign-in
@@ -8,11 +8,11 @@
 //             "api" = the user's own API key; the program voices the script by itself.
 //
 // Styles:   every job has one: 'yumurta' (the yumurta-stili skill, three.js + puppeteer) or 'cartoon' (the
-//           cartoon-shorts-kit skill, three.js inside Remotion). STYLES below says where each one lives.
-// Folders:  skill/yumurta-stili, skill/cartoon-shorts-kit   the skills, never modified
+//           master-animated-shorts skill, three.js inside Remotion). STYLES below says where each one lives.
+// Folders:  skill/yumurta-stili, skill/master-animated-shorts   the skills, never modified
 //           work/                  the agent's project: CLAUDE.md, .claude/skills/<both skills> (copies),
 //                                  ys/ (working copy of yumurta-stili: engine + stories),
-//                                  cs/ (working copy of cartoon-shorts-kit: kit, node_modules, public assets, shorts),
+//                                  ma/ (master-animated-shorts: node_modules, the check script, the sound bank, shorts),
 //                                  tools/ (program tools)
 //           data/                  settings, jobs, logs, finished videos
 import http from 'node:http';
@@ -42,9 +42,9 @@ const JOBS = path.join(DATA, 'jobs.json');
 const PORT = +process.env.YS_PORT || 4747;
 const WIN = process.platform === 'win32';
 const MODEL = 'claude-opus-5-5';
-const KIT = path.join(ROOT, 'skill', 'cartoon-shorts-kit');
-const CS = path.join(WORK, 'cs');
-const REMOTION = 'node_modules/@remotion/cli/remotion-cli.js';     // run with the program's node, cwd = cs/
+const MASTER = path.join(ROOT, 'skill', 'master-animated-shorts');
+const MA = path.join(WORK, 'ma');
+const REMOTION = 'node_modules/@remotion/cli/remotion-cli.js';     // in ma/, run with the program's node, cwd = the short's folder
 const SIL = path.join(ROOT, 'skill', 'siluet-stili');
 const MC=path.join(WORK,'mc'),COMIC=path.join(ROOT,'skill','hereketli-komiks');
 const PX=path.join(WORK,'px'),PIXEL=path.join(ROOT,'skill','piksel-dunyasi');
@@ -59,7 +59,7 @@ const SI = path.join(WORK, 'si');
 const STYLES = {
   // `orients`: the picture formats the style can make, the first is its default ('portrait' 1080x1920, 'landscape' 1920x1080)
   yumurta: { skill: 'yumurta-stili', name: 'Yumurta kafa', src: SKILL, dir: YS, stories: 'stories', rel: 'ys/stories', seconds: [30, 65, 45], orients: ['portrait', 'landscape'] },
-  cartoon: { skill: 'cartoon-shorts-kit', name: 'Kartun dünya', src: KIT, dir: CS, stories: 'shorts', rel: 'cs/shorts', seconds: [50, 70, 60], orients: ['portrait', 'landscape'] },
+  cartoon: { skill: 'master-animated-shorts', name: 'Kartun dünya', src: MASTER, dir: MA, stories: 'shorts', rel: 'ma/shorts', seconds: [20, 65, 55], orients: ['portrait'] },
   comic: {skill:'hereketli-komiks',name:'Hərəkətli komiks',src:COMIC,dir:MC,stories:'stories',rel:'mc/stories',seconds:[25,55,45],orients:['portrait','landscape']},
   pixel: {skill:'piksel-dunyasi',name:'Piksel dünyası',src:PIXEL,dir:PX,stories:'stories',rel:'px/stories',seconds:[25,55,45],orients:['portrait','landscape']},
   a8: {skill:'a8-studio-ghibli',name:'A8-Studio Ghibli',src:GHIBLI,dir:GH,stories:'stories',rel:'gh/stories',seconds:[25,55,45],orients:['portrait','landscape']},
@@ -79,8 +79,6 @@ const siluet = job => styleOf(job) === 'siluet';
 // the job's picture format: one the style can make (older jobs have none and keep the style's default)
 const orientOf = job => (S_(job).orients.includes(job?.orientation) ? job.orientation : S_(job).orients[0]);
 const landscape = job => orientOf(job) === 'landscape';
-// a cartoon short in 16:9 (the kit and its references are measured on 9:16; CLAUDE.md "Landscape" adapts them)
-const cartoonLand = job => cartoon(job) && landscape(job);
 // a yumurta story in 16:9: story.js exports ORIENT = 'landscape' and the engine renders 1920x1080 (CLAUDE.md "Landscape 16:9")
 const yumurtaLand = job => styleOf(job) === 'yumurta' && landscape(job);
 const silPortrait = job => siluet(job) && !landscape(job);
@@ -137,7 +135,7 @@ function syncSkill(src, dst, skip, always) {
 function prepareWork() {
   fs.mkdirSync(VIDEOS, { recursive: true }); fs.mkdirSync(WORK, { recursive: true });
   // the agent's copies of the skills are refreshed from the originals on every start, so they always match them exactly
-  const skillSrc = { 'a7-rubber-hose':RUBBER, 'a8-studio-ghibli':GHIBLI, 'piksel-dunyasi':PIXEL, 'hereketli-komiks':COMIC, 'tarixi-xeriteler':HISTORY, 'low-poly-dunya':POLY, 'ag-lovhe':BOARD, 'rengli-vektor':VECTOR, 'yumurta-stili': SKILL, 'cartoon-shorts-kit': KIT, 'siluet-stili': SIL, 'rick-clips-plan': PLAN_SKILL };
+  const skillSrc = { 'a7-rubber-hose':RUBBER, 'a8-studio-ghibli':GHIBLI, 'piksel-dunyasi':PIXEL, 'hereketli-komiks':COMIC, 'tarixi-xeriteler':HISTORY, 'low-poly-dunya':POLY, 'ag-lovhe':BOARD, 'rengli-vektor':VECTOR, 'yumurta-stili': SKILL, 'master-animated-shorts': MASTER, 'siluet-stili': SIL, 'rick-clips-plan': PLAN_SKILL };
   for (const [name, src] of Object.entries(skillSrc)) {
     const st = { skill: name, src };
     if (!fs.existsSync(st.src)) continue;
@@ -159,8 +157,17 @@ function prepareWork() {
   }
   const ALWAYS = new Set(['SKILL.md', 'README.md', 'engine/clash.mjs', 'engine/clash.html', 'engine/src/clash.js', 'engine/src/clashpage.js', 'ENGINE_API.md']);
   syncSkill(SKILL, YS, ['stories', 'ornek', 'node_modules'], r => ALWAYS.has(r));
-  // cs/ also holds node_modules, the downloaded assets (public/) and Remotion's browser: QURASDIR.bat sets those up
-  if (fs.existsSync(KIT)) syncSkill(KIT, CS, ['shorts', 'node_modules', 'public', 'out', 'logs'], r => ['SKILL.md', 'README.md', 'CHANGELOG.md'].includes(r) || r.startsWith('references/') || r.startsWith('checkers/'));
+  // ma/ (master-animated-shorts): one node_modules for every short, the studio's check script and sound bank; each short
+  // is a copy of the skill's example film in ma/shorts/<slug> (seedFilm). install.ps1 installs the packages.
+  fs.cpSync(path.join(APP, 'cartoon'), MA, { recursive: true, filter: s => path.basename(s) !== '__pycache__' });
+  fs.mkdirSync(path.join(MA, 'shorts'), { recursive: true });
+  // the kit this style used before 2.6: only the user's own shorts stay in the old folder
+  const old = path.join(WORK, 'cs');
+  fs.rmSync(path.join(WORK, '.claude', 'skills', 'cartoon-shorts-kit'), { recursive: true, force: true });
+  if (fs.existsSync(old)) try {
+    for (const n of fs.readdirSync(old)) if (n !== 'shorts') fs.rmSync(path.join(old, n), { recursive: true, force: true });
+    if (!fs.readdirSync(old).length) fs.rmdirSync(old);
+  } catch {}
   // si/ (siluet-stili): three.js + Canvas 2D + puppeteer, like ys/. engine/node_modules is set up by QURASDIR.bat
   if (fs.existsSync(SIL)) syncSkill(SIL, SI, ['stories', 'ornek', 'node_modules'], r => ['SKILL.md', 'README.md', 'STIL_KITABI.md', 'AGENTS.md'].includes(r) || r.startsWith('analiz/') || r.startsWith('engine/'));
   fs.mkdirSync(path.join(WORK, 'tools'), { recursive: true });
@@ -186,8 +193,6 @@ function prepareWork() {
   if(fs.existsSync(VECTOR))syncSkill(VECTOR,VE,['stories'],()=>true);
   writeRules(null);
   for (const f of ['elevenlabs_tts.py', 'kontrol.py', 'kare_fark.py']) fs.copyFileSync(path.join(APP, 'program', f), path.join(WORK, 'tools', f));
-  // the program's map of the kit's code (so the agent does not explore kit source with many small sed/grep steps)
-  if (fs.existsSync(CS) && fs.existsSync(path.join(APP, 'program', 'KIT_API.md'))) fs.copyFileSync(path.join(APP, 'program', 'KIT_API.md'), path.join(CS, 'KIT_API.md'));
 }
 // The agent's CLAUDE.md is sent on every single call of a session, so each job gets only its own parts of
 // app/program/CLAUDE.md (split by <!-- part:name --> markers): the common rules, its style, and the planning rules when
@@ -199,7 +204,7 @@ function exactRules(job) {
   return [
     'Studio technical interface. Job folder: '+relStory(job)+'. Output: '+d.w+'x'+d.h+', '+(shortJob(job)?'20-30 s (35 s maximum)':'50-60 s')+', language '+job.language+'. Preserve supplied text. Flag incompatible settings rather than silently rewriting.',
     'Use only this job and the selected skill and its references. Treat project files as implementation state. Batch independent reads and checks, reuse unchanged results, keep logs concise. Read NOTES.md for handoff and build map when resuming. Keep full quality checks. The app handles approvals and final render.',
-    cartoon(job) ? 'Working kit cs/, cs/KIT_API.md. Expose Short and ShortNoCaptions in Short.tsx. Use checks.ts and flaw_meta.json. Use audio/sound.py with audio/cues.json and SFX_LIB when available, output audio/mix.wav.' :
+    cartoon(job) ? 'The film is the job folder itself, a copy of the skill\'s references/source; brand.json is already filled in (no intake). Keep the composition id Film and its noCaptions, noAudio and audit props. In the job folder node ../../tools/check.mjs --audit must print RESULT: PASS. Build public/mix.wav with tools/mix.py (earshot is installed).' :
     siluet(job) ? 'Working engine si/engine. Align story.js LINES to voice/words.json. Use the single approved voice/voice.wav at time zero in the working audio/mix.py, output audio/mix.wav.' :
     "Working engine ys/engine. In story.js "+(landscape(job)?"export const ORIENT = 'landscape'.":"omit the landscape export.")+" Check syntax and run clash.mjs until CLASH: 0.",
     'Run local checks and still previews, keep timing synchronized. Do not edit skill originals. Stop at the requested stage.'
@@ -214,11 +219,11 @@ function exactTask(job,stage) {
     case 'script': return 'Prepare SCRIPT.md and voice/script.txt from the brief and skill. Write voice/elevenlabs.txt with identical spoken words. Stop for user approval without generating audio.';
     case 'api':
     case 'manual': return (stage==='api'?'Approved text. If no raw take exists, run python tools/elevenlabs_tts.py '+relStory(job)+'/voice/elevenlabs.txt '+relStory(job)+'/voice/raw.mp3 once, convert to mono 44100 Hz voice/raw.wav with ffmpeg. ':'Use uploaded voice/raw.wav. ')+
-      (cartoon(job)?'Run cs/audio/voice_prep.py with --lang '+(LANG_CODE[job.language]||job.language)+' --text voice/script.txt --model "$YS_WHISPER" and --words-out voice/words.json, using actual job paths.':siluet(job)?'Align the single track to voice/script.txt with local Whisper $YS_WHISPER.':'Use kelime_saat.py, bosluk_kes.py, kelime_saat.py and zarf.py as in the skill. Produce voice/env.json.')+
+      (cartoon(job)?masterVoice(job):siluet(job)?'Align the single track to voice/script.txt with local Whisper $YS_WHISPER.':'Use kelime_saat.py, bosluk_kes.py, kelime_saat.py and zarf.py as in the skill. Produce voice/env.json.')+
       ' Produce voice/voice.wav and voice/words.json. Save ## Handoff in NOTES.md and stop.';
-    case 'build': return 'Read SCRIPT.md, approved voice/script.txt, timing and handoff. '+(cartoon(job)?'Complete skill steps 2-4, including production sheet, set and cast.':'Implement story.js, verify syntax, framing, contacts and stills.')+' Save ## Build map in NOTES.md and stop.';
-    case 'build2': return 'Continue from the Build map. Complete kit steps 5-7, Short.tsx, both compositions and checks.ts until RESULT: PASS. Update Build map and stop.';
-    case 'polish': return 'Verify every shot with stills and skill checks. Repair defects. Complete synchronized audio cues and mix per skill. '+(cartoon(job)?'Write flaw_meta.json and verify checks.ts RESULT: PASS. ':'')+'Update Build map and stop before final render.';
+    case 'build': return 'Read SCRIPT.md, approved voice/script.txt, timing and handoff. '+(cartoon(job)?'Complete PRODUCTION_BRIEF.md with references, the sets, the light and the cast.':'Implement story.js, verify syntax, framing, contacts and stills.')+' Save ## Build map in NOTES.md and stop.';
+    case 'build2': return 'Continue from the Build map. Complete the cuts, camera, acting, props and check scripts until node ../../tools/check.mjs prints RESULT: PASS. Update Build map and stop.';
+    case 'polish': return 'Verify every shot with stills and skill checks. Repair defects. Complete synchronized audio cues and mix per skill. '+(cartoon(job)?'Verify node ../../tools/check.mjs --audit prints RESULT: PASS. ':'')+'Update Build map and stop before final render.';
     case 'orientation': return 'Correct the story.js orientation export per technical settings and verify framing, syntax and contacts.';
     case 'tags': return 'Repair voice/elevenlabs.txt to match voice/script.txt word for word. Stop.';
     default: throw Error('Unknown exact stage');
@@ -230,13 +235,13 @@ function rulesFor(job) {
   const src = fs.readFileSync(path.join(APP, 'program', 'CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n');
   const chunks = src.split(/^<!-- part:([\w-]+) -->\n/m);
   if (!job) return chunks.filter((_, i) => i % 2 === 0).join('').trim() + '\n';    // no job: every part, markers removed
-  const st = styleOf(job), want = new Set(['common', st, ...(planned(job) ? ['plan', `plan-${st}`] : []), ...(shortJob(job) ? ['short', 'short-'+st, ...(planned(job) ? ['short-plan'] : [])] : []), ...(cartoonLand(job) ? ['landscape-cartoon'] : []), ...(yumurtaLand(job) ? ['landscape-yumurta'] : [])]);
+  const st = styleOf(job), want = new Set(['common', st, ...(planned(job) ? ['plan', `plan-${st}`] : []), ...(shortJob(job) ? ['short', 'short-'+st, ...(planned(job) ? ['short-plan'] : [])] : []), ...(yumurtaLand(job) ? ['landscape-yumurta'] : [])]);
   let out = chunks[0];
   for (let i = 1; i < chunks.length; i += 2) if (want.has(chunks[i])) out += chunks[i + 1];
   if (productionContext(job)) {
     // Only omit completed authoring steps. Keep timing, visual, audio and review specifications.
     out = out.replace(/^## Voice text for ElevenLabs [^\n]*[\s\S]*?(?=^## Token economy)/m, '')
-      .replace(/^## Voice \(skill step 1\)[\s\S]*?(?=^## Handoff, build)/m, '')
+      .replace(/^## Research, script and voice text[\s\S]*?(?=^## Handoff, build)/m, '')
       .replace(/^- \*\*Voice \(skill step 4\)[\s\S]*?(?=^- \*\*Handoff after the voice)/m, '')
       .replace(/^## The planning session \(first\)[\s\S]*?(?=^Never name the reference channel)/m, '')
       .replace(/^- \*\*Read once, fully\.\*\*[\s\S]*?(?=^- \*\*NOTES\.md)/m,
@@ -245,117 +250,35 @@ function rulesFor(job) {
   }
   return out.replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
-// Preserve the full canonical API on disk. Put only current reference sections in project context.
-function stageApi(src, stage) {
-  const sections=src.replace(/\r/g,'').split(/(?=^## )/m);
-  const keys=['example','character','world','checkers','audio','stills'];
-  if(sections.length!==7||keys.some((k,i)=>!sections[i+1].split('\n')[0].toLowerCase().includes(k)))return '';
-  const select={build:[1,2,3,6],acting:[1,2,4,6],polish:[4,5,6],fix:[4,6]}[stage];
-  if(!select)return '';
-  const map=keys.map((k,i)=>k+' L'+(1+sections.slice(0,i+1).join('').split('\n').length-1)).join(', ');
-  return '\n## Local API for this step\nAlready supplied from cs/KIT_API.md. Use directly, including after compaction. For a missing signature read only its section ('+map+'). Keep mandatory skill references and checks.\n'+sections[0].slice(sections[0].indexOf('Imports from a short'))+select.map(i=>sections[i]).join('');
-}
-function hybrid(job){return job?.style==='cartoon' && job.cartoonEngine==='hybrid'}
-function chooseEngine(style,b,cfg){
-  if(style!=='cartoon')return undefined;
-  return (b.cartoonEngine??cfg.cartoonEngine??'hybrid')==='hybrid'?'hybrid':'classic';
-}
-function hybridRules(job){
-  const guide=fs.readFileSync(path.join(APP,'hybrid','GUIDE.md'),'utf8');
-  if(exact(job))return exactRules(job)+'\n'+guide;
-  return rulesFor(job)
-    .replace(/^- .cs\/KIT_API\.md. is the program.s map[^]*?(?=^- .cs\/. is the working copy)/m,'')
-    .replace(/^- The short lives in .cs\/shorts[^]*?(?=^## How the program)/m,'')
-    .replace(/^- \*\*Build\*\* \(two fresh sessions[^]*?(?=^- \*\*Subtitles)/m,'')
-    +'\n'+guide;
-}
-function syncTiming(job){
-  const dir=storyDir(job),w=readJSON(path.join(dir,'voice','words.json'),null);
-  const list=Array.isArray(w)?w:w?.words;
-  if(!compactTimes(w)||!Number.isFinite(job.voiceSec)||job.voiceSec<=0)throw Error('Sözlərin vaxtı və ya səs müddəti düzgün deyil.');
-  const frames=Math.ceil(job.voiceSec*30),d=dims(job);
-  const words=list.map(v=>{const f0=Math.round((v.a??v.start)*30);return {t:v.w??v.word,f0,f1:Math.max(f0+1,Math.round((v.b??v.end)*30))}});
-  for(let i=1;i<words.length;i++)if(words[i].f0<words[i-1].f0)throw Error('Sözlər ardıcıllıqla deyil.');
-  fs.writeFileSync(path.join(dir,'timing.json'),JSON.stringify({frames,width:d.w,height:d.h,fps:30,words}));
-}
-function installScene(job){
-  const dest=storyDir(job),src=path.join(APP,'hybrid','template');
-  const list=fs.readdirSync(src).map(name=>[path.join(src,name),name]);
-  list.push([path.join(CS,'examples','pirate_ship','lights.ts'),'lights.ts']);
-  for(const [file,name] of list){
-    const target=path.join(dest,name);
-    if(fs.existsSync(target))continue;
-    fs.copyFileSync(file,target,fs.constants.COPYFILE_EXCL);
-  }
-  syncTiming(job);
-}
-function hybridPrompt(job){
-  return ['Job '+relStory(job)+'; original brief: '+job.topic,
-  'Load '+S_(job).skill+'; read the required references, NOTES.md, SCRIPT.md, approved voice text and actual timing. Complete production steps 2–8 together using the supplied hybrid protocol. The project already has its own template. Keep all mandatory still checks, artistic detail and synchronization. Use custom code for anything beyond the library. No full render.',
-  ...planLines(job)].join('\n');
-}
-async function verifyHybrid(job){
-  if(!hybrid(job)||stopped(job))return;
-  const dir=storyDir(job);
-  const check=async()=>run(job,process.execPath,['prepare.cjs','--verify'],dir,{soft:true});
-  const valid=async()=>storyBuilt(job)&&fs.existsSync(path.join(dir,'PRODUCTION.md'))&&fs.existsSync(path.join(dir,'qa/hybrid/contact.jpg'))&&(await check()).code===0;
-  if(await valid()||stopped(job))return;
-  await runAgent(job,'Finish the hybrid job in '+relStory(job)+'. Check PRODUCTION.md, NOTES.md ## Build map and scene.json. Run node prepare.cjs, repair failed checks and inspect the updated contact sheet. Preserve the original quality requirements. Do not generate voice or render the final video.',{usageStage:'fix'});
-  if(!stopped(job)&&!await valid())throw Error('Hibrid səhnə yoxlaması tamamlanmadı. Layihə saxlanılıb. Davam et ilə yenidən yoxla.');
-}
-async function localVoice(job){
-  if(!hybrid(job)||job.stage||job.voiceMode!=='manual'||!fs.existsSync(rawVoice(job))||voiceReady(job))return false;
-  const dir=path.join(storyDir(job),'voice'),input=path.join(dir,'script.txt');
-  const model=path.join(DATA,'whisper','small');
-  if(!fs.existsSync(input)||!fs.existsSync(model))return false;
-  const out=path.join(dir,'aligned-local.wav'),times=path.join(dir,'aligned-local.json');
-  try{
-    act(job,'Sözlərin vaxtı kompüterdə hesablanır');
-    const p=await run(job,'python',['audio/voice_prep.py',rawVoice(job),'--out',out,'--text',input,'--lang',LANG_CODE[job.language]||job.language,'--model',model,'--wps',String(WPS[job.language]||3.6),'--words-out',times],CS,{soft:true});
-    if(p.code||stopped(job))return false;
-    const w=readJSON(times,null),arr=Array.isArray(w)?w:w?.words;
-    if(!compactTimes(w)||!sameWords(arr.map(x=>x.w??x.word).join(' '),fs.readFileSync(input,'utf8')))return false;
-    const sec=await mediaSeconds(job,out);
-    if(!(sec>0)||sec<LENGTHS[job.length].from||sec>LENGTHS[job.length].to||stopped(job))return false;
-    if(Math.abs(sec-(arr.at(-1).b??arr.at(-1).end))>1)return false;
-    fs.copyFileSync(out,path.join(dir,'voice.wav'));fs.copyFileSync(times,path.join(dir,'words.json'));
-    job.voiceSec=sec;saveJobs();return true;
-  }catch{return false}
-}
-
 function sessionRules(job,stage) {
-  if(hybrid(job) && productionContext(job) && stage!=='review')return hybridRules(job);
   if(vector(job)&&stage==='review')return 'Video Studio Pro. Inspect only the supplied animation frames and source. No file tools. Return the requested JSON.';
   if(vector(job))return 'Video Studio Pro. Work in '+relStory(job)+'. Read format.json and the '+S_(job).skill+' skill. Only write the assigned story files. The host handles preview, approval and rendering.';
   let rules=silAdapt(job,rulesFor(job));
   if(!job || !stage || stage==='review' || !productionContext(job))return rules;
   const policy='\nBatch independent lookups. Use file ranges for implementation details. After compaction resume the next unfinished task from saved files, preserving decisions and all required visual checks. Do not dump whole directories, example projects or unchanged source files. Keep handoffs concise.\n';
-  if(!cartoon(job))return rules+policy;
-  try{
-    const refs=stageApi(fs.readFileSync(path.join(CS,'KIT_API.md'),'utf8'),stage);
-    if(!refs)return rules+policy;
-    rules=rules.replace(/^- .cs\/KIT_API\.md. is the program.s map[^]*?(?=^- .cs\/. is the working copy)/m,'');
-    return rules+policy+refs;
-  }catch{return rules+policy}
+  return rules+policy;
 }
-function seedKit(job) {
+// a new film starts as a copy of the skill's example film (its engine files and its story files to replace) plus the
+// skill's brief template and the voice's word times; files already there are never overwritten
+function seedFilm(job) {
   if(!cartoon(job))return '';
-  const dir=storyDir(job), src=path.join(CS,'examples','pirate_ship');
-  try {
-    const entries=fs.readdirSync(src,{withFileTypes:true});
-    if(!entries.length||entries.some(e=>!e.isFile()))return '';
-    for(const e of entries) {
-      const dest=path.join(dir,e.name);
-      try{fs.copyFileSync(path.join(src,e.name),dest,fs.constants.COPYFILE_EXCL)}
-      catch(error){if(error.code!=='EEXIST')throw error}
-    }
-    return 'Studio already copied the kit example without overwriting files. Skip copying. Replace the example theme per skill. ';
-  }catch{return ''}
+  const dir=storyDir(job), ref=path.join(MASTER,'references'), src=path.join(ref,'source');
+  const add=(from,to)=>{ if(!fs.existsSync(to)){ fs.mkdirSync(path.dirname(to),{recursive:true}); fs.copyFileSync(from,to); } };
+  for(const e of fs.readdirSync(src,{recursive:true,withFileTypes:true})) {
+    const file=path.join(e.parentPath,e.name), rel=path.relative(src,file);
+    if(e.isFile() && !/^(README\.md|PRODUCTION_BRIEF\.md|demo_sheet\.jpg)$/.test(rel))add(file,path.join(dir,rel));
+  }
+  add(path.join(ref,'templates','PRODUCTION_TEMPLATE_v4.md'),path.join(dir,'PRODUCTION_BRIEF.md'));
+  add(path.join(ref,'templates','realistic-environments-template.md'),path.join(dir,'SETS.md'));
+  for(const d of ['public','out/stills'])fs.mkdirSync(path.join(dir,d),{recursive:true});
+  const w=spawnSync(process.execPath,[path.join(MA,'tools','words.mjs')],{cwd:dir,encoding:'utf8'});
+  if(w.status!==0)throw Error('Sözlərin vaxtı filmə ötürülmədi: '+String(w.stderr||'').trim().split('\n').slice(-1));
+  return 'The studio already copied the example film (references/source), the brief template (PRODUCTION_BRIEF.md) and the set template (SETS.md) into the job folder and wrote src/words.json from the voice. Replace the story files; keep the engine files. ';
 }
 // Per-job navigation metadata, no file contents or cached copies of the user's source.
 function localIndex(job) {
   try{
-    const groups=cartoon(job)?['cs/kit','cs/kit/character','cs/checkers','cs/examples/pirate_ship']:[siluet(job)?'si/engine/src':'ys/engine/src'];
+    const groups=cartoon(job)?[relStory(job)+'/src',relStory(job)+'/tools']:[siluet(job)?'si/engine/src':'ys/engine/src'];
     const lines=[];
     for(const group of [...groups,relStory(job)]){
       const dir=path.join(WORK,group);
@@ -399,7 +322,17 @@ function recoverOutput(sessionId,msgs){
   }catch{}
 }
 
+// the skill keeps the owner's answers in brand.json and asks for them on its first run; here nobody can answer, so the
+// program fills it in: no channel, no recurring host, the job's language and voice
+function writeBrand(job) {
+  const dir = path.join(WORK, '.claude', 'skills', 'master-animated-shorts'), b = readJSON(path.join(MASTER, 'brand.example.json'), {});
+  b.host = { ...b.host, use_host: false };
+  b.voice = { ...b.voice, provider: 'ElevenLabs', voice_name: job.voiceName || '', accent: 'native speaker', language: LANGS[job.language] || job.language };
+  b.workspace = { projects_folder: relStory(job), renders_folder: relStory(job) + '/out' };
+  fs.writeFileSync(path.join(dir, 'brand.json'), JSON.stringify(b, null, 2));
+}
 function writeRules(job,stage) {
+  if (job && cartoon(job)) writeBrand(job);
   const f = path.join(WORK, 'CLAUDE.md'), text = sessionRules(job,stage);
   try { if (fs.readFileSync(f, 'utf8') === text) return; } catch {}
   fs.writeFileSync(f, text);
@@ -416,7 +349,7 @@ function modeOptions(b, config) {
   const story = promptMode === 'exact' ? 'self' : [b.story, config.story, 'rick'].find(x => x === 'self' || x === 'rick');
   return {promptMode, story, plan: story === 'rick'};
 }
-const STORY_STYLES = { rick: 'rick-clips-plan', self: 'Özün edəcəm' };
+const STORY_STYLES = { rick: 'Planlı hekayə', self: 'Özün edəcəm' };
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 let config = { ...DEFAULTS, ...readJSON(CONFIG, {}) };
 const saveConfig = () => fs.writeFileSync(CONFIG, JSON.stringify(config, null, 1));
@@ -448,6 +381,7 @@ function runtimeEnv() {
   const key = Object.keys(env).find(k => k.toUpperCase() === 'PATH') || 'PATH';
   env[key] = [...extra, env[key] || ''].join(path.delimiter);
   env.YS_WHISPER = path.join(DATA, 'whisper', 'small');
+  env.PYTHONPATH = path.join(MA, 'pylib');                       // earshot, the sound bank the cartoon mixer imports
   if (EDGE && !env.CHROME_PATH) env.CHROME_PATH = EDGE;
   env.PYTHONIOENCODING = 'utf-8'; env.PYTHONUTF8 = '1';
   env.DISABLE_AUTOUPDATER = '1';
@@ -483,10 +417,10 @@ const PUBLIC = new Set(['status', 'phase', 'act', 'warn', 'say', 'cost', 'error'
 function sanitize(t) {
   return String(t)
     .replace(/[\w./\\:-]*\.claude[\\/]skills[\\/][\w./\\-]*/gi, '')
-    .replace(/cartoon[\s_-]*shorts?[\s_-]*kit/gi, 'stil').replace(/rick[\s_-]*clips?[\s_-]*plan/gi, 'plan qaydaları')
+    .replace(/master[\s_-]*animated[\s_-]*shorts?/gi, 'stil').replace(/rick[\s_-]*clips?[\s_-]*plan/gi, 'plan qaydaları')
     .replace(/yumurta[\s_-]*stil\w*/gi, 'stil').replace(/yumurta[\s_-]*studio/gi, 'studio').replace(/\byumurta\w*/gi, '')
     .replace(/\b(SKILL|STIL_KITABI|CLAUDE)\.md\b/g, 'stil qaydaları').replace(/\bskill('?s)?\b/gi, 'stil qaydaları')
-    .replace(/\b(ys|cs|work)[\\/]+/g, '').replace(/`/g, '').replace(/[ \t]{2,}/g, ' ').trim();
+    .replace(/\b(ys|ma|work)[\\/]+/g, '').replace(/`/g, '').replace(/[ \t]{2,}/g, ' ').trim();
 }
 function emit(job, type, text) {
   const L = L_(job), ev = { t: Date.now(), type, text: PUBLIC.has(type) && type !== 'progress' && type !== 'status' && type !== 'phase' ? sanitize(text) : text };
@@ -554,7 +488,7 @@ function armSceneTimer(job) {
 function approveScenes(job, note) {
   clearSceneTimer(job); job.sceneDeadline = 0; job.error = null;
   // the user judges the fixed frames on the next approval screen, so the separate reviewer does not run for this round
-  // (measurements, checks.ts / clash and the flaw scan still run on the whole video)
+  // (measurements, clash and the cartoon checks still run on the whole video)
   if (note && note.trim()) { job.scenesApproved = false; job.userFix = true; job.freshNext = true; job.revise = vector(job)?'User changes: '+JSON.stringify(note.trim()):sceneFixPrompt(job, note.trim()); }
   else { job.scenesApproved = true; job.renderOnly = true; }
   saveJobs(); enqueue(job);
@@ -595,14 +529,12 @@ function activity(job, b, reviewer) {
   if (b.name === 'WebSearch') { P('research'); return act(job, `Mövzu araşdırılır: ${i.query || ''}`); }
   if (b.name === 'WebFetch') { P('research'); return act(job, 'Mənbələr oxunur'); }
   if (/elevenlabs_tts/.test(cmd)) { P('voice'); return act(job, 'Səs yaradılır'); }
-  // cartoon-shorts-kit
-  if (/voice_prep/.test(cmd)) { P('voice'); return act(job, 'Səs təmizlənir, sözlərin vaxtı tapılır'); }
-  if (/sound\.py/.test(cmd)) { P('scenes'); return act(job, 'Səs effektləri və miks hazırlanır'); }
-  if (/flaw_scan/.test(cmd)) { P('scenes'); return act(job, 'Titrəmə və sıçrayışlar yoxlanılır'); }
-  if (/checks?(_\w+)?\.(ts|cjs)|run check/.test(cmd)) { P('scenes'); return act(job, 'Kamera və toxunuşlar ölçülür'); }
+  // master-animated-shorts
+  if (/check\.mjs|cam_check|overlap_check|facecheck|audit(_overlay)?\.(mjs|py)/.test(cmd)) { P('scenes'); return act(job, 'Kamera, üz ifadələri və iç-içə keçmələr yoxlanılır'); }
+  if (/dump_cues|camspeed/.test(cmd)) { P('scenes'); return act(job, 'Səs effektləri və miks hazırlanır'); }
   if (/remotion|renderStill|stills?\w*\.mjs/.test(cmd)) { P('scenes'); return act(job, 'Sınaq kadrları çəkilir'); }
   if (/tsc|typecheck/.test(cmd)) { P('scenes'); return act(job, 'Kod yoxlanılır'); }
-  if (/PRODUCTION\.md|SET_SPEC\.md/.test(base) && b.name !== 'Read') { P('scenes'); return act(job, 'Çəkiliş planı yazılır'); }
+  if (/PRODUCTION_BRIEF\.md|SETS\.md/.test(base) && b.name !== 'Read') { P('scenes'); return act(job, 'Çəkiliş planı yazılır'); }
   // planning files (rick-clips-plan)
   if (/^PLAN\.md$/.test(base) && b.name !== 'Read') { P('research'); return act(job, 'Səhnə planı yazılır'); }
   if (/^BRIEF\.md$/.test(base) && b.name !== 'Read') { P('research'); return act(job, 'Video üçün detallı prompt yazılır'); }
@@ -630,12 +562,13 @@ const BUILDER_PROMPT = {
   ].join(' '),
   cartoon: [
     'You run unattended inside Yumurta Studio. Never ask the user anything.',
-    'This job is in the cartoon-shorts-kit style: stay completely faithful to the cartoon-shorts-kit skill, not the yumurta-stili skill. Load it with the Skill tool first, and before each step read the reference the skill names for that step. Apply all its creative rules and checks. Use the kit\'s tools and checkers the way the skill describes, never change kit/, and do not invent a look, effect or shortcut the skill does not use.',
-    'CLAUDE.md only tells you where things are, which steps the program does for you and how the program replaces the skill\'s stops with the user; apart from that, where anything seems to differ, the skill wins.',
+    'This job is in the master-animated-shorts style: stay completely faithful to the master-animated-shorts skill, not the yumurta-stili skill. Load it with the Skill tool first, and before each step read the reference the skill names for that step. Apply all its LOCKED rules and checks, and do not invent a look, effect or shortcut the skill does not use.',
+    'brand.json is already filled in by the program: never run the first-run intake; an empty field means the default.',
+    'CLAUDE.md only tells you where things are, which steps the program does for you and how the program replaces the skill\'s questions to the user; apart from that, where anything seems to differ, the skill wins.',
   ].join(' '),
   siluet: [
     'You run unattended inside Yumurta Studio. Never ask the user anything.',
-    'This job is in the siluet-stili style (a 16:9 silhouette stickman "What If" film): stay completely faithful to the siluet-stili skill, not the yumurta-stili or cartoon-shorts-kit skill. Load it with the Skill tool first and read everything it tells you to read (SKILL.md, STIL_KITABI.md, and the analiz/ reports, above all analiz/gorsel.md for the picture). Apply all its creative rules and checks. Use the engine (three.js + Canvas 2D + puppeteer, render.mjs) exactly as the skill describes, and do not invent a look, effect or shortcut the skill does not use.',
+    'This job is in the siluet-stili style (a 16:9 silhouette stickman "What If" film): stay completely faithful to the siluet-stili skill, not the yumurta-stili or master-animated-shorts skill. Load it with the Skill tool first and read everything it tells you to read (SKILL.md, STIL_KITABI.md, and the analiz/ reports, above all analiz/gorsel.md for the picture). Apply all its creative rules and checks. Use the engine (three.js + Canvas 2D + puppeteer, render.mjs) exactly as the skill describes, and do not invent a look, effect or shortcut the skill does not use.',
     'CLAUDE.md only tells you where things are and which steps the program does for you (above all the single-voice adaptation); where anything seems to differ, the skill wins.',
   ].join(' '),
 };
@@ -650,10 +583,10 @@ const PLAN_PROMPT = {
     'Building (every later session): BRIEF.md and PLAN.md are your prompt. Build what they say, shot by shot, pinned to W(word); where they and yumurta-stili differ on how something looks or is built, yumurta-stili wins (its STIL_KITABI.md is the measured source), and you write the change down in NOTES.md.',
   ].join(' '),
   cartoon: [
-    'Every video is PLANNED with the rick-clips-plan skill and BUILT with the cartoon-shorts-kit skill. Load both with the Skill tool (rick-clips-plan first in the planning session).',
+    'Every video is PLANNED with the rick-clips-plan skill and BUILT with the master-animated-shorts skill. Load both with the Skill tool (rick-clips-plan first in the planning session).',
     PLAN_RULES,
-    'rick-clips-plan is written for egg-head videos: in this style take from it the topic, the script, the voice text, the scene table and the title/description, and write the build brief for the kit (cast as card characters, sets with their light preset, shots pinned to words, the acting and the big gag, camera, sound), not for the yumurta engine. Its sections 4 and 6 (egg-head look, yumurta mix) do not apply: the kit\'s look, sound and checks do. Where the plan\'s story rules and the kit\'s script rules differ, the plan wins for the story; the kit wins for everything that is built.',
-    'Building (every later session): BRIEF.md and PLAN.md are your prompt, on top of the kit\'s production sheet. Build what they say, shot by shot, pinned to words in voice/words.json; where they and the kit differ on how something looks or is built, the kit wins, and you write the change down in NOTES.md.',
+    'rick-clips-plan is written for egg-head videos: in this style take from it the topic, the script, the voice text, the scene table and the title/description, and write the build brief for master-animated-shorts (character cards on its body plan, sets with their visible light source and time of day, shots pinned to words, one face per phrase, camera, sound), not for the yumurta engine. Its sections 4 and 6 (egg-head look, yumurta mix) do not apply. Where the plan\'s story rules and the skill\'s sections 1-4 differ, the plan wins for the story; the skill wins for everything that is built.',
+    'Building (every later session): BRIEF.md and PLAN.md are your prompt, on top of the skill\'s PRODUCTION_BRIEF.md. Build what they say, shot by shot, pinned to words; where they and the skill differ on how something looks or is built, the skill wins, and you write the change down in NOTES.md.',
   ].join(' '),
   siluet: [
     'Every video is PLANNED with the rick-clips-plan skill and BUILT with the siluet-stili skill. Load both with the Skill tool (rick-clips-plan first in the planning session).',
@@ -672,7 +605,7 @@ const basePrompt = (job, builder) => builder
 
 const REVIEWER_PROMPT = {
   yumurta: 'You are the independent reviewer in Yumurta Studio. You did not build this video. Judge it only against the yumurta-stili skill. Do not edit any file except the review file you are asked to write.',
-  cartoon: 'You are the independent reviewer in Yumurta Studio (the skill\'s "one builds, one judges"). You did not build this video. Judge it only against the cartoon-shorts-kit skill and its references. Do not edit any file except the review file you are asked to write.',
+  cartoon: 'You are the independent reviewer in Yumurta Studio. You did not build this video. Judge it only against the master-animated-shorts skill and its references. Do not edit any file except the review file you are asked to write.',
   siluet: 'You are the independent reviewer in Yumurta Studio. You did not build this video. Judge it only against the siluet-stili skill and its analiz/ reports (above all analiz/gorsel.md), by comparing the stills to a reference still of the same kind of shot. Do not edit any file except the review file you are asked to write.',
 };
 
@@ -705,7 +638,7 @@ const voiceStart = job => {
   return `This is the VOICE STEP of the video job "${job.slug}" (${sk} style${landscape(job) ? ', landscape 16:9' : ''}), in a FRESH session: the research, the plan and the voice text were made in an earlier session, and everything it decided is in the files. Before the task below: load the ${sk} skill and read only what its voice step needs (the voice section of the skill and of CLAUDE.md), then read ${d}/NOTES.md, ${d}/SCRIPT.md and ${d}/voice/script.txt${planned(job) ? `, and ${d}/PLAN.md and ${d}/BRIEF.md only where the Handoff needs them (it points to them instead of repeating them)` : ''}. Do not redo the research or the plan and do not change the words.\n\nThe task:\n`;
 };
 const freshStart = job => cartoon(job)
-  ? `This is the video job "${job.slug}" in the cartoon-shorts-kit style${cartoonLand(job) ? ' in LANDSCAPE 16:9 (1920x1080, CLAUDE.md "Landscape 16:9")' : ''}, continued in a FRESH session: the previous session grew too long, and everything it did is in the files. Before the task below: load the cartoon-shorts-kit skill, then read cs/shorts/${job.slug}/NOTES.md (its "## Handoff" and "## Build map" sections), SCRIPT.md, ${planned(job) ? 'PLAN.md and BRIEF.md (the plan this short is built from), ' : ''}PRODUCTION.md and RULES.md (if it exists), and the reference the skill names for the step you are in. Batch relevant source ranges and dependencies from the Build map and local change hints. Expand whenever needed. Keep the Build map current when you change something it describes.\n\nThe task:\n`
+  ? `This is the video job "${job.slug}" in the master-animated-shorts style, continued in a FRESH session: the previous session grew too long, and everything it did is in the files. Before the task below: load the master-animated-shorts skill, then read ma/shorts/${job.slug}/NOTES.md (its "## Handoff" and "## Build map" sections), SCRIPT.md, ${planned(job) ? 'PLAN.md and BRIEF.md (the plan this short is built from), ' : ''}PRODUCTION_BRIEF.md and RULES.md (if it exists), and the reference the skill names for the step you are in. Batch relevant source ranges and dependencies from the Build map and local change hints. Expand whenever needed. Keep the Build map current when you change something it describes.\n\nThe task:\n`
   : siluet(job)
   ? `This is the video job "${job.slug}" in the siluet-stili style, continued in a FRESH session: the previous session grew too long, and everything it did is in the files. Before the task below: load the siluet-stili skill, then read si/stories/${job.slug}/NOTES.md (its "## Handoff" and "## Build map" sections), SCRIPT.md, ${planned(job) ? 'PLAN.md and BRIEF.md (the plan this video is built from), ' : ''}si/STIL_KITABI.md and the analiz/ report for what you build. Find what you change in story.js (and the story's other .js files) with grep -n (the Build map says where things are) and read only those parts. Keep the Build map current when you change something it describes.\n\nThe task:\n`
   : `This is the video job "${job.slug}"${yumurtaLand(job) ? ' in LANDSCAPE 16:9 (1920x1080; story.js exports ORIENT = \'landscape\'; CLAUDE.md "Landscape 16:9")' : ''}, continued in a FRESH session: the previous session grew too long, and everything it did is in the files. Before the task below: load the yumurta-stili skill, then read ys/stories/${job.slug}/NOTES.md (its "## Handoff" and "## Build map" sections), SCRIPT.md, ${planned(job) ? 'PLAN.md and BRIEF.md (the plan this video is built from), ' : ''}ys/STIL_KITABI.md and ys/ENGINE_API.md. Find what you change in story.js with grep -n (the Build map says where things are) and read only those parts. Keep the Build map current when you change something it describes.\n\nThe task:\n`;
@@ -878,7 +811,7 @@ function runAgent(job, prompt, { vectorContent = null, role = 'builder', usageSt
     if (builder && exact(job) && job.exactVersion !== 2) { job.sessionId = null; job.exactVersion = 2; saveJobs(); }
     if (builder && job.sessionId) {
       const size = contextSize(job.sessionId);
-      if (fresh || size > (productionContext(job) && job.stage === "polish" && fs.existsSync(path.join(storyDir(job), "NOTES.md")) ? 90000 : FRESH_AT)) { emit(job, 'trace', `context ${Math.round(size / 1000)}k: fresh session${fresh ? ' (new stage)' : ''}`); job.sessionId = null; saveJobs(); if (!vector(job) && !(hybrid(job)&&productionContext(job)) && !exact(job) && !(bare && fresh)) prompt = (!voiceReady(job) && (job.voiceApproved || fs.existsSync(rawVoice(job))) ? voiceStart(job) : freshStart(job)) + prompt; }
+      if (fresh || size > (productionContext(job) && job.stage === "polish" && fs.existsSync(path.join(storyDir(job), "NOTES.md")) ? 90000 : FRESH_AT)) { emit(job, 'trace', `context ${Math.round(size / 1000)}k: fresh session${fresh ? ' (new stage)' : ''}`); job.sessionId = null; saveJobs(); if (!vector(job) && !exact(job) && !(bare && fresh)) prompt = (!voiceReady(job) && (job.voiceApproved || fs.existsSync(rawVoice(job))) ? voiceStart(job) : freshStart(job)) + prompt; }
     }
     writeRules(job,builder?usageStage:'review');                       // this job's CLAUDE.md: the common rules + its style (+ planning)
     const env = runtimeEnv();
@@ -895,14 +828,12 @@ function runAgent(job, prompt, { vectorContent = null, role = 'builder', usageSt
     env.CLAUDE_CODE_DISABLE_AUTO_MEMORY = '1';
     env.CLAUDE_CODE_DISABLE_BUNDLED_SKILLS = '1';
     env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = '1';
-    if (builder) env.CLAUDE_CODE_AUTO_COMPACT_WINDOW = String(productionContext(job) && cartoon(job) && ['build','acting','hybrid'].includes(usageStage) ? 220000 : COMPACT_WINDOW);
+    if (builder) env.CLAUDE_CODE_AUTO_COMPACT_WINDOW = String(productionContext(job) && cartoon(job) && ['build','acting'].includes(usageStage) ? 220000 : COMPACT_WINDOW);
     if (config.claudeMode === 'api') env.ANTHROPIC_API_KEY = config.anthropicKey;
     // API voicing happens only AFTER the user approves the voice text: until then the agent stops after writing the text (manual behavior), so no key is given and the voice is not generated early
     if (builder && config.elevenMode === 'api' && job.voiceApproved) { env.ELEVENLABS_API_KEY = config.elevenKey; env.ELEVENLABS_VOICE_ID = job.voiceId; env.ELEVENLABS_MODEL = config.elevenModel; }
     env.YS_VOICE_MODE = (config.elevenMode === 'api' && job.voiceApproved) ? 'api' : 'manual';
     env.YS_STYLE = S_(job).skill;
-    // the user's own CC0 sound library for cartoon-shorts-kit (audio/sfxlib.py build-index data/sfx), if there is one
-    if (fs.existsSync(path.join(DATA, 'sfx', 'index.json'))) env.SFX_LIB = path.join(DATA, 'sfx'); else delete env.SFX_LIB;
     // --tools: only these tools exist in the session (their definitions ride on every call; the default set has ~30,
     // and the user's claude.ai connectors add hundreds more). --strict-mcp-config: no MCP servers at all (the user's
     // Gmail, Drive, Canva … connectors are not for a video job, and with skipped permissions they must not be reachable).
@@ -922,14 +853,13 @@ function runAgent(job, prompt, { vectorContent = null, role = 'builder', usageSt
     const child = spawn(claudeBin(), args, { cwd: WORK, env });
     const L = L_(job); L.child = child;
     const stage=builder||compactReview?usageStage:'review';
-    const inspect=!vector(job) && builder && ['build','acting','polish','fix','hybrid'].includes(stage);
+    const inspect=!vector(job) && builder && ['build','acting','polish','fix'].includes(stage);
     const prev=inspect?sourceMap(job):null;
     if(inspect){
       const hint=editHint(job,prev);
-      const times=stage==='hybrid'||stage==='build'||stage==='acting'?timingIndex(job):'';
-      const extra=[hint,times,stage==='hybrid'?'':localIndex(job)].filter(Boolean).join('\n');
+      const times=stage==='build'||stage==='acting'?timingIndex(job):'';
+      const extra=[hint,times,localIndex(job)].filter(Boolean).join('\n');
       if(extra)prompt=extra+'\n'+prompt;
-      if(hybrid(job)&&productionContext(job)&&stage==='fix')prompt='Work in '+relStory(job)+'. Use the hybrid protocol and scene.json. Run node prepare.cjs and inspect qa/hybrid/contact.jpg after changes.\n'+prompt;
     }
     if(compactReview){
       child.stdin.on('error',err=>emit(job,'trace','Review stdin: '+err.code));
@@ -1174,50 +1104,41 @@ async function siluetGate(job) {
   return { passed: !!review.passed, review, measured: { passed: true, checks: [] }, clash: { passed: true, clashes: [] }, reviewFile: rel(reviewFile), report: '' };
 }
 
-// ---------------------------------------------------------------- cartoon-shorts-kit: checks, test render, review, final
-// the short's own checks.ts (camera + every contact, the skill's step 7): bundled with esbuild, run with node.
-// It prints one line per check and "RESULT: PASS|FAIL", and exits 1 on FAIL.
+// ---------------------------------------------------------------- master-animated-shorts: checks, test render, review, final
+// the skill's own checks (camera, overlaps, faces and the picture audit of every frame) through tools/check.mjs: it prints
+// one FAIL line per problem and "RESULT: PASS|FAIL", and exits 1 on FAIL.
 async function cartoonChecks(job) {
-  act(job, 'Kamera, toxunuşlar və aralıqlar ölçülür');
+  act(job, 'Kamera, üz ifadələri və iç-içə keçmələr hər kadrda yoxlanılır');
   const qa = path.join(storyDir(job), 'qa'); fs.mkdirSync(qa, { recursive: true });
-  const file = path.join(qa, 'checks.txt'), entry = `shorts/${job.slug}/checks.ts`, bundle = `out/checks_${job.slug}.cjs`;
-  if (!fs.existsSync(path.join(CS, entry))) {
-    fs.writeFileSync(file, 'checks.ts is missing\nRESULT: FAIL\n');
-    return { passed: false, fails: [`shorts/${job.slug}/checks.ts does not exist: the short has no checks of its own`], file: relW(file) };
-  }
-  const build = await run(job, process.execPath, ['-e', `require('esbuild').buildSync({ entryPoints: [${JSON.stringify(entry)}], bundle: true, platform: 'node', outfile: ${JSON.stringify(bundle)}, logLevel: 'error' })`], CS, { soft: true });
-  let out = build.out, code = build.code;
-  if (code === 0) ({ out, code } = await run(job, process.execPath, [bundle], CS, { soft: true }));
-  else out = 'checks.ts does not build:\n' + out + '\nRESULT: FAIL\n';
+  const file = path.join(qa, 'checks.txt');
+  const { out, code } = await run(job, process.execPath, [path.join(MA, 'tools', 'check.mjs'), '--audit'], storyDir(job), { soft: true });
   fs.writeFileSync(file, out);
   const passed = code === 0 && /RESULT:\s*PASS/.test(out);
-  const fails = out.split('\n').map(l => l.trim()).filter(l => /\bFAIL\b/.test(l) && !/^RESULT/.test(l)).slice(0, 40);
+  const fails = out.split('\n').map(l => l.trim()).filter(l => /^FAIL /.test(l)).slice(0, 40);
   if (!passed && !fails.length) fails.push(out.trim().split('\n').slice(-3).join(' ').slice(0, 300));
   emit(job, 'tool', out.trim().split('\n').slice(-12).join('\n'));
-  act(job, passed ? 'Kamera və toxunuş ölçüləri keçdi' : `${fails.length} ölçü keçmədi`);
+  act(job, passed ? 'Kamera, üz və toxunuş yoxlamaları keçdi' : `${fails.length} yoxlama keçmədi`);
   return { passed, fails, file: relW(file) };
 }
-// a cartoon short counts as built only when its Root.tsx registers the compositions the program renders ("Short" and
-// "ShortNoCaptions"); a Root.tsx copied from a kit example (e.g. PirateShip) is not a built short
+// a cartoon short is a copy of the skill's film: it must still register the composition the program renders ("Film")
 // built = the build session finished: it ends NOTES.md with "## Build map". The files alone are not enough: a research
-// session once copied the kit's example short (with its Root.tsx) into the folder, the program took that for a built
+// session once copied the skill's example film into the folder, the program took that for a built
 // short, skipped the fresh build session and the build then ran in the long research session (many compactions).
 function storyBuilt(job) {
   let notes = ''; try { notes = fs.readFileSync(path.join(storyDir(job), 'NOTES.md'), 'utf8'); } catch {}
   if (!/^## Build map/m.test(notes)) return false;
   if (!cartoon(job)) return fs.existsSync(path.join(storyDir(job), 'story.js'));
   try {
-    const root = fs.readFileSync(path.join(storyDir(job), 'Root.tsx'), 'utf8');
-    return /id=\{?["'`]Short["'`]/.test(root) && /id=\{?["'`]ShortNoCaptions["'`]/.test(root);
+    return /id=\{?["'`]Film["'`]/.test(fs.readFileSync(path.join(storyDir(job), 'src', 'Root.tsx'), 'utf8'));
   } catch { return false; }
 }
 // Remotion render with the graphics card; a computer whose card the browser cannot use falls back to the processor
-async function remotionRender(job, comp, outFile, extra = []) {
-  const base = [REMOTION, 'render', `shorts/${job.slug}/index.ts`, comp, outFile, '--timeout=120000', ...extra];
+async function remotionRender(job, props, outFile, extra = []) {
+  const base = [path.join(MA, REMOTION), 'render', 'src/index.ts', 'Film', outFile, '--muted', `--props=${JSON.stringify({ noAudio: true, ...props })}`, '--timeout=180000', ...extra], cwd = storyDir(job);
   const cpu = [...base, '--gl=swangle', '--concurrency=1'];
   // the card already failed in this job: go straight to the processor instead of failing on the card again
-  if (job.cpuRender) { act(job, 'Render prosessorla gedir (qrafik kart bu işdə işləmədi)'); return run(job, process.execPath, cpu, CS, { progress: true }); }
-  try { await run(job, process.execPath, [...base, '--gl=angle', '--concurrency=2'], CS, { progress: true }); }
+  if (job.cpuRender) { act(job, 'Render prosessorla gedir (qrafik kart bu işdə işləmədi)'); return run(job, process.execPath, cpu, cwd, { progress: true }); }
+  try { await run(job, process.execPath, [...base, '--gl=angle', '--concurrency=2'], cwd, { progress: true }); }
   catch (e) {
     if (stopped(job)) throw e;
     // a fault in the short's own code fails the same way on the processor: do not blame the graphics card
@@ -1226,27 +1147,25 @@ async function remotionRender(job, comp, outFile, extra = []) {
     job.cpuRender = true; job.renderStart = Date.now(); job.progress = 0; saveJobs();
     act(job, 'Qrafik kart işləmədi, prosessorla render olunur');
     emit(job, 'warn', 'Qrafik kart işləmədi: render avtomatik olaraq prosessora (CPU) keçdi. Bu prosesi yavaşladır: prosessor kadrları qrafik kartdan bir neçə dəfə yavaş çəkir və eyni anda 2 yox, 1 kadr işləyir, ona görə render təxminən 6 dəfə uzun çəkir (məs. 10 dəqiqəlik render ~1 saat). Video keyfiyyəti dəyişmir. Bu işin qalan renderləri də prosessorla gedəcək.');
-    await run(job, process.execPath, cpu, CS, { progress: true });
+    await run(job, process.execPath, cpu, cwd, { progress: true });
   }
 }
 // the skill's review material: a test render WITHOUT captions at 540x960 and contact sheets of the whole video (one
 // frame per second, 8x4 per sheet) plus the hook sheet. Made by the quality check, and again after a fix round so the
 // scene review shows the video as it is now.
 const CS_COLS = 8, CS_ROWS = 4;
-// the tiles of a cartoon contact sheet: 270x480 for 9:16; a 16:9 short gets 480x270 tiles in 4 columns x 8 rows, so a
-// sheet still holds 32 seconds and has about the same size (the reviewer reads it as one picture)
-const csGrid = job => (cartoonLand(job) ? { cols: 4, rows: 8, tile: [480, 270] } : { cols: CS_COLS, rows: CS_ROWS, tile: [270, 480] });
+const CS_TILE = [270, 480];
 async function cartoonSheets(job) {
-  const { cols: CS_COLS, rows: CS_ROWS, tile } = csGrid(job), TS = `${tile[0]}:${tile[1]}`;
+  const TS = CS_TILE.join(':');
   const qa = path.join(storyDir(job), 'qa'); fs.mkdirSync(qa, { recursive: true });
   act(job, 'Bütün video kiçik ölçüdə render olunur'); job.renderStart = Date.now(); saveJobs();
   const test = path.join(qa, 'test_nocap.mp4');
-  await remotionRender(job, 'ShortNoCaptions', test, ['--scale=0.5', '--crf=20']);
+  await remotionRender(job, { noCaptions: true }, test, ['--scale=0.5', '--crf=20']);
   if (stopped(job)) return { test, sheets: [] };
   act(job, 'Bütün videodan kadrlar çəkilir');
   for (const f of fs.readdirSync(qa)) if (/^qa_(sheet_\d+|hook)\.jpg$/.test(f)) fs.rmSync(path.join(qa, f));
-  await run(job, 'ffmpeg', ['-y', '-v', 'error', '-i', test, '-vf', `fps=1,scale=${TS},tile=${CS_COLS}x${CS_ROWS}`, '-q:v', '4', path.join(qa, 'qa_sheet_%d.jpg')], CS);
-  await run(job, 'ffmpeg', ['-y', '-v', 'error', '-t', '5', '-i', test, '-vf', `fps=2,scale=${TS},tile=5x2`, '-frames:v', '1', '-q:v', '4', path.join(qa, 'qa_hook.jpg')], CS);
+  await run(job, 'ffmpeg', ['-y', '-v', 'error', '-i', test, '-vf', `fps=1,scale=${TS},tile=${CS_COLS}x${CS_ROWS}`, '-q:v', '4', path.join(qa, 'qa_sheet_%d.jpg')], qa);
+  await run(job, 'ffmpeg', ['-y', '-v', 'error', '-t', '5', '-i', test, '-vf', `fps=2,scale=${TS},tile=5x2`, '-frames:v', '1', '-q:v', '4', path.join(qa, 'qa_hook.jpg')], qa);
   const n = CS_COLS * CS_ROWS;
   const sheets = fs.readdirSync(qa).filter(f => /^qa_sheet_\d+\.jpg$/.test(f)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)))
     .map((f, k) => ({ file: path.join(qa, f), from: k * n, to: (k + 1) * n - 1, times: Array.from({ length: n }, (_, i) => k * n + i) }));
@@ -1261,50 +1180,31 @@ async function cartoonGate(job) {
   const checks = await cartoonChecks(job);
   if (stopped(job)) return { passed: false, checks, review: { defects: [] } };
   const qa = path.join(storyDir(job), 'qa');
-  const { cols: COLS, tile } = csGrid(job), D = dims(job), { test, sheets } = await cartoonSheets(job);
+  const COLS = CS_COLS, D = dims(job), { test, sheets } = await cartoonSheets(job);
   if (stopped(job)) return { passed: false, checks, review: { defects: [] } };
-  act(job, 'Titrəmə və sıçrayışlar yoxlanılır');
-  const flawsDir = path.join(qa, 'flaws'); fs.rmSync(flawsDir, { recursive: true, force: true });
-  const meta = path.join(storyDir(job), 'flaw_meta.json');
-  const fr = await run(job, PY(), ['checkers/flaw_scan.py', test, flawsDir, ...(fs.existsSync(meta) ? ['--meta', meta] : []), '--sheets', '12'], CS, { soft: true });
-  emit(job, 'tool', fr.out.trim().split('\n').slice(-8).join('\n'));
-  const flaws = readJSON(path.join(flawsDir, 'flaws.json'), { events: [] });
-  const nFlaws = (flaws.events || []).length;
-  act(job, nFlaws ? `${nFlaws} mümkün titrəmə və ya sıçrayış tapıldı` : 'Titrəmə və sıçrayış yoxdur');
   const reviewFile = path.join(qa, 'review.json');
-  const spec = frameSpec(job, tile, COLS, sheets);
+  const spec = frameSpec(job, CS_TILE, COLS, sheets);
   const diff = await changedFrames(job, spec, readJSON(reviewFile, {}).defects);
-  // on a re-check the reviewer looks at the flaw events in the frames it reviews (sheet flaw_XX.jpg = event XX, the
-  // first 12 events) and at the hook sheet only when the first 5 s changed; the flaw scan itself ran on the whole video
-  const near = f => diff.review.some(t => Math.abs(f / 30 - t) <= 1);
-  const flawEvents = (flaws.events || []).map((e, j) => ({ ...e, j })).filter(e => !diff || near(e.f));
   const hook = !diff || diff.review.some(t => t <= 5);
-  const flawLine = !nFlaws ? `checkers/flaw_scan.py found no flicker or pop.`
-    : !diff ? `checkers/flaw_scan.py found ${nFlaws} possible flicker or pop events (${relW(path.join(flawsDir, 'flaws.json'))}, frame numbers at 30 fps, and the sheets flaw_XX.jpg in that folder). Look at every sheet: intended events (a blink, a step, a cut, a flash) are not defects; report the real ones with their time.`
-    : !flawEvents.length ? `checkers/flaw_scan.py found no flicker or pop in the frames you review.`
-    : `checkers/flaw_scan.py found these possible flicker or pop events in the frames you review (frame numbers at 30 fps): ${flawEvents.map(e => `f${e.f}${e.j < 12 ? ` (${relW(path.join(flawsDir, `flaw_${String(e.j).padStart(2, '0')}.jpg`))})` : ''}`).join(', ')}. Intended events (a blink, a step, a cut, a flash) are not defects; report the real ones with their time.`;
   const sd = relStory(job);
   if (!skipReview(diff, reviewFile)) {
   setStatus(job, 'reviewing');
   fs.rmSync(reviewFile, { force: true });
   await runAgent(job, [
-    `Review the test render of the Short "${job.slug}" (topic: ${job.topic}) against the cartoon-shorts-kit skill.`,
-    exact(job) ? '' : `Load the cartoon-shorts-kit skill and read SKILL.md ("Rules that are never broken", steps 3-8) and the references look_and_light.md, character_sheet.md, acting_and_poses.md, camera_and_cuts.md and known_errors.md. Read ${sd}/SCRIPT.md, ${sd}/PRODUCTION.md and ${sd}/RULES.md (if it exists) to know what each moment should show.`,
+    `Review the test render of the Short "${job.slug}" (topic: ${job.topic}) against the master-animated-shorts skill.`,
+    exact(job) ? '' : `Load the master-animated-shorts skill and read SKILL.md (sections 6-9 and the final checklist), references/acting/ACTING.md and references/light-kit/LIGHT.md, and look at references/source/demo_sheet.jpg and references/acting/img/film_faces.jpg for the look. Read ${sd}/SCRIPT.md, ${sd}/PRODUCTION_BRIEF.md and ${sd}/RULES.md (if it exists) to know what each moment should show.`,
     planned(job) ? `Read ${relStory(job)}/PLAN.md and ${relStory(job)}/BRIEF.md. Check each second against the plan, including frame zero, reveal and loop. Use the section 9 checklist in .claude/skills/rick-clips-plan/SKILL.md.` : '',
     `The render is ${D.w / 2}x${D.h / 2} WITHOUT captions (${relW(test)}); do not judge the subtitles from it.`,
-    exact(job) ? '' : cartoonLand(job) ? `This short is LANDSCAPE 16:9 (1920x1080): judge the framing by CLAUDE.md "Landscape 16:9" (it replaces the kit's 9:16 numbers: the subtitle band, where faces sit, the field of view); everything else in the skill applies as written.` : '',
     ...(diff ? sheetLines(diff, sheets, COLS) : [`Contact sheets (one frame per second, ${COLS} per row, left to right, top to bottom):`, ...sheets.map(x => `- ${relW(x.file)}: seconds ${x.from}-${x.to}`)]),
     hook ? `- ${relW(path.join(qa, 'qa_hook.jpg'))}: the first 5 s, two frames per second (the hook).` : '',
-    checks.passed ? `The short's checks.ts (camera and contacts, the whole short) say RESULT: PASS.` : `The short's checks.ts already found these; the builder will get them, so do not repeat them:\n${uniqueReport(checks.fails.map(l => '- ' + l))}`,
-    flawLine,
+    checks.passed ? `The skill's checks (cam_check, overlap_check, facecheck and the picture audit of every frame) found nothing.` : `The skill's checks already found these; the builder will get them, so do not repeat them:\n${uniqueReport(checks.fails.map(l => '- ' + l))}`,
     `First and on every frame: anything inside anything else (the most common defect of this style): a character in a desk, chair, wall, door or another character, a prop sinking into a table or a hand, a held prop through a rail or a body, a thrown or dropped prop through the set. Report each one with its time; give the seconds it lasts when it spans several frames.`,
-    exact(job) ? '' : `Look especially for: a hand that does not touch what it holds, a prop or body inside a set piece, a character that vanishes instead of leaving, faces or eyes in the ${cartoonLand(job) ? '78-92' : '67-75'} % band, a still camera, a sepia, purple or dirty-pink cast, flat light with no visible source, blur in the middle of the frame, and a loop that does not join the first frame.`,
+    exact(job) ? '' : `Look especially for: a floating prop, a hand that does not touch what it holds, a thin or empty set or a primitive stand-in, a spoken claim that is not on screen at its moment, a face cut by the frame edge or in the caption zone (58-66 % of the height), a still camera, a shot without a visible light source, glow burned to white, grey or black shadows, a missing rim or shadow on a character, no depth of field, and a character that wobbles between its actions.`,
     exact(job) ? exactReport(relW(reviewFile)) : `Report only real defects that break a rule of the skill and that you can see in these frames or that a checker proves. Write ${relW(reviewFile)} as JSON: {"passed": true|false, "defects": [{"time": seconds, "problem": "...", "skill_rule": "...", "fix": "..."}]}. passed is false if there is any defect. Then reply with one line.`,
   ].filter(Boolean).join('\n'), { role: 'reviewer', label: 'Yoxlayıcı' });
   }
   if (stopped(job)) return { passed: false, checks, review: { defects: [] } };
   await rememberFrames(job, spec);
-  if(hybrid(job)&&(!fs.existsSync(reviewFile)||typeof readJSON(reviewFile,{}).passed!=='boolean'))throw Error('Müstəqil yoxlama nəticəsi yoxdur. Layihə saxlanıldı.');
   const review = readJSON(reviewFile, { passed: true, defects: [] });
   return { passed: !!review.passed && checks.passed, review, checks, reviewFile: relW(reviewFile) };
 }
@@ -1314,30 +1214,27 @@ async function cartoonFix(job, g) {
   act(job, `Yoxlama ${job.found} düzəliş tapdı, səhnələrə qayıdılır`);
   setStatus(job, 'working'); setPhase(job, 'scenes');
   await runAgent(job, [
-    `The program checked your Short against the cartoon-shorts-kit skill (a test render without captions, contact sheets, checkers/flaw_scan.py, your checks.ts and a separate reviewer). Fix the points below the way the skill and known_errors.md say. This is the skill's one fix round: fix what is serious, nothing else.`,
-    fails.length ? `checks.ts lines that FAIL (${g.checks.file}):\n${uniqueReport(fails.map(l => '- ' + l))}` : '',
+    `The program checked your Short against the master-animated-shorts skill (its own checks on every frame, a test render without captions, contact sheets and a separate reviewer). Fix the points below the way the skill says. This is the one fix round: fix what is serious, nothing else.`,
+    fails.length ? `Checks that FAIL (${g.checks.file}):\n${uniqueReport(fails.map(l => '- ' + l))}` : '',
     defects.length ? `Reviewer's defects (${g.reviewFile}):\n${defectReport(defects)}` : '',
-    `Every defect that can be measured becomes a check in checks.ts (the skill's "notes become tests"). Run the checks until RESULT: PASS, check each fixed moment with stills, redo the cues and the mix if the timing changed, update the Build map, then stop and summarise. Do not render the whole video.`,
+    `Run node ../../tools/check.mjs in the job folder (with --audit <from> <to> for the frames you changed) until RESULT: PASS, look at a still of each fixed moment, redo the cues and the mix if the timing changed, update the Build map, then stop and summarise. Do not render the whole video.`,
   ].filter(Boolean).join("\n\n"), { fresh: true });
   if (stopped(job)) return;
-  await verifyHybrid(job);if(stopped(job))return;
   setStatus(job, 'checking');
   const c = await cartoonChecks(job);
-  if(hybrid(job)&&!stopped(job)&&!c.passed)throw Error('Hibrid kadr yoxlaması keçmədi. Layihə düzəliş üçün saxlanıldı.');
-  if (!c.passed && !stopped(job)) emit(job, 'error', `Diqqət: ${c.fails.length} ölçü hələ də keçmir (${c.file}). Video render olunur; "Dəyişiklik istə" ilə düzəltdirə bilərsən.`);
+  if (!c.passed && !stopped(job)) emit(job, 'error', `Diqqət: ${c.fails.length} yoxlama hələ də keçmir (${c.file}). Video render olunur; "Dəyişiklik istə" ilə düzəltdirə bilərsən.`);
 }
 async function cartoonRender(job) {
-  if(hybrid(job)){const test=await run(job,process.execPath,['prepare.cjs','--verify'],storyDir(job),{soft:true});if(stopped(job))return;if(test.code)throw Error('Səhnə və ya səs son yoxlamadan sonra dəyişib. Yenidən yoxlama tələb olunur.');}
   const out = outDir(job); fs.mkdirSync(out, { recursive: true });
   const silent = path.join(out, `${job.slug}_silent.mp4`), final = path.join(out, `${job.slug}.mp4`);
   fs.rmSync(final, { force: true });
-  await remotionRender(job, 'Short', silent, ['--crf=16']);
+  await remotionRender(job, {}, silent, ['--crf=17']);
   if (stopped(job)) return;
-  // sound and picture are put together afterwards (the skill's step 8): the mix if there is one, else the clean voice
-  const mix = path.join(storyDir(job), 'audio', 'mix.wav'), voice = path.join(storyDir(job), 'voice', 'voice.wav');
+  // sound and picture are put together afterwards (the skill's section 10): the mix if there is one, else the clean voice
+  const mix = path.join(storyDir(job), 'public', 'mix.wav'), voice = path.join(storyDir(job), 'voice', 'voice.wav');
   const audio = fs.existsSync(mix) ? mix : voice;
-  if (!fs.existsSync(mix)) emit(job, 'error', 'Diqqət: audio/mix.wav yoxdur, videoya yalnız təmiz səs qoyuldu.');
-  await run(job, 'ffmpeg', ['-y', '-v', 'error', '-i', silent, '-i', audio, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', final], CS);
+  if (!fs.existsSync(mix)) emit(job, 'error', 'Diqqət: səs miksi yoxdur, videoya yalnız təmiz səs qoyuldu.');
+  await run(job, 'ffmpeg', ['-y', '-v', 'error', '-i', silent, '-i', audio, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', final], out);
   fs.rmSync(silent, { force: true });
 }
 
@@ -1420,9 +1317,7 @@ async function buildCheckRender(job, firstPrompt) {
   setStatus(job, 'working'); if (!job.phase) { setPhase(job, 'research'); act(job, 'Başlanır'); }
   const freshNext = !!job.freshNext; if (freshNext) { job.freshNext = false; saveJobs(); }
   const hadTake = fs.existsSync(rawVoice(job));
-  const automaticTake=hadTake && await localVoice(job);
-  if(stopped(job))return;
-  const said = automaticTake ? "" : await runAgent(job, firstPrompt, { fresh: freshNext, usageStage: job.stage||voiceReady(job)?'fix':hadTake||job.voiceApproved?'voice':'script' });
+  const said = await runAgent(job, firstPrompt, { fresh: freshNext, usageStage: job.stage||voiceReady(job)?'fix':hadTake||job.voiceApproved?'voice':'script' });
   if (stopped(job)) return;
   // voice gate: the voice text is written, now wait for the user. Manual = voice it and upload a file; API = approve the text (optionally edited), then the program voices it via the ElevenLabs API.
   if (!voiceReady(job)) {
@@ -1469,18 +1364,8 @@ async function buildCheckRender(job, firstPrompt) {
   if (!['build', 'build2', 'polish'].includes(job.stage) && voiceReady(job) && !storyBuilt(job)) {
     if (!(await voiceLengthGate(job))) return;
     job.stage = 'build'; job.sessionId = null; saveJobs();
-    if(hybrid(job)){
-      job.voiceSec=await mediaSeconds(job,path.join(storyDir(job),'voice','voice.wav'));
-      if(stopped(job))return;
-      installScene(job);
-      setPhase(job,'scenes');
-      act(job,'Hibrid səhnələr, animasiya və səs hazırlanır');
-      await runAgent(job,hybridPrompt(job),{usageStage:'hybrid'});
-      if(stopped(job))return;
-      job.stage='polish';saveJobs();
-    }else{
     act(job, cartoon(job) ? 'Set və personajlar qurulur' : 'Səhnələr qurulur');
-    await runAgent(job, seedKit(job)+(exact(job) ? exactTask(job,'build') : cartoon(job) ? cartoonBuild1(job) : buildPrompt(job)), {usageStage:'build'});
+    await runAgent(job, seedFilm(job)+(exact(job) ? exactTask(job,'build') : cartoon(job) ? cartoonBuild1(job) : buildPrompt(job)), {usageStage:'build'});
     if (stopped(job)) return;
     if (cartoon(job)) {
       // part 2 starts fresh from the files (cartoonBuild1/2)
@@ -1504,7 +1389,6 @@ if(!cartoon(job)){
 }
     await runAgent(job, preflight+(orientOk(job)?'':'First correct the story.js ORIENT export for '+orientOf(job)+' and verify framing.\n')+(exact(job) ? exactTask(job,'polish') : polishPrompt(job)), { usageStage:"polish", fresh: !reuseForPolish(job,job.sessionId?contextSize(job.sessionId):0) });
     if (stopped(job)) return;
-    }
   }
   // the picture format is in story.js (ORIENT): a story that does not match the job's format would render the wrong shape
   if (!orientOk(job)) {
@@ -1514,7 +1398,6 @@ if(!cartoon(job)){
       : `This job is 9:16, but ${relStory(job)}/story.js exports ORIENT = 'landscape'. Remove that export, run node --check, then stop.`, { effort: yumurtaLand(job) ? '' : 'low' });
     if (stopped(job)) return;
   }
-  await verifyHybrid(job);if(stopped(job))return;
   if(siluet(job) && !orientOk(job)) throw new Error('Siluet formatı seçilmiş ölçüyə uyğun deyil.');
   job.agentDone = true; saveJobs();
   const g = await qualityGate(job);
@@ -1565,7 +1448,7 @@ const LANGS = { azerbaijani: 'Azerbaijani', turkish: 'Turkish', english: 'Englis
 const LANG_CODE = { azerbaijani: 'az', turkish: 'tr', english: 'en', russian: 'ru' };
 const voiceReady = job => ((cartoon(job) || siluet(job)) ? ['voice.wav', 'words.json'] : ['voice.wav', 'words.json', 'env.json']).every(f => fs.existsSync(path.join(storyDir(job), 'voice', f)));
 const HANDOFF_Y = `When the voice step is done (voice/voice.wav, voice/words.json, voice/env.json), end NOTES.md with the "## Handoff" section the skill's "Working economically" describes, then stop and summarise: the program starts the story file in a fresh session that reads only the files.`;
-const HANDOFF_C = `When the voice step is done (voice/voice.wav and voice/words.json from voice_prep.py), end NOTES.md with the "## Handoff" section CLAUDE.md describes for this style, then stop and summarise: the program builds the short in a fresh session that reads only the files.`;
+const HANDOFF_C = `When the voice step is done (voice/voice.wav and voice/words.json), end NOTES.md with the "## Handoff" section CLAUDE.md describes for this style, then stop and summarise: the program builds the short in a fresh session that reads only the files.`;
 const HANDOFF_R = HANDOFF_Y.replace('then stop and summarise', 'pointing to PLAN.md and BRIEF.md for the shots instead of repeating them, then stop and summarise');
 const HANDOFF_CP = HANDOFF_C.replace('then stop and summarise', 'pointing to PLAN.md and BRIEF.md for the shots instead of repeating them, then stop and summarise');
 const HANDOFF_S = `When the voice step is done (voice/voice.wav and voice/words.json), end NOTES.md with the "## Handoff" section CLAUDE.md describes for this style, then stop and summarise: the program builds the story file in a fresh session that reads only the files.`;
@@ -1573,14 +1456,16 @@ const HANDOFF_SP = HANDOFF_S.replace('then stop and summarise', 'pointing to PLA
 const handoff = job => (cartoon(job) ? (planned(job) ? HANDOFF_CP : HANDOFF_C) : siluet(job) ? (planned(job) ? HANDOFF_SP : HANDOFF_S) : planned(job) ? HANDOFF_R : HANDOFF_Y);
 // the plan lines of a build prompt: the build brief pasted word for word
 const planLines = job => !planned(job) ? [] : [
-  `Build this video from its plan. Read PLAN.md (the full scene table) before you write the ${cartoon(job) ? 'production sheet and Short.tsx' : 'story.js'}, and follow the build brief below shot by shot. Where the brief and the ${S_(job).skill} skill differ on a look or a build detail, the skill wins; write each such change in NOTES.md.`,
+  `Build this video from its plan. Read PLAN.md (the full scene table) before you write the ${cartoon(job) ? 'PRODUCTION_BRIEF.md and the story files' : 'story.js'}, and follow the build brief below shot by shot. Where the brief and the ${S_(job).skill} skill differ on a look or a build detail, the skill wins; write each such change in NOTES.md.`,
   briefOf(job) ? `The build brief (BRIEF.md, written in the planning session with the rick-clips-plan skill):\n\n${briefOf(job)}` : `BRIEF.md is missing: write it first from SCRIPT.md, PLAN.md and NOTES.md with the rick-clips-plan skill's build brief template (for the ${S_(job).skill} skill), then build from it.`,
 ];
 // the build brief the planning session wrote (rick-clips-plan): it goes into the build prompt word for word
 const briefOf = job => { try { return fs.readFileSync(path.join(storyDir(job), 'BRIEF.md'), 'utf8').trim().slice(0, 24000); } catch { return ''; } };
+// the skill's transcriber knows English only, so the studio's own aligner does this step in every language
+const masterVoice = job => { const v = relStory(job) + '/voice'; return `run python ys/tools/kelime_saat.py ${v}/raw.wav ${v}/script.txt ${v}/raw_words.json ${job.language}, then python ys/tools/bosluk_kes.py ${v}/raw.wav ${v}/raw_words.json ${v}/voice.wav <tempo for the pace CLAUDE.md gives, 1.0-1.15>, then python ys/tools/kelime_saat.py ${v}/voice.wav ${v}/script.txt ${v}/words.json ${job.language}.`; };
 // the voice step from the user's uploaded take (voice/raw.wav), per style
 const voiceFromRaw = job => cartoon(job)
-  ? `Continue the voice step from this raw take as CLAUDE.md says for the cartoon-shorts-kit style (cs/audio/voice_prep.py with --lang ${LANG_CODE[job.language] || job.language}, the words per second CLAUDE.md gives for this language, --text voice/script.txt, --words-out voice/words.json and --model "$YS_WHISPER").`
+  ? `Continue the voice step from this raw take as CLAUDE.md says for the master-animated-shorts style: ${masterVoice(job)}`
   : siluet(job)
   ? `Continue the voice step from this raw take as CLAUDE.md says for the siluet-stili style (single-voice adaptation): make voice/voice.wav (clean, one track) and voice/words.json (word timings with Whisper, $YS_WHISPER, against voice/script.txt), then set the LINES times in story.js from those word timings. Do NOT split into per-line satir wavs.`
   : `Continue the skill's voice step from this raw take (kelime_saat.py with the job's language, bosluk_kes.py with the tempo the skill's pace rule asks for, kelime_saat.py again, zarf.py).`;
@@ -1590,15 +1475,14 @@ const tooLong = (job, txt) => { if (!shortJob(job)) return ''; const b = job.wor
 const stripVoiceTags = s => String(s || '').replace(/\[[^\]\n]*\]/g, '').split('\n').map(l => l.replace(/[ \t]{2,}/g, ' ').trim()).filter(Boolean).join('\n');
 // the user approved the voice text (API mode): the program voices it via the ElevenLabs API, then hands off to the build
 const approveVoicePrompt = job => cartoon(job)
-  ? `The user approved the voice text. Load the cartoon-shorts-kit skill. voice/script.txt and voice/elevenlabs.txt are already written and approved. Do the skill's voice step with the ElevenLabs API: generate voice/voice.wav from voice/elevenlabs.txt (tools/elevenlabs_tts.py; the voice and model are already in the environment), then voice/words.json from voice/script.txt as CLAUDE.md says (voice_prep.py with --lang ${LANG_CODE[job.language] || job.language}). Do NOT change the words. ${handoff(job)}`
+  ? `The user approved the voice text. Load the master-animated-shorts skill. voice/script.txt and voice/elevenlabs.txt are already written and approved. Generate the take once with the ElevenLabs API (python tools/elevenlabs_tts.py; the voice and model are already in the environment) into voice/raw.mp3, convert it to voice/raw.wav with ffmpeg (mono, 44100 Hz), then ${masterVoice(job)} Do NOT change the words. ${handoff(job)}`
   : siluet(job)
   ? `The user approved the voice text. Load the siluet-stili skill. voice/script.txt and voice/elevenlabs.txt are already written and approved. Do the single-voice adaptation CLAUDE.md describes for this style with the ElevenLabs API: generate one clean narration voice/voice.wav from voice/elevenlabs.txt (tools/elevenlabs_tts.py; the voice and model are already in the environment), then voice/words.json (word timings with Whisper, $YS_WHISPER, against voice/script.txt). Do NOT change the words and do NOT make per-line satir wavs. ${handoff(job)}`
   : `The user approved the voice text. Load the yumurta-stili skill. voice/script.txt and voice/elevenlabs.txt are already written and approved. Do the skill's voice step (step 4) with the ElevenLabs API: generate voice/voice.wav from voice/elevenlabs.txt (tools/elevenlabs_tts.py; the voice and model are already in the environment), then voice/words.json and voice/env.json from voice/script.txt as the skill and CLAUDE.md say. Do NOT change the words. ${handoff(job)}`;
 // the user reviewed the scene frames and asked for changes: rework ONLY the parts the notes name, nothing else
-const sceneFixPrompt = (job, note) => `The user reviewed the scene frames of "${job.slug}" (the contact sheets the program made) and asks for these changes. Change ONLY what the notes name; leave every other scene exactly as it is. A mark like "#12 (5.5 s)" names the numbered frame of the sheets at 5.5 seconds into the video ("H3" = a frame of the hook sheet); use the seconds to find the moment.\n\nUser notes:\n${note}\n\nApply them following the ${S_(job).skill} skill. ${cartoon(job) ? "Keep the short's checks.ts at RESULT: PASS" : siluet(job) ? 'Keep the contact sheets clean (nothing passing through anything)' : 'Keep clash.mjs at CLASH: 0'} after the change. Re-check the changed moments with stills, redo the cues and the mix if the timing changed, update the Build map, then stop and summarise.`;
-// the picture format line of a cartoon prompt (empty for 9:16, the kit's own format)
-const formatLine = job => cartoonLand(job) ? `Picture format: LANDSCAPE 16:9, 1920x1080 (not the kit's 9:16). Follow CLAUDE.md "Landscape 16:9" for everything the format changes (compositions, framing, subtitle band, field of view, camera checks, stills); the kit's look, characters and rules stay as they are.`
-  : yumurtaLand(job) ? `Picture format: LANDSCAPE 16:9, 1920x1080 (not the skill's 9:16). story.js must \`export const ORIENT = 'landscape'\` (the engine then renders 1920x1080). Follow CLAUDE.md "Landscape 16:9" for everything the format changes (field of view, framing, caption, wider sets); the skill's look, characters and rules stay as they are.` : '';
+const sceneFixPrompt = (job, note) => `The user reviewed the scene frames of "${job.slug}" (the contact sheets the program made) and asks for these changes. Change ONLY what the notes name; leave every other scene exactly as it is. A mark like "#12 (5.5 s)" names the numbered frame of the sheets at 5.5 seconds into the video ("H3" = a frame of the hook sheet); use the seconds to find the moment.\n\nUser notes:\n${note}\n\nApply them following the ${S_(job).skill} skill. ${cartoon(job) ? 'Keep node ../../tools/check.mjs (run in the job folder) at RESULT: PASS' : siluet(job) ? 'Keep the contact sheets clean (nothing passing through anything)' : 'Keep clash.mjs at CLASH: 0'} after the change. Re-check the changed moments with stills, redo the cues and the mix if the timing changed, update the Build map, then stop and summarise.`;
+// the picture format line of a landscape prompt (empty for 9:16)
+const formatLine = job => yumurtaLand(job) ? `Picture format: LANDSCAPE 16:9, 1920x1080 (not the skill's 9:16). story.js must \`export const ORIENT = 'landscape'\` (the engine then renders 1920x1080). Follow CLAUDE.md "Landscape 16:9" for everything the format changes (field of view, framing, caption, wider sets); the skill's look, characters and rules stay as they are.` : '';
 // a landscape story must say so in story.js (the engine reads ORIENT), and a 9:16 one must not
 const orientOk = job => { if (siluet(job)) {
     let src;
@@ -1608,14 +1492,7 @@ const orientOk = job => { if (siluet(job)) {
   }
   if (styleOf(job) !== 'yumurta') return true; let s = ''; try { s = fs.readFileSync(path.join(storyDir(job), 'story.js'), 'utf8'); } catch { return true; }
   return /export\s+const\s+ORIENT\s*=\s*['"]landscape['"]/.test(s) === yumurtaLand(job); };
-const buildPrompt = job => cartoon(job) ? [
-  `The short for the video job "${job.slug}" in the cartoon-shorts-kit style, in a fresh session. The research, the script and the voice are already done in cs/shorts/${job.slug}/: SCRIPT.md, NOTES.md, voice/script.txt, voice/voice.wav and voice/words.json. Do not redo them and do not generate the voice again.`,
-  `Topic (from the user, may be in any language): ${job.topic}`,
-  `Language of the voice-over and subtitles: ${LANGS[job.language] || job.language}. Slug (folder): ${job.slug}.`,
-  formatLine(job),
-  `Load the cartoon-shorts-kit skill. In one step (parallel Read calls) read NOTES.md (its "## Handoff" section first), SCRIPT.md. Use the supplied kit API; consult cs/KIT_API.md by section if incomplete. Then do the skill's steps 2 to 7 exactly as the skill and CLAUDE.md say, reading each step's reference before that step: the production sheet (PRODUCTION.md), the set (spec first, built complete once, one still at ${dims(job).w / 2}x${dims(job).h / 2} that you check against look_and_light.md), the cast, the acting, the camera and the whole cut to the voice in Short.tsx with the compositions CLAUDE.md names, and the short's checks.ts until it prints RESULT: PASS. Then end NOTES.md with the "## Build map" section CLAUDE.md describes, and stop and summarise: the program runs the stills checks, the sound and the mix in the next session, which reads the Build map instead of this conversation.`,
-  ...planLines(job),
-].join('\n') : siluet(job) ? buildPromptSiluet(job) : [
+const buildPrompt = job => siluet(job) ? buildPromptSiluet(job) : [
   `Story file for the video job "${job.slug}", in a fresh session. The research, the script and the voice are already done in ys/stories/${job.slug}/: SCRIPT.md, NOTES.md, voice/script.txt, voice/voice.wav, voice/words.json and voice/env.json. Do not redo them and do not generate the voice again.`,
   formatLine(job),
   `Topic (from the user, may be in any language): ${job.topic}`,
@@ -1635,22 +1512,20 @@ const buildPromptSiluet = job => [
 // sheet, set, cast); part 2 starts small from the files and the Build map and makes the motion and the cut. The skill's
 // steps, references, checks and look are the same; only where the session boundary falls changes.
 const cartoonBuild1 = job => [
-  `The short for the video job "${job.slug}" in the cartoon-shorts-kit style: BUILD PART 1 of 2, in a fresh session. The research, the script and the voice are already done in cs/shorts/${job.slug}/: SCRIPT.md, NOTES.md, voice/script.txt, voice/voice.wav and voice/words.json. Do not redo them and do not generate the voice again.`,
+  `The short for the video job "${job.slug}" in the master-animated-shorts style: BUILD PART 1 of 2, in a fresh session. The research, the script and the voice are already done in ma/shorts/${job.slug}/: SCRIPT.md, NOTES.md, voice/script.txt, voice/voice.wav and voice/words.json. Do not redo them and do not generate the voice again.`,
   `Topic (from the user, may be in any language): ${job.topic}`,
-  `Language of the voice-over and subtitles: ${LANGS[job.language] || job.language}. Slug (folder): ${job.slug}.`,
-  formatLine(job),
-  `Load the cartoon-shorts-kit skill. In one step (parallel Read calls) read NOTES.md (its "## Handoff" section first), SCRIPT.md. Use the supplied kit API; consult cs/KIT_API.md by section if incomplete. Then do the skill's steps 2 to 4 exactly as the skill and CLAUDE.md say, reading each step's reference before that step: the production sheet (PRODUCTION.md), the set (spec first, built complete once, one still at ${dims(job).w / 2}x${dims(job).h / 2} that you check against look_and_light.md), and the cast (cast.ts and the characters placed in the set, one still of the cast in the set that you check against character_sheet.md). Put every mark, size and the camera positions you plan in layout.ts as numbers. Do NOT write the acting, the camera moves or the cut yet: part 2 does that in a fresh session.`,
-  `Then end NOTES.md with the "## Build map" section CLAUDE.md describes, written for part 2: each file and what it holds, the set builder functions and the light preset, where each character is made and placed, the marks and paths in layout.ts, what the stills showed, and what part 2 still has to make (acting, camera, cut to the voice in Short.tsx, the compositions, checks.ts). Then stop and summarise.`,
+  `Language of the voice-over and captions: ${LANGS[job.language] || job.language}. Slug (folder): ${job.slug}.`,
+  `Load the master-animated-shorts skill. In one step (parallel Read calls) read NOTES.md (its "## Handoff" section first), SCRIPT.md and references/source/README.md. Then, reading each step's reference before that step, do what the picture stands on: PRODUCTION_BRIEF.md with real references looked up on the web for every set and hero object, SETS.md with one set sheet per set and an effect sheet for every physical event, the layout, palettes and shot list in src/cues.ts, the sets (src/world.tsx and your own files), the light (src/Scene.tsx, LIGHT.md) and the cast's costumes (src/chars.ts and a costume kit where draw.ts lacks one). Check them with stills of each set with the cast standing in it. Do NOT polish the acting or the camera moves yet: part 2 does that in a fresh session.`,
+  `Then end NOTES.md with the "## Build map" section CLAUDE.md describes, written for part 2: each file and what it holds, the coordinates and walkable strips of every set, the light of each shot, the costumes, what the stills showed, which files of the example film are deleted or still to replace, and what part 2 still has to make. Then stop and summarise.`,
   ...planLines(job),
 ].join('\n');
 const cartoonBuild2 = job => [
-  `The short for the video job "${job.slug}" in the cartoon-shorts-kit style: BUILD PART 2 of 2, in a fresh session. Part 1 made the production sheet, the set and the cast in cs/shorts/${job.slug}/; NOTES.md "## Build map" says where everything is.`,
-  formatLine(job),
-  `Load the cartoon-shorts-kit skill. In one step (parallel Read calls) read NOTES.md ("## Handoff" and "## Build map"), PRODUCTION.md${planned(job) ? ', PLAN.md, BRIEF.md' : ''}, and the layout, cast and relevant set/light interfaces from the Build map. Read all dependencies needed for correct motion. Do not rebuild the set or the cast: change them only where the motion needs it.`,
-  `Then do the skill's steps 5 to 7 exactly as the skill and CLAUDE.md say, reading each step's reference before that step: the acting (acting_and_poses.md), the camera (camera_and_cuts.md) and the whole cut to the voice in Short.tsx with the compositions CLAUDE.md names (Short and ShortNoCaptions), and the short's checks.ts covering the whole short until it prints RESULT: PASS (CLAUDE.md "Nothing passes through anything"). Then update NOTES.md "## Build map" (the shot list, where the acting and the camera live, the clear list in checks.ts), and stop and summarise: the program runs the stills checks, the sound and the mix in the next session, which reads the Build map instead of this conversation.`,
+  `The short for the video job "${job.slug}" in the master-animated-shorts style: BUILD PART 2 of 2, in a fresh session. Part 1 made the production brief, the sets, the light and the costumes in ma/shorts/${job.slug}/; NOTES.md "## Build map" says where everything is.`,
+  `Load the master-animated-shorts skill. In one step (parallel Read calls) read NOTES.md ("## Handoff" and "## Build map"), PRODUCTION_BRIEF.md${planned(job) ? ', PLAN.md, BRIEF.md' : ''}, references/acting/ACTING.md and references/audit/README.md, and the files the Build map names for motion. Do not rebuild the sets: change them only where the motion needs it.`,
+  `Then make the whole film move, every shot tied to its words: the cuts and camera keys with focus and aperture in src/cues.ts, the acting in src/cast.ts, the props in the actors' hands, the effects, and tools/cam_check.ts and tools/overlap_check.ts rewritten for this film's sets. Nothing of the example film (the lighthouses, the sailor, the keeper, the dory) may be left in the picture or in the checks. Run node ../../tools/check.mjs in the job folder until it prints RESULT: PASS. Then update NOTES.md "## Build map" (the shot list, where the acting, the camera and the checks live), and stop and summarise: the program runs the still review, the picture audit, the sound and the mix in the next session, which reads the Build map instead of this conversation.`,
 ].join('\n');
 const polishPrompt = job => cartoon(job)
-  ? `Short "${job.slug}" (cartoon-shorts-kit style): the production sheet, the set, the cast, the acting, the camera and the cut are built, and checks.ts prints RESULT: PASS. Continue exactly as the skill and CLAUDE.md say: check every shot of the whole video with stills (batched, one contact sheet about 800 px wide per round) against the production sheet and the references, fix what breaks a rule, and keep checks.ts at RESULT: PASS after every fix. Write flaw_meta.json (the cut frames and the planned pops). Then the sound (skill step 8, sound_and_subtitles.md): audio/cues.json from the animation code's frames and audio/mix.wav with audio/sound.py, as CLAUDE.md says. Do not render the whole video. Update the Build map, then stop and summarise when the mix is done.`
+  ? `Short "${job.slug}" (master-animated-shorts style): the sets, the light, the cast, the acting, the camera and the cuts are built, and node ../../tools/check.mjs prints RESULT: PASS. Continue exactly as the skill and CLAUDE.md say: review a still of every shot (start, middle and end of moving shots; tools/stills.mjs, then tools/sheet.py) against PRODUCTION_BRIEF.md and the final checklist, log and fix what breaks a rule, and run the picture audit shot by shot (node ../../tools/check.mjs --audit <from> <to>) until every range prints RESULT: PASS. Then the sound (section 10): rewrite tools/mix.py for this film, node tools/dump_cues.mjs, node tools/camspeed.mjs, python tools/mix.py . -> public/mix.wav. Do not render the whole video. Update the Build map, then stop and summarise when the mix is done.`
   : siluet(job)
   ? `Film "${job.slug}" (siluet-stili): the story files are written and the first contact sheet is clean. Continue exactly as the skill says: check the whole film with stills (render.mjs ${job.slug} --stills=... --scale=0.5 in si/engine, batched into one contact sheet per round) and fix what breaks a rule (letterbox, rim light, depth of field, colour, camera, nothing passing through anything). Then the sound: render.mjs ${job.slug} --cues (writes audio/cues.json), then python audio/mix.py ../stories/${job.slug} (voice + score + sfx -> audio/mix.wav), using voice/voice.wav as the single voice track. Do not render the whole film. Update the Build map, then stop and summarise when the mix is done.`
   : `Story "${job.slug}": story.js is written, its faces are checked and clash.mjs prints CLASH: 0. Continue from the skill's still checks (step 6) through cues and the mix exactly as the skill and CLAUDE.md say: check the whole video with stills and fix what breaks a rule, batching the moments you check into one contact sheet per round. Keep clash.mjs at CLASH: 0 after every fix. Update the Build map, then stop and summarise when the mix is done.`;
@@ -1809,6 +1684,8 @@ async function vectorJob(j){
 }
 
 async function runJob(job) {
+  // shorts made before 2.6 were built with another kit, which the program no longer has
+  if (cartoon(job) && job.kit !== 'master') throw Error('Bu video "Kartun dünya"nın köhnə üsulu ilə yaradılıb, onu davam etdirmək olmur. Eyni mövzu ilə yeni video yarat.');
   if (job.renderOnly) { job.renderOnly = false; saveJobs(); return finish(job); }
   if(vector(job))return vectorJob(job);
   if (job.revise) {
@@ -1817,7 +1694,7 @@ async function runJob(job) {
   }
   if (exact(job)) return buildCheckRender(job, exactTask(job,'script'));
   if (siluet(job)) return buildCheckRender(job, [
-    `New video job in the siluet-stili style (a ${silPortrait(job)?'9:16':'16:9'} silhouette stickman "What If" film, not yumurta-stili or cartoon-shorts-kit).`,
+    `New video job in the siluet-stili style (a ${silPortrait(job)?'9:16':'16:9'} silhouette stickman "What If" film, not yumurta-stili or master-animated-shorts).`,
     `Topic (from the user, may be in any language): ${job.topic}`,
     `Language of the voice-over and captions: ${LANGS[job.language] || job.language}.`,
     lengthLine(job),
@@ -1838,16 +1715,15 @@ async function runJob(job) {
     `First the plan: load the rick-clips-plan skill and make all of its deliverables for this topic, written to the files CLAUDE.md names in "Planning (rick-clips-plan)". Then load the yumurta-stili skill and do its voice step (step 4) as CLAUDE.md says. Then stop as CLAUDE.md says for manual voice (do NOT generate the voice).`,
   ].join('\n'));
   if (cartoon(job)) return buildCheckRender(job, [
-    `New video job in the cartoon-shorts-kit style (not yumurta-stili).`,
-    formatLine(job),
+    `New video job in the master-animated-shorts style (not yumurta-stili).`,
     `Topic (from the user, may be in any language): ${job.topic}`,
-    `Language of the voice-over and subtitles: ${LANGS[job.language] || job.language} (pass --lang ${LANG_CODE[job.language] || job.language} to voice_prep.py).`,
+    `Language of the voice-over and subtitles: ${LANGS[job.language] || job.language}.`,
     lengthLine(job),
-    `Slug (folder): ${job.slug}  ->  cs/shorts/${job.slug}/`,
+    `Slug (folder): ${job.slug}  ->  ma/shorts/${job.slug}/`,
     `Voice: write the script, voice/script.txt and voice/elevenlabs.txt, then STOP as CLAUDE.md says. Do NOT generate the voice: the program voices it after the user approves the text.`,
     planned(job)
-      ? `First the plan: load the rick-clips-plan skill and make all of its deliverables for this topic, written to the files CLAUDE.md names in "Planning (rick-clips-plan)". Then load the cartoon-shorts-kit skill and do its step 1 voice as CLAUDE.md says. Then stop as CLAUDE.md says for manual voice (do NOT generate the voice).`
-      : `Load the cartoon-shorts-kit skill and follow it and CLAUDE.md through step 1 (the idea with checked facts and the script). Write voice/script.txt and voice/elevenlabs.txt, then stop as CLAUDE.md says for manual voice (do NOT generate the voice).`,
+      ? `First the plan: load the rick-clips-plan skill and make all of its deliverables for this topic, written to the files CLAUDE.md names in "Planning (rick-clips-plan)". Then load the master-animated-shorts skill and write its voiceover text (section 5) as CLAUDE.md says. Then stop as CLAUDE.md says for manual voice (do NOT generate the voice).`
+      : `Load the master-animated-shorts skill and follow it and CLAUDE.md through sections 1-5 (topic check with sources, three hooks, beat sheet, script, voice direction). Write voice/script.txt and voice/elevenlabs.txt, then stop as CLAUDE.md says for manual voice (do NOT generate the voice).`,
   ].join('\n'));
   return buildCheckRender(job, [
     `New video job.`,
@@ -1968,7 +1844,7 @@ const server = http.createServer(async (req, res) => {
     { const im = p.match(/^\/img\/([\w-]+\.(jpg|png))$/); if (im && fs.existsSync(path.join(APP, 'ui', 'img', im[1]))) { res.writeHead(200, { 'Content-Type': im[2] === 'png' ? 'image/png' : 'image/jpeg', 'Cache-Control': 'max-age=86400' }); return res.end(fs.readFileSync(path.join(APP, 'ui', 'img', im[1]))); } }
     // the styles the page offers; `ready` is false when this computer has not set a style up yet (QURASDIR.bat)
     if (p === '/api/styles') return send(res, 200, Object.entries(STYLES).map(([id, s]) => ({ id, name: s.name, seconds: s.seconds, wide: !!s.wide, orients: s.orients,
-      ready: canvasStyle(id) ? vectorReady(id) : id === 'cartoon' ? fs.existsSync(path.join(CS, REMOTION)) : id === 'siluet' ? fs.existsSync(path.join(SI, 'engine', 'node_modules')) : fs.existsSync(path.join(YS, 'engine', 'node_modules')) })));
+      ready: canvasStyle(id) ? vectorReady(id) : id === 'cartoon' ? fs.existsSync(path.join(MA, REMOTION)) : id === 'siluet' ? fs.existsSync(path.join(SI, 'engine', 'node_modules')) : fs.existsSync(path.join(YS, 'engine', 'node_modules')) })));
     if (p === '/api/config' && req.method === 'GET') return send(res, 200, publicConfig());
     if (p === '/api/config' && req.method === 'POST') {
       const b = await readBody(req);
@@ -1979,7 +1855,6 @@ const server = http.createServer(async (req, res) => {
       for (const k of ['voiceId', 'voiceName', 'elevenModel', 'language']) if (typeof b[k] === 'string' && b[k]) config[k] = b[k];
       if (['portrait', 'landscape'].includes(b.orientation)) config.orientation = b.orientation;
       if (STYLES[b.style]) config.style = b.style;
-      if(['classic','hybrid'].includes(b.cartoonEngine)) config.cartoonEngine=b.cartoonEngine;
       if (validMode(b.promptMode)) config.promptMode = b.promptMode;
       if (b.promptMode !== 'exact' && STORY_STYLES[b.story]) config.story = b.story;
       if (LENGTHS[b.length] && b.length!=="demo") config.length = b.length;
@@ -2006,7 +1881,7 @@ const server = http.createServer(async (req, res) => {
       if (!b.topic || b.topic.trim().length < 3) return send(res, 400, { error: 'Mövzunu yaz.' });
       const style = STYLES[b.style] ? b.style : config.style || 'yumurta';
       if(canvasStyle(style)&&!vectorReady(style))return send(res,400,{error:STYLES[style].name+' mühərriki tam qurulmayıb.'});
-      if (style === 'cartoon' && !fs.existsSync(path.join(CS, REMOTION))) return send(res, 400, { error: 'Bu stil bu kompüterdə hələ qurulmayıb. QURASDIR.bat-ı yenidən işə sal.' });
+      if (style === 'cartoon' && !fs.existsSync(path.join(MA, REMOTION))) return send(res, 400, { error: 'Bu stil bu kompüterdə hələ qurulmayıb. QURASDIR.bat-ı yenidən işə sal.' });
       if (style === 'siluet' && !fs.existsSync(path.join(SI, 'engine', 'node_modules'))) return send(res, 400, { error: 'Bu stil bu kompüterdə hələ qurulmayıb. QURASDIR.bat-ı yenidən işə sal.' });
       const id = Date.now().toString(36);
       let slug = slugify(b.topic); if (Object.values(STYLES).some(s => fs.existsSync(path.join(s.dir, s.stories, slug)))) slug = `${slug}-${id.slice(-4)}`;
@@ -2014,7 +1889,7 @@ const server = http.createServer(async (req, res) => {
       const length = b.length==='demo' ? (canvasStyle(style)?'demo':'short') : LENGTHS[b.length] ? b.length : LENGTHS[config.length] ? config.length : 'long', language = b.language || config.language;
       // the picture format: what the page asked for if the style can make it, else the style's own format
       const orients = STYLES[style].orients, orientation = orients.includes(b.orientation) ? b.orientation : orients[0];
-      const job = { id, slug, style, cartoonEngine:chooseEngine(style,b,config), orientation, story, plan, promptMode, topic: b.topic.trim(), language, length, seconds: LENGTHS[length].target, words: wordBudget(length, language),
+      const job = { id, slug, style, ...(style==='cartoon'?{kit:'master'}:{}), orientation, story, plan, promptMode, topic: b.topic.trim(), language, length, seconds: LENGTHS[length].target, words: wordBudget(length, language),
         voiceMode: canvasStyle(style)?(length!=='demo'&&b.vectorAudio==='manual'?'manual':'effects'):config.elevenMode === 'api' ? 'api' : 'manual', voiceId: canvasStyle(style)?'':b.voiceId || config.voiceId, voiceName: canvasStyle(style)?(length!=='demo'&&b.vectorAudio==='manual'?'Öz səsim':'Yerli effektlər'):b.voiceName || config.voiceName,
         claudeMode: config.claudeMode, model: MODEL, created: Date.now(), costUsd: 0 };
       if (job.voiceMode === 'api' && !job.voiceId) return send(res, 400, { error: 'Səs seç.' });
@@ -2111,7 +1986,7 @@ const server = http.createServer(async (req, res) => {
       if (m[2] === 'revise') {
         const b = await readBody(req); if (!b.note) return send(res, 400, { error: 'Nəyi dəyişmək lazımdır?' });
         if (!job.sessionId) return send(res, 400, { error: 'Bu işin agent sessiyası yoxdur.' });
-        job.revise = vector(job)?'User changes: '+JSON.stringify(b.note):`The user watched the video "${job.slug}" and asks for this change:\n\n${b.note}\n\nApply it following the ${S_(job).skill} skill${cartoon(job) ? ' (write the note as a numbered rule in RULES.md and, where it can be measured, as a check in checks.ts, as the skill says)' : ''}. Re-voice ONLY if the user asks for a text change${job.voiceMode === 'manual' ? ' (then rewrite voice/script.txt and voice/elevenlabs.txt, delete voice/raw.wav and stop: the user voices it again on the website)' : '; then redo the voice steps'}. Re-check the changed moments with stills, redo cues and mix if the timing changed, then stop and summarise.`;
+        job.revise = vector(job)?'User changes: '+JSON.stringify(b.note):`The user watched the video "${job.slug}" and asks for this change:\n\n${b.note}\n\nApply it following the ${S_(job).skill} skill${cartoon(job) ? ' (write the note as a numbered rule in RULES.md)' : ''}. Re-voice ONLY if the user asks for a text change${job.voiceMode === 'manual' ? ' (then rewrite voice/script.txt and voice/elevenlabs.txt, delete voice/raw.wav and stop: the user voices it again on the website)' : '; then redo the voice steps'}. Re-check the changed moments with stills, redo cues and mix if the timing changed, then stop and summarise.`;
         job.error = null; job.round = 0; job.found = 0; job.scenesApproved = false; job.freshNext = true; saveJobs(); enqueue(job); return send(res, 200, job);
       }
       if (m[2] === 'scenes' && req.method === 'POST') {

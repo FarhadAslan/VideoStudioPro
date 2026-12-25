@@ -117,9 +117,9 @@ if (-not (Test-Path (Join-Path $uvDir 'uv.exe'))) {
 $uv = Join-Path $uvDir 'uv.exe'
 $py = Join-Path $rt 'py\Scripts\python.exe'
 if (-not (Test-Path $py)) { & $uv venv (Join-Path $rt 'py') --python 3.12 --seed ; if ($LASTEXITCODE) { throw 'uv venv' } }
-$ErrorActionPreference = 'Continue'; & $py -c "import numpy, faster_whisper, scipy, PIL, soundfile" 2>$null; $pyok = $LASTEXITCODE; $ErrorActionPreference = 'Stop'
-# numpy + faster-whisper: yumurta-stili; scipy, pillow, soundfile: cartoon-shorts-kit (audio/ and checkers/)
-if ($pyok) { & $uv pip install --python $py numpy faster-whisper scipy pillow soundfile; if ($LASTEXITCODE) { throw 'pip install' } }
+$ErrorActionPreference = 'Continue'; & $py -c "import numpy, faster_whisper, PIL, cv2" 2>$null; $pyok = $LASTEXITCODE; $ErrorActionPreference = 'Stop'
+# numpy + faster-whisper: voice and measurements; pillow, opencv: master-animated-shorts (contact sheets, head tracker)
+if ($pyok) { & $uv pip install --python $py numpy faster-whisper pillow opencv-python-headless; if ($LASTEXITCODE) { throw 'pip install' } }
 Ok (& $py --version)
 
 # PATH for the remaining steps
@@ -158,22 +158,21 @@ if (Test-Path (Join-Path $root 'skill\siluet-stili')) {
   Ok 'siluet engine'
 }
 
-# 7. Working copy of the cartoon-shorts-kit skill: Remotion, three.js, the CC0 assets and Remotion's browser
+# 7. Folder of the master-animated-shorts style: one set of packages (Remotion, three.js) for every short + Remotion's browser
 Step 7 'Kartun stili (Remotion) paketleri'
-$cs = Join-Path $work 'cs'
-if (-not (Test-Path (Join-Path $cs 'SKILL.md'))) { Copy-Item -Recurse -Force (Join-Path $root 'skill\cartoon-shorts-kit') $cs }
-Push-Location $cs
+$ma = Join-Path $work 'ma'
+New-Item -ItemType Directory -Force -Path $ma | Out-Null
+Copy-Item -Recurse -Force (Join-Path $root 'app\cartoon\*') $ma
+Push-Location $ma
 try {
-  if (-not (Test-Path (Join-Path $cs 'node_modules\@remotion\cli\remotion-cli.js'))) {
-    & $npm install --no-audit --no-fund; if ($LASTEXITCODE) { throw 'npm install (cartoon-shorts-kit)' }
+  if (-not (Test-Path (Join-Path $ma 'node_modules\@remotion\cli\remotion-cli.js'))) {
+    & $npm ci --no-audit --no-fund; if ($LASTEXITCODE) { throw 'npm ci (master-animated-shorts)' }
   }
-  & (Join-Path $nodeDir 'node.exe') scripts\fetch_assets.mjs
-  if ($LASTEXITCODE) { Write-Host '   bezi pulsuz fayllar (goy, toxuma) yuklenmedi; QURASDIR.bat-i sonra yeniden isle salin' -ForegroundColor Magenta }
-  if (-not (Test-Path (Join-Path $cs 'node_modules\.remotion\chrome-headless-shell'))) {
+  if (-not (Test-Path (Join-Path $ma 'node_modules\.remotion\chrome-headless-shell'))) {
     & (Join-Path $nodeDir 'node.exe') node_modules\@remotion\cli\remotion-cli.js browser ensure; if ($LASTEXITCODE) { throw 'remotion browser ensure' }
   }
 } finally { Pop-Location }
-Ok 'cartoon-shorts-kit'
+Ok 'master-animated-shorts'
 
 # 8. Whisper model (local, ~240 MB) with the skill's own setup script, run in Git Bash
 Step 8 'Whisper modeli'

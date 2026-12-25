@@ -78,6 +78,13 @@
   .nav a:hover, .nav button:hover { background:var(--hover); color:var(--ink); text-decoration:none; border-color:transparent; }
   .nav a.on { color:var(--ink); background:var(--grad-soft); border-color:var(--accent-line); }
   .nav a.on .ico { color:var(--accent-h); }
+  /* the program's main idea: always in the brand colours, brighter when open */
+  .nav a.star { margin:5px 0; padding:8px 10px; font-size:14.5px; font-weight:800; background:linear-gradient(100deg,rgba(139,92,246,.20),rgba(232,121,249,.09)); }
+  .nav a.star:hover { background:linear-gradient(100deg,rgba(139,92,246,.32),rgba(232,121,249,.16)); }
+  .nav a.star.on { background:linear-gradient(100deg,rgba(139,92,246,.42),rgba(232,121,249,.20)); border-color:var(--accent); box-shadow:0 8px 26px -12px rgba(192,132,252,.95); }
+  .nav a.star .ico, .nav a.star.on .ico { box-sizing:border-box; width:28px; height:28px; padding:6px; border-radius:9px; color:#fff; background:linear-gradient(135deg,#7c3aed,#c026d3); box-shadow:0 4px 14px -5px rgba(192,132,252,.9); }
+  .nav a.star .gt { background-image:linear-gradient(90deg,#c4b5fd 0%,#d8b4fe 50%,#f0abfc 100%); }
+  @media (max-width:900px) { .nav a.star { gap:8px; font-size:13px; } .nav a.star .ico, .nav a.star.on .ico { width:24px; height:24px; padding:5px; } }
   .side-h { display:flex; align-items:baseline; gap:8px; padding:6px 8px 0; font-size:11.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--dim2); }
   .side-h .count { margin-left:auto; font-size:11.5px; color:var(--dim); background:var(--hover); border-radius:999px; padding:0 8px; letter-spacing:0; }
 
@@ -413,13 +420,25 @@
 @media(max-width:970px){.newgrid{grid-template-columns:1fr}.idea{display:contents}.gallery{grid-row:3}}
 @media(max-width:600px){#lastFour{grid-template-columns:1fr}}
 </style><style>
-.channelIntro{display:flex;gap:18px;align-items:flex-start;padding:24px 30px;margin-top:18px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(115deg,#ff285513,transparent 55%),var(--panel,#181621)}
-.channelIntro svg{flex:none}
+.channelIntro{display:flex;gap:24px;align-items:flex-start;padding:24px 30px;margin-top:18px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(115deg,#ff285513,transparent 55%),var(--panel,#181621)}
+.channelIntro svg{flex:none;width:92px;height:67px}
 .channelIntro h3{font-size:21px;letter-spacing:-.35px;margin:0 0 7px;line-height:1.4}
 .channelIntro p{color:var(--dim);line-height:1.6;font-size:14px;margin:0;max-width:92ch}
+.channelSlider{position:relative;margin-top:18px;overflow:hidden;border-radius:20px}
+.channelTrack{display:flex;transition:transform .55s ease}
+.channelTrack .channelIntro{flex:0 0 100%;min-width:0;margin:0;padding-bottom:46px}
+.channelIntro.tt{background:linear-gradient(115deg,#25f4ee14,transparent 45%,#fe2c5512),var(--panel,#181621)}
+.channelNav{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:4px}
+.channelNav button{background:none;border:0;box-shadow:none;padding:0;width:26px;height:24px;color:var(--dim);font-size:9px;line-height:1;cursor:pointer}
+.channelNav .dot::before{content:"";display:block;width:8px;height:8px;margin:auto;border-radius:8px;background:var(--dim);opacity:.45;transition:width .3s,opacity .3s}
+.channelNav .dot[aria-current=true]::before{width:20px;opacity:1;background:var(--accent-h)}
+.igSoon{display:flex;gap:12px;align-items:center;margin-top:12px;padding:13px 20px;border-radius:16px;border:1px dashed var(--line);color:var(--dim);font-size:14px;line-height:1.5}
+.igSoon svg{flex:none}.igSoon span{flex:1}.igSoon b{color:var(--ink);margin-right:6px}
+.igSoon em{flex:none;font-style:normal;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;color:var(--ink);background:linear-gradient(90deg,#8a3ab980,#e9595080)}
+@media(prefers-reduced-motion:reduce){.channelTrack,.channelNav .dot::before{transition:none}}
 .channelLinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .channelLinks button{border-radius:24px;padding:10px 18px}
-@media(max-width:900px){.channelIntro{padding:18px;gap:12px}.channelIntro h3{font-size:18px}.channelIntro svg{width:32px;height:25px}}
+@media(max-width:900px){.channelIntro{padding:18px;gap:12px}.channelIntro h3{font-size:18px}.channelIntro svg{width:62px;height:45px}}
 </style><style>
 .smGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 .smTile{display:block;text-decoration:none;color:var(--ink);height:100%;background:linear-gradient(130deg,#fe234610,transparent),#181620}
@@ -461,7 +480,7 @@
     <nav class="nav">
       <a href="#/" data-nav="home"><svg class="ico"><use href="#i-home"/></svg>Ana səhifə</a>
       <a href="#/library" data-nav="library" onclick="filter='all';listPage=1;if(page==='library')paintHome()"><svg class="ico"><use href="#i-film"/></svg>Kitabxana</a>
-      <a href="#/social" data-nav="social"><svg class="ico" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M9 11L15 6M9 13L15 18"/></svg>Sosial Media Studio</a>
+      <a href="#/social" data-nav="social" class="star"><svg class="ico" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M9 11L15 6M9 13L15 18"/></svg><span class="gt">Sosial Media Studio</span></a>
       <a href="#/settings" data-nav="settings"><svg class="ico"><use href="#i-gear"/></svg>Ayarlar</a>
       <button type="button" onclick="openFolder()"><svg class="ico"><use href="#i-folder"/></svg>Videolar qovluğu</button>
     </nav>
@@ -487,13 +506,26 @@
         <p>Mövzunu yaz və vizual stili seç. Proqram ssenarini, səsi və səhnələri hazırlayır, keyfiyyəti yoxlayır və videonu birləşdirir.</p>
         <div class="acts"><button class="main" onclick="go('#/new')">Yeni video yarat →</button><button onclick="go('#/settings')">Ayarlar</button></div>
       </div>
-      <section class="channelIntro" aria-labelledby="channelHeading">
+      <section class="channelSlider" id="channelSlider" aria-roledescription="karusel" aria-label="Sosial hesablar">
+      <div class="channelTrack">
+      <div class="channelIntro" role="group" aria-labelledby="channelHeading">
         <svg width="44" height="32" viewBox="0 0 44 32" aria-hidden="true"><rect y="1" width="44" height="30" rx="8" fill="#ff1642"/><path fill="white" d="M18 9v14l12-7z"/></svg>
         <div><h3 id="channelHeading">YouTube kanalınızı bir yerdən idarə edin</h3>
         <p>YouTube-da ilk addımlarınızı atırsınız? Təcrübəniz olmasa belə, kanalınızı qoşub videolarınızı buradan paylaşa bilərsiniz. Süni intellektlə başlıq, açıqlama və üz qabığı hazırlayın. Baxış sayını, izlənmə müddətini və abunəçi artımını izləyin.</p>
         <div class="channelLinks"><button class="main" onclick="go('#/youtube/channels')">YouTube kanalını qoş →</button><button onclick="go('#/youtube/stats')">Statistikaya bax →</button></div>
         </div>
+      </div>
+      <div class="channelIntro tt" role="group" aria-labelledby="ttHeading" inert>
+        <svg width="44" height="32" viewBox="0 0 44 32" aria-hidden="true"><rect y="1" width="44" height="30" rx="8" fill="#000" stroke="#ffffff40"/><path transform="translate(9.4 3.6) scale(1.05)" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" d="M13 3v12.2a4.2 4.2 0 1 1-4.2-4.2M13 3c.3 3 2.4 5 5.5 5.200"/></svg>
+        <div><h3 id="ttHeading">Videolarınızı TikTok-da paylaşın</h3>
+        <p>TikTok hesabınızı bir dəfə qoşun və hazır videolarınızı proqramdan çıxmadan göndərin. Giriş TikTok-un rəsmi səhifəsində açılır, şifrənizi yalnız orada yazırsınız. Hər paylaşımın açıqlamasını, videonu kimin görəcəyini və şərhlərə icazəni özünüz seçirsiniz.</p>
+        <div class="channelLinks"><button class="main" onclick="go('#/tiktok')">TikTok hesabını qoş →</button></div>
+        </div>
+      </div>
+      </div>
+      <div class="channelNav"><button type="button" class="dot" aria-label="YouTube" aria-current="true"></button><button type="button" class="dot" aria-label="TikTok"></button><button type="button" class="hold" aria-label="Slaydı dayandır">❚❚</button></div>
       </section>
+      <div class="igSoon" id="igSoon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="18" cy="6" r=".65"/></svg><span><b>Instagram Reels</b> Hesab qoşmaq və Reels paylaşmaq imkanı hazırlanır.</span><em>Tezliklə</em></div>
       <div class="stats" id="stats"></div>
       <div class="sech"><h3>Son hazırlanan videolar</h3><div class="ln"></div><button class="small" onclick="setFilter('all')">Hamısına bax →</button></div>
       <div class="recent" id="lastFour"></div>
@@ -537,14 +569,6 @@
             <label for="voice">Səs</label>
             <div class="voice"><select id="voice"></select><button class="small" title="Dinlə" aria-label="Səsi dinlə" onclick="preview()">▶</button></div>
           </div>
-          <div id="engineBox" hidden>
-            <label for="cartoonEngine">Kartun dünya • yaradılma üsulu</label>
-            <select id="cartoonEngine" onchange="engineHint()">
-              <option value="hybrid">Hibrid (sınaq)</option>
-              <option value="classic">Klassik</option>
-            </select>
-            <div class="hint" style="margin-top:6px" id="engineHint" aria-live="polite"></div>
-          </div>
           <label for="promptMode">Prompt rejimi</label>
           <select id="promptMode" onchange="paintStoryHint()">
             <option value="auto">Avtomatik</option>
@@ -554,7 +578,7 @@
           <div class="hint" id="modeHint" aria-live="polite" style="margin-top:6px"></div>
           <label for="story">Hekayə üslubu</label>
           <select id="story" onchange="paintStoryHint()">
-            <option value="rick">rick-clips-plan</option>
+            <option value="rick">Planlı hekayə</option>
             <option value="self">Özüm hazırlayacağam</option>
           </select>
           <div class="hint" id="storyHint" style="margin-top:6px"></div>
@@ -821,15 +845,10 @@ const STYLE_INFO = {
 let styles = [{ id: 'yumurta', seconds: [30, 65, 45], ready: true }, { id: 'cartoon', seconds: [50, 70, 60], ready: true }], style = 'yumurta';
 const styleOfJob = j => (STYLE_INFO[j.style] ? j.style : 'yumurta');
 async function loadStyles() { try { styles = await api('/api/styles'); } catch {} paintStyles(false); }
-function engineHint(){
-  $('engineBox').hidden=style!=='cartoon';
-  $('engineHint').textContent=$('cartoonEngine').value==='classic'?'Əvvəlki üsul. Dekor və animasiya ayrı sessiyalarda hazırlanır.':'Hazır funksiyalar və səhnəyə uyğun xüsusi kod. Əvvəlki üsula qayıtmaq üçün Klassik seç.';
-}
 function paintStyles(changed) {
   if(changed && !canvasStyle(style) && cfg.elevenMode==='api' && cfg.hasEleven && !voices.length)loadVoices();
   $('vectorBox').hidden=!canvasStyle(style);
   $('voiceApi').hidden=canvasStyle(style);
-  engineHint();
   $('chosenStyle').textContent=STYLE_INFO[style]?.name||style;
   $('styles').innerHTML = styles.map(s => { const i = STYLE_INFO[s.id] || { name: s.name, img: '', desc: '' };
     return `<button type="button" class="style ${s.id === style ? 'on' : ''} ${s.ready ? '' : 'off'}" data-v="${s.id}" aria-pressed="${s.id === style}" title="${esc(i.desc||i.name)}">
@@ -850,12 +869,11 @@ function paintOrients() {
     return `<button type="button" class="lenc ${k === orientation ? 'on' : ''}" aria-pressed="${k === orientation}" ${can ? `onclick="orientation='${k}';paintOrients()"` : 'disabled style="opacity:.45;cursor:not-allowed"'}>
     <span class="ln1">${O.name}</span><span class="ln2">${O.sub}</span>${can ? '' : '<span class="ln3 slow">Bu stildə yoxdur</span>'}</button>`; }).join('');
 }
-// the two lengths (2.4): short 20-30 s (never past 30 s, tolerated to 35 s) and long 50-60 s; the time is a rough
-// estimate measured on past jobs (it includes the waits for the voice and the frame approval)
+// the two lengths (2.4): short 20-30 s (never past 30 s, tolerated to 35 s) and long 50-60 s
 const LENGTHS = {
-  demo:{name:'10 saniyə',sub:'Sınaq · diktorsuz',time:'10 s video',target:10,from:10,to:10},
-  short: { name: '20–30 saniyə', sub: 'Qısa video', time: 'təxminən 40–70 dəqiqə', from: 20, to: 30, hard: 35, target: 25 },
-  long: { name: '50–60 saniyə', sub: 'Standart video', time: 'təxminən 1,5–3,5 saat', from: 50, to: 60, hard: 0, target: 55, slow: true },
+  demo:{name:'10 saniyə',sub:'Sınaq · diktorsuz',target:10,from:10,to:10},
+  short: { name: '20–30 saniyə', sub: 'Qısa video', from: 20, to: 30, hard: 35, target: 25 },
+  long: { name: '50–60 saniyə', sub: 'Standart video', from: 50, to: 60, hard: 0, target: 55 },
 };
 const WPS = { azerbaijani: 2.7, turkish: 2.7, english: 3.6, russian: 3.0 };
 let length = 'long';
@@ -864,7 +882,7 @@ function paintLengths() {
   $('vectorAudio').disabled=length==='demo';
   if(length==='demo')$('vectorAudio').value='effects';
   $('lengths').innerHTML = Object.entries(LENGTHS).filter(([k])=>k!=='demo'||canvasStyle(style)).map(([k, L]) => `<button type="button" class="lenc ${k === length ? 'on' : ''}" aria-pressed="${k === length}" onclick="length='${k}';paintLengths()">
-    <span class="ln1">${L.name}</span><span class="ln2">${L.sub}</span><span class="ln3 ${L.slow ? 'slow' : ''}">⏱ ${L.time}</span></button>`).join('');
+    <span class="ln1">${L.name}</span><span class="ln2">${L.sub}</span></button>`).join('');
 }
 // a job's word budget (the server sends job.words; same rule here for the live counter)
 const budgetOf = j => j.words || (j.length === 'short' ? (w => ({ target: Math.round(25 * w), max: Math.floor(30 * w * .9), hard: Math.floor(35 * w * .9), wps: w }))(WPS[j.language] || 2.7) : null);
@@ -1094,7 +1112,7 @@ async function loadConfig() {
   length = LENGTHS[cfg.length] ? cfg.length : 'long'; paintLengths();
   orientation = ORIENTS[cfg.orientation] ? cfg.orientation : 'portrait';
   style = STYLE_INFO[cfg.style] ? cfg.style : 'yumurta'; await loadStyles();
-  $('cartoonEngine').value=cfg.cartoonEngine==='classic'?'classic':'hybrid'; engineHint();
+  
   $('promptMode').value = ['balanced','exact'].includes(cfg.promptMode) ? cfg.promptMode : 'auto';
   $('story').value = STORY_HINT[cfg.story] ? cfg.story : 'rick'; paintStoryHint();
   if (page === 'settings') fillSettings();
@@ -1105,7 +1123,7 @@ async function loadConfig() {
   $('voiceApi').style.display = cfg.elevenMode === 'api' ? '' : 'none';
   if (window.vs && window.vs.logout) $('acctOut').style.display = 'flex';
 }
-// the story style: rick-clips-plan plans the story first (scene table, build brief, title/description); "Özüm hazırlayacağam"
+// the story style: "Planlı hekayə" (rick-clips-plan) plans the story first (scene table, build brief, title/description); "Özüm hazırlayacağam"
 // lets the chosen style's own rules write the story directly
 const STORY_HINT = {
   rick: 'Əvvəlcə plan: paradoks hook, səhnə cədvəli, detallı video promptu, başlıq və təsvir.',
@@ -1204,8 +1222,8 @@ async function createJob() {
   const btn = document.querySelector('.create'); creating = true; btn.disabled = true;
   try {
     const story = $('story').value, promptMode = $('promptMode').value;
-    await api('/api/config', { method: 'POST', body: { voiceId: v?.id || '', voiceName: v?.name || '', language: lang, length, style, story, promptMode, orientation, cartoonEngine:style==='cartoon'?$('cartoonEngine').value:undefined } });
-    const j = await api('/api/jobs', { method: 'POST', body: { youtube:YT.selection(), vectorAudio:canvasStyle(style)?$('vectorAudio').value:undefined, topic: $('topic').value, language: lang, length, voiceId: v?.id, voiceName: v?.name, style, story, promptMode, orientation, cartoonEngine:style==='cartoon'?$('cartoonEngine').value:undefined } });
+    await api('/api/config', { method: 'POST', body: { voiceId: v?.id || '', voiceName: v?.name || '', language: lang, length, style, story, promptMode, orientation } });
+    const j = await api('/api/jobs', { method: 'POST', body: { youtube:YT.selection(), vectorAudio:canvasStyle(style)?$('vectorAudio').value:undefined, topic: $('topic').value, language: lang, length, voiceId: v?.id, voiceName: v?.name, style, story, promptMode, orientation } });
     $('topic').value = ''; await loadJobs(); select(j.id);
   } catch (e) { $('newErr').textContent = e.message; }
   finally { creating = false; btn.disabled = false; }
@@ -1362,7 +1380,7 @@ function paintHead(j) {
   const busy = busyOf(j);
   const title = shortTitle(j.topic), full = String(j.topic || '').trim();
   $('dh').innerHTML = `<div class="dhead"><div class="tt"><h3 title="${esc(title)}">${esc(title)}</h3>
-    <div class="meta"><span class="pill ${j.status}">${ST[j.status] || j.status}</span><span style="display:inline-flex;align-items:center;gap:6px"><img class="sthumb" src="${STYLE_INFO[styleOfJob(j)].img}" alt="">${STYLE_INFO[styleOfJob(j)].name}</span><span>${LANG[j.language] || j.language}</span><span>${j.length ? (LENGTHS[j.length] || {}).name : '~' + j.seconds + ' san'}${j.videoSec ? ' · video ' + fsec1(j.videoSec) + ' san' : j.voiceSec ? ' · səs ' + fsec1(j.voiceSec) + ' san' : ''}</span>${j.style==='cartoon'?'<span>'+(j.cartoonEngine==='hybrid'?'Hibrid':'Klassik')+'</span>':''}<span>${MODE_LABEL[j.promptMode] || MODE_LABEL.auto}</span>${j.story ? `<span>${j.story === 'rick' ? 'rick-clips-plan' : 'Özüm hazırlayacağam'}</span>` : ''}${j.costUsd ? `<span>$${j.costUsd.toFixed(2)}</span>` : ''}</div>
+    <div class="meta"><span class="pill ${j.status}">${ST[j.status] || j.status}</span><span style="display:inline-flex;align-items:center;gap:6px"><img class="sthumb" src="${STYLE_INFO[styleOfJob(j)].img}" alt="">${STYLE_INFO[styleOfJob(j)].name}</span><span>${LANG[j.language] || j.language}</span><span>${j.length ? (LENGTHS[j.length] || {}).name : '~' + j.seconds + ' san'}${j.videoSec ? ' · video ' + fsec1(j.videoSec) + ' san' : j.voiceSec ? ' · səs ' + fsec1(j.voiceSec) + ' san' : ''}</span><span>${MODE_LABEL[j.promptMode] || MODE_LABEL.auto}</span>${j.story ? `<span>${j.story === 'rick' ? 'Planlı hekayə' : 'Özüm hazırlayacağam'}</span>` : ''}${j.costUsd ? `<span>$${j.costUsd.toFixed(2)}</span>` : ''}</div>
     ${full !== title ? `<details class="topic" ${topicOpen ? 'open' : ''} ontoggle="topicOpen=this.open"><summary>Mövzunun tam mətni</summary><div class="topic-full">${esc(full)}</div></details>` : ''}</div>
     <div class="acts">
     ${busy ? `<button class="small danger" onclick="cancelJob()">Dayandır</button>` : ''}
@@ -1406,7 +1424,7 @@ const kfmt = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? Math.round(
 function usagePanel(j) {
   const t=j.tokens;
   if(!t?.byStage)return '';
-  const labels={hybrid:'Hibrid səhnələr və səs',script:'Ssenari və plan',voice:'Səs emalı',build:'Səhnələrin qurulması',acting:'Animasiya və kamera',polish:'Kadrlar və səs effektləri',review:'Müstəqil yoxlama',fix:'Düzəlişlər',other:'Əvvəlki sərfiyyat'};
+  const labels={script:'Ssenari və plan',voice:'Səs emalı',build:'Səhnələrin qurulması',acting:'Animasiya və kamera',polish:'Kadrlar və səs effektləri',review:'Müstəqil yoxlama',fix:'Düzəlişlər',other:'Əvvəlki sərfiyyat'};
   const sum=x=>x.in+x.cw+x.cr+x.out;
   const total=sum(t);
   const rows=Object.entries(t.byStage).filter(([k,v])=>labels[k]&&v.calls);
@@ -1820,7 +1838,21 @@ const YT=(()=>{
 })()
 
 ;
-$('igTile').hidden = !IG_READY;
+$('igTile').hidden = !IG_READY; $('igSoon').hidden = IG_READY;
+// home page: YouTube and TikTok take turns every 7 s; waits while the pointer or keyboard focus is on it
+{
+  const box = $('channelSlider'), track = box.querySelector('.channelTrack'), dots = [...box.querySelectorAll('.dot')], hold = box.querySelector('.hold');
+  let at = 0, since = Date.now(), held = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = n => { at = n; since = Date.now(); track.style.transform = `translateX(${-100 * n}%)`; [...track.children].forEach((s, i) => { s.inert = i !== n; }); dots.forEach((d, i) => d.setAttribute('aria-current', i === n)); };
+  const paintHold = () => { hold.textContent = held ? '▶' : '❚❚'; hold.setAttribute('aria-label', held ? 'Slaydı davam etdir' : 'Slaydı dayandır'); };
+  dots.forEach((d, i) => { d.onclick = () => show(i); });
+  hold.onclick = () => { held = !held; since = Date.now(); paintHold(); };
+  paintHold();
+  setInterval(() => {
+    if (held || page !== 'home' || document.hidden || box.matches(':hover') || box.querySelector(':focus-visible')) since = Date.now();
+    else if (Date.now() - since >= 7000) show((at + 1) % dots.length);
+  }, 500);
+}
 addEventListener('hashchange', route);
 route();
 loadJobs().then(() => { if (page === 'job') route(); }).catch(() => {});

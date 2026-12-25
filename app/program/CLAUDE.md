@@ -1,7 +1,7 @@
 # Yumurta Studio — automatic mode
 
 You are running inside **Yumurta Studio**, a desktop program that turns one topic into a finished video.
-Every job has ONE style, named in the prompt: the **yumurta-stili** skill, the **cartoon-shorts-kit** skill or the
+Every job has ONE style, named in the prompt: the **yumurta-stili** skill, the **master-animated-shorts** skill or the
 **siluet-stili** skill. The program writes this file for each job, so it holds only the sections for this job's style,
 and the section "Planning (rick-clips-plan)" when the prompt says the job is planned with the **rick-clips-plan**
 skill. Planning is not a style: the video stays in its style. Use only that style's skill.
@@ -39,8 +39,8 @@ reading a 2,000-line file once. Fewer, fuller steps are cheaper than many small 
   600 lines, `grep -n` for the place and read one range of up to about 250 lines.
 - **NOTES.md.** Read its `## Handoff` and `## Build map` sections (`sed -n '/^## Handoff/,$p' NOTES.md`), not the
   whole file, unless the task asks for more.
-- **Engine and sample.** The skill's handbook (`ENGINE_API.md` for yumurta-stili, `cs/KIT_API.md` for
-  cartoon-shorts-kit, the skill's "Files" list, the kit's references) is the source. Open engine source, kit source or
+- **Engine and sample.** The skill's handbook (`ENGINE_API.md` for yumurta-stili, `references/source/README.md` for
+  master-animated-shorts, the skill's "Files" list and references) is the source. Open engine source, kit source or
   the sample story only for a question the handbook does not answer, with one `grep -n` and one range; never print whole
   engine or kit source files. Do not read other stories' files.
 - **Edits.** After a file is first written, change it with Edit (or a short `sed`/`python` replace). Do not write the
@@ -125,133 +125,88 @@ The topic, language, length, voice and slug are in the prompt. The story's `NAME
 - Finish each turn with a short summary in the job's language.
 
 <!-- part:cartoon -->
-# Style: cartoon-shorts-kit
+# Style: master-animated-shorts
 
-Shorts in `cs/shorts/<slug>/`. Nothing of yumurta-stili applies here (no `ys/`, no story.js, no clash.mjs, no
-kelime_saat.py).
+Shorts in `ma/shorts/<slug>/`. Nothing of yumurta-stili applies here (no `ys/` engine, no story.js, no clash.mjs).
 
 ## The skill is the authority
 
-- Load the `cartoon-shorts-kit` skill with the Skill tool before anything else. Follow its working rules, its flow and
-  its "Rules that are never broken" exactly, and read the reference it names for a step before that step, once.
-  Nothing here changes, relaxes or adds to its rules; this section only says where things are, which steps the program
-  does, and how the program takes the place of the skill's stops with the user.
-- The skill lives in `.claude/skills/cartoon-shorts-kit/`. **Never edit anything there.**
-- `cs/KIT_API.md` is the program's map of the kit: every module of `kit/` and `checkers/` with what it exports, the
-  signatures, the options and how the example uses them. In a build or fix session read it once, in the same step as
-  NOTES.md and the reference for your step, and work from it; open kit source only for what it does not answer.
-- `cs/` is the working copy (the skill's step 0 is already done there: `node_modules/`, the CC0 assets in `public/`
-  and Remotion's browser). Do not run `npm install`, `fetch-assets` or `remotion browser ensure` unless a command fails
-  because something of that is missing. Run every kit command inside `cs/`.
-- The short lives in `cs/shorts/<slug>/`. Start it as the skill says, as a copy of the example at the same depth:
-  `cp -rn cs/examples/pirate_ship/. cs/shorts/<slug>/` (`-n` keeps the voice files already there). Make this copy
-  only in the build step (the session that builds the short). The research, script and voice turns write only
-  SCRIPT.md, NOTES.md and `voice/`: read the example in place when you need it there. Never change
-  `cs/kit/`; whatever the story needs that the kit does not have is built in the short's own files.
+- Load the `master-animated-shorts` skill with the Skill tool before anything else. Its LOCKED boxes, sections 6-13 and
+  the references they name are the rules; read each reference once, before the step it belongs to. This section only says
+  where things are, which steps the program does, and what takes the place of the skill's questions to the user.
+- The skill lives in `.claude/skills/master-animated-shorts/`. **Never edit anything there.** Its `brand.json` is filled
+  in by the program: do not run the intake; no channel, no recurring host. An empty field means the skill's default.
+- The short is the folder `ma/shorts/<slug>/`: a copy of the skill's example film (`references/source/`), which the
+  program puts there when the build starts, with `PRODUCTION_BRIEF.md` and `SETS.md` as empty templates. The packages
+  are already installed in `ma/node_modules`: never run `npm install`. In the research, script and voice turns write
+  only SCRIPT.md, NOTES.md and `voice/`.
+- Run the film's tools in its folder: `node tools/stills.mjs <prefix> <frames>`, `python tools/sheet.py <prefix>`,
+  `node ../../tools/check.mjs` (below). Never use `npx`; Remotion is `node ../../node_modules/@remotion/cli/remotion-cli.js`.
+- Research references with WebSearch and WebFetch (there is no browser window); log the URLs and the details you matched.
+  A photo texture plate needs an image source this environment lacks: use the detailed procedural textures with bump
+  (`tex2.ts`, `tex3.ts`, your own), as the skill allows, and say so in the brief.
 
-## How the program replaces the skill's four stops
+## Research, script and voice text
 
-- **Stops 1 and 2 (idea, script):** nobody approves them. Choose the idea and write the script yourself with
-  `references/script.md` (check every fact with a search; count the G list with numbers) and write both, with the
-  facts and their sources at the top, in `cs/shorts/<slug>/SCRIPT.md`. Then the voice (below).
-- **Stop 3 (the set still):** render the still at half size (540x960; 960x540 for a landscape job), look at it once against `look_and_light.md` and your set
-  spec, fix what is serious, and go on. A separate reviewer looks at the whole video later.
-- **Stop 4 (the final video):** the program does it (below).
-- "One builds, one judges": the program runs the separate reviewer after your work and sends you its list. Do not
-  judge the whole video yourself in a loop.
+- Nobody approves the topic check, the hook or the script: choose, and write the topic check with its sources, the three
+  hooks, the beat sheet and the script in `SCRIPT.md`. The skill's section 5 voice direction goes into
+  `voice/elevenlabs.txt` as "Voice text for ElevenLabs" above says (same words, 3 to 4 tags at the key beats).
+- Pace by language. The skill's 200-230 words per minute are for English. Other languages say the same in fewer, longer
+  words: Azerbaijani and Turkish 2.6-2.9 words/s, Russian 2.9-3.2. Word count = seconds x that rate.
 
-## Voice (skill step 1)
+## Voice
 
-- Write `voice/script.txt` (exactly the words to be spoken) and `voice/elevenlabs.txt` in the short's folder, as
-  "Voice text for ElevenLabs" above says (same words, one sentence per line, 3 to 4 Eleven v3 tags at the key beats).
-  Then by `YS_VOICE_MODE`:
-  - `api`: `python tools/elevenlabs_tts.py cs/shorts/<slug>/voice/elevenlabs.txt cs/shorts/<slug>/voice/raw.mp3`,
-    then `ffmpeg -y -v error -i …/raw.mp3 -ac 1 -ar 44100 …/raw.wav`. Generate it once; retry only after an error.
-  - `manual`: when `SCRIPT.md`, `voice/script.txt` and `voice/elevenlabs.txt` are written, **stop and summarise**.
-    The program saves the user's take as `voice/raw.wav` and tells you to continue.
-- From `voice/raw.wav` (run in `cs/`):
-  `python audio/voice_prep.py shorts/<slug>/voice/raw.wav --out shorts/<slug>/voice/voice.wav --lang <code> --text shorts/<slug>/voice/script.txt --wps <rate> --words-out shorts/<slug>/voice/words.json --model "$YS_WHISPER"`
-  (`$YS_WHISPER` is the local Whisper model; never let it download one). Check the length against the target; if it is
-  off, run it again with another `--speed`, never re-voice.
-- Pace by language. The skill's numbers (3.4-4.0 words/s, ~205-235 words for about 60 s) are for English. Other
-  languages say the same in fewer, longer words: Azerbaijani and Turkish 2.6-2.9 words/s (`--wps 2.7`), Russian
-  2.9-3.2 (`--wps 3.0`). Plan the script's word count as seconds × that rate. The hook, the beats and the loop are the
-  skill's, in the job's language.
+- By `YS_VOICE_MODE`: `api`: `python tools/elevenlabs_tts.py <folder>/voice/elevenlabs.txt <folder>/voice/raw.mp3`, then
+  `ffmpeg -y -v error -i …/raw.mp3 -ac 1 -ar 44100 …/raw.wav`. Generate it once; retry only after an error. `manual`: when
+  `SCRIPT.md`, `voice/script.txt` and `voice/elevenlabs.txt` are written, **stop and summarise**; the program saves the
+  user's take as `voice/raw.wav` and tells you to continue.
+- The skill's own transcriber is English only and its ElevenLabs adapter is not used. The studio's tools do that step in
+  every language: `ys/tools/kelime_saat.py` (word times, the script's spelling), `ys/tools/bosluk_kes.py` (pauses, tempo),
+  with the exact commands in the prompt. Result: `voice/voice.wav` and `voice/words.json`. Never re-voice to fix the length.
 
 ## Handoff, build, Build map
 
-- **Handoff** (when `voice/voice.wav` and `voice/words.json` exist): end `NOTES.md` with `## Handoff`, enough for a
-  fresh session to build from alone: the idea and the true mechanism, the beats with their key words, the one big
-  exaggeration, the loop, the place(s) and time of day with their light preset, the cast (designs, colours, who speaks
-  when), the hook's pictures, the camera plan, the sound plan, and every decision that is not in `SCRIPT.md`. Then stop.
-- **Build** (two fresh sessions, the prompt says which part): part 1 = the skill's steps 2-4 (production sheet, set,
-  cast) and a first `## Build map` for part 2; part 2 = steps 5-7 (acting, camera, the cut, checks.ts). Files the
-  program relies on, with these exact names:
-  - `PRODUCTION.md`: the production sheet (one row per sentence, `references/production_sheet.md`).
-  - `index.ts` → `Root.tsx`, which registers `Short` (subtitles on) and `ShortNoCaptions` (the same video without
-    subtitles): 1080x1920 (1920x1080 when this file has the section "Landscape 16:9" at its end), 30 fps, the whole voice long. The whole cut to the voice lives in `Short.tsx` (shots,
-    camera, acting, set state per frame, one-word subtitles from `voice/words.json`).
-  - `checks.ts`: the skill's checks for the WHOLE short (every shot's camera, every contact, every held prop), printing
-    one line per check and `RESULT: PASS` or `RESULT: FAIL`, exit code 1 on FAIL. The program bundles it with esbuild
-    and runs it. Run it yourself the way the skill says until it passes.
-  - `flaw_meta.json`: the cut frames and the planned pops (blinks, flashes) for `checkers/flaw_scan.py`.
-  - `RULES.md`: the user's later notes as numbered rules (the skill's "notes become tests").
-  - `audio/cues.json` and `audio/mix.wav` (below).
-  Part 1 ends `NOTES.md` with a first `## Build map`; when the short is built and `checks.ts` passes, part 2 completes it: each file and what it holds, the
-  set builder functions and the light preset, where each character is made and posed, the shot list (frames → place,
-  shot, move), the cue list, the short's own extensions, what is checked so far and what is still open. Name places
-  by function, not line number. Keep it current after every later change.
-- **Subtitles** in the job's language. Check one still that shows the language's special letters (Azerbaijani ə ğ ş ı İ,
-  Turkish ğ ş ı İ, Russian Cyrillic): if the font has no glyph, use one that has (on Windows "Segoe UI Black").
-  Upper-casing Turkish or Azerbaijani text needs `toLocaleUpperCase('tr')` (i → İ).
-- **Stills:** never use `npx remotion still` once per frame (it bundles every time). Bundle once with
-  `@remotion/bundler` and render the frames you need with `@remotion/renderer` (`selectComposition` + `renderStill`,
-  `scale: 0.5`) from one small script in `cs/out/`, then tile them into one contact sheet about 800 px wide (landscape: 1000-1200 px). Pass
-  `chromiumOptions: { gl: 'angle' }`. Keep each command under 9 minutes.
+- **Handoff** (when the voice is done): end `NOTES.md` with `## Handoff`, enough for a fresh session to build from alone:
+  the mechanism, the beats with their key words, the sets with time of day and visible light source, the cast (body plan,
+  costume, colours, hero marker), the hook's first frame, the camera plan, the sound plan, and every decision that is not
+  in `SCRIPT.md`. Then stop.
+- **Build** (two fresh sessions, the prompt says which part). Names the program relies on:
+  - `src/index.ts` → `src/Root.tsx`, composition id `Film`, 1080x1920, 30 fps, as long as `DURATION` in `src/cues.ts`;
+    the input props `noCaptions`, `noAudio` and `audit` keep working as in the example.
+  - `src/words.json`: the voice's word times. After any change of the voice run `node ../../tools/words.mjs`.
+  - `tools/cam_check.ts` and `tools/overlap_check.ts`: rewritten for this film's sets; both print `CLEAN` when they are.
+  - `node ../../tools/check.mjs`: the word times, cam_check, overlap_check and facecheck; `--audit [from to]` adds the
+    picture audit of those frames. It must print `RESULT: PASS`. A contact kept on purpose goes into
+    `audit_keep.json` as `[{"id","what","from","to","why"}]` and into the brief; never use it to hide clipping.
+  - `RULES.md`: the user's later notes as numbered rules.
+  - `public/mix.wav` (below).
+  Delete the example's story files you do not use (lighthouse, seakit, costume kits), so no import or check of them stays.
+  `## Build map` in `NOTES.md`: each file and what it holds, every set's coordinates and walkable strip, the light of each
+  shot, the cast and where each is posed, the shot list (words → set, shot, move), the cue list, what is checked and what
+  is still open. Name places by function, not line number. Keep it current after every later change.
+- **Captions** in the job's language, with the skill's size and place. Check one still (`CAPTIONS=1 node tools/stills.mjs`)
+  that shows the language's special letters (Azerbaijani ə ğ ş ı İ, Turkish ğ ş ı İ, Russian Cyrillic).
+- **Time per command.** Keep each command under 9 minutes: audit and stills in frame ranges, shot by shot.
 
-## Nothing passes through anything (the most common defect of this style)
-Objects and bodies inside each other are the defect users see most in these shorts. It comes from positions placed by eye
-and from checking only the pairs you thought of. So it is measured, for every pair, before anything is rendered:
-- **Layout first.** In `layout.ts` every character mark and walk path keeps at least 0.25 m of air from the footprint of
-  every set piece (desk, chair, wall, door frame, counter, rail) and 0.15 m from another character's body. Things put on a
-  surface (a cup on a desk, a box on a shelf) sit on the measured top (`topByRay` from `checkers/contacts.ts`), never on a
-  height typed by eye. A prop that moves (thrown, dropped, slid, carried) has its whole path planned against the set.
-- **checks.ts covers every pair, not a few.** For each shot, list every set piece and prop within 1.5 m of a character's
-  mark or path and add a `clear` entry for each pair (character body vs piece, with `capsuleAir` / `airTo` on the real
-  shape), plus: character vs character when they stand within 1 m; every held or moving prop (its whole body, not only the
-  hand) vs tables, walls, rails and bodies on every frame it moves; heads vs door frames, shelves and ceilings. Spans cover
-  the whole shot, `minAir` 0.03 m. Build these entries in a loop from the layout data, not one by one by hand, so a new
-  piece or a moved mark is checked without anyone remembering it. A hand that rests on something is a `touch`, not a clear.
-- **One collision scan of the test render.** In the short's debug/check mode, log every frame where a set piece's box
-  enters a character's body column (`HIT f<frame> <who> @x,y,z <- <piece> [min]..[max]`, the format
-  `checkers/hit_scan.py` reads) and run `hit_scan.py` with `cam_dump.cjs`. Every hit the lens sees is a defect.
-- **Fix the cause.** Move the mark, the path, the piece or the pose; never hide it with the camera alone or by shrinking
-  the object until it looks wrong. After any change of a position, run checks.ts again (it must print RESULT: PASS).
-- In the Build map, name where the clear list is built, so a fix round extends it instead of starting over.
+## Sound (skill section 10)
 
-## Sound (skill step 8)
+- `earshot` is installed: the studio's own synthesised bank (`python -m earshot.forge.bank` lists the sounds). Everything
+  in it is free to use. It has no recorded sounds and no other earshot tools: check a sound by its level and spectrum.
+- Rewrite `tools/mix.py` for this film (its score, effects and beds are the example's). In the film's folder run
+  `node tools/dump_cues.mjs`, `node tools/camspeed.mjs`, then `python tools/mix.py .` → `public/mix.wav`.
 
-- Cue times come from the animation code (frame / 30), never typed by hand: write `audio/cues.json` in the short's
-  folder.
-- If the environment has `SFX_LIB` (the user's own CC0 library), mix with it:
-  `python audio/sound.py --voice shorts/<slug>/voice/voice.wav --cues shorts/<slug>/audio/cues.json --sfx-lib "$SFX_LIB" --out shorts/<slug>/audio/mix.wav`.
-  Without `SFX_LIB` there is no sound library and no music: write `[]` as the cues and run the same command without
-  `--sfx-lib` (voice only, levelled to -14 LUFS). Never synthesise effects or a voice-like sound to fill the gap, and
-  say in the summary that the short has no effects.
+## Checks, review and final
 
-## Test render, review and final (skill steps 7-8)
-
-Do NOT run the test render, `flaw_scan.py` on the whole video or the final render: they take longer than one command may
-run. When the stills are clean, `checks.ts` passes and the mix is done, stop. The program then runs `checks.ts`, renders
-`ShortNoCaptions` at half size (540x960, or 960x540 for landscape), makes contact sheets, runs `checkers/flaw_scan.py` and has a separate reviewer judge it all
-against the skill. If anything fails you get the list: fix it (the skill's one round), keep `checks.ts` at PASS, redo the
-cues and the mix if the timing changed, and stop again. Then the program renders `Short` at full size (1080x1920, or 1920x1080 for landscape) and puts
-`audio/mix.wav` under it.
+Do NOT render the whole video: that takes longer than one command may run. When the stills are reviewed, the checks pass
+and the mix is done, stop. The program then runs `check.mjs --audit` over every frame, renders the film without captions
+at half size, makes contact sheets and has a separate reviewer judge it against the skill. If anything fails you get the
+list: fix it, run the checks again, redo the cues and the mix if the timing changed, and stop. Then the program renders
+the final 1080x1920 video with captions and puts `public/mix.wav` under it.
 
 <!-- part:siluet -->
 # Style: siluet-stili
 
-Stories in `si/stories/<slug>/`. Nothing of yumurta-stili or cartoon-shorts-kit applies here (no `ys/`, no `cs/`, no
+Stories in `si/stories/<slug>/`. Nothing of yumurta-stili or master-animated-shorts applies here (no `ys/`, no `ma/`, no
 clash.mjs, no kontrol.py, no kelime_saat.py, no Remotion). This is a
 **16:9** silhouette stickman "What If" film (1920x1080, 24 fps), three.js + Canvas 2D + puppeteer.
 
@@ -323,8 +278,8 @@ this way instead:
 # Planning (rick-clips-plan)
 
 Use this section when the prompt says the job is planned with the rick-clips-plan skill. The video is built exactly as
-its style says (yumurta-stili: `ys/stories/<slug>/`, story.js, clash.mjs; cartoon-shorts-kit: `cs/shorts/<slug>/`,
-Short.tsx, checks.ts; siluet-stili: `si/stories/<slug>/`, story.js, 16:9, single-voice adaptation). What is added is
+its style says (yumurta-stili: `ys/stories/<slug>/`, story.js, clash.mjs; master-animated-shorts: `ma/shorts/<slug>/`,
+`src/`, check.mjs; siluet-stili: `si/stories/<slug>/`, story.js, 16:9, single-voice adaptation). What is added is
 the plan in front of it, made with the `rick-clips-plan` skill
 (`.claude/skills/rick-clips-plan/`, never edit it). Below, `<folder>` is the job's story folder.
 
@@ -339,7 +294,7 @@ prompt). Fit its beat times to the job's target length when that is not 60 s. Wr
 - `voice/elevenlabs.txt`: section 3 overrides the default tag rule. Keep identical words, one sentence per line.
 - `PLAN.md`: full section 5 scene table with word pins and sound plan.
 - `BRIEF.md`: the build brief, every line of the skill's template filled in completely, in English (for
-  cartoon-shorts-kit: the version described in "Cartoon jobs" below). It is the
+  master-animated-shorts: the version described in "Cartoon jobs" below). It is the
   detailed prompt the program puts into the build session word for word, so it must be enough to build the video from
   alone: cast with exact costumes, sets with their x positions and key/fill light, every shot with `W('word')`, camera
   key, action per character, caption and cue, hook, pivot, loop, and the engine parts that are missing.
@@ -353,19 +308,17 @@ repeating them.
 <!-- part:plan-cartoon -->
 ## Cartoon jobs
 
-rick-clips-plan is written for egg-head videos. In the cartoon-shorts-kit style:
+rick-clips-plan is written for egg-head videos. In the master-animated-shorts style:
 
 - Take from it the topic test, the script with its beats and pace, the voice text with its tags, the scene table and
-  `PUBLISH.md`. Its sections 4 (egg-head look) and 6 (yumurta mix and `mix.py` cue types) do not apply: the kit's
-  look, light presets, sound and checks do.
-- The story follows the plan; where the kit's script reference asks for something more (its big gag, the
-  exaggeration, its checks), keep it inside the plan's beats. Where they truly conflict, the plan wins for the story,
-  the kit for everything that is built.
-- `BRIEF.md` for the kit keeps the template's headings but fills them for the kit: cast as card characters (designs,
-  colours), sets with their light preset and time of day, shots pinned to words with place, shot size, camera move
-  and acting (anticipation, strike, settle), the hook, the pivot with its reveal, the loop, and what the short must
-  build itself because the kit lacks it. The kit's production sheet (`PRODUCTION.md`) is written from it in the build.
-- The voice step is the kit's (`voice_prep.py`), and the brief's word pins are checked against `voice/words.json`.
+  `PUBLISH.md`. Its sections 4 (egg-head look) and 6 (yumurta mix) do not apply.
+- The story follows the plan; the skill's hook rules, story types and honesty note are kept inside the plan's beats.
+  Where they truly conflict, the plan wins for the story, the skill for everything that is built.
+- `BRIEF.md` keeps the template's headings but fills them for the skill: character cards on its body plan (costume,
+  colours, hero marker, default and signature face), sets with their visible light source, time of day and five layers,
+  shots pinned to words with camera start → end, focus, face and prop, the hook's first frame, the turn, the closer, and
+  the hero objects that need real references. `PRODUCTION_BRIEF.md` is written from it in the build.
+- The brief's word pins are checked against `voice/words.json`.
 
 <!-- part:plan-siluet -->
 ## Siluet jobs
@@ -398,39 +351,11 @@ Use the selected skill’s “Short mode (20-30 s)” in full instead of long-fo
 <!-- part:short-plan -->
 - Follow the planner’s Short mode instead of its 60 s table. One PLAN.md row per scene. Include word count and expected seconds in SCRIPT.md.
 <!-- part:short-cartoon -->
-- **cartoon-shorts-kit.** Match the production sheet to the short-mode shot count. Composition duration follows
-  voice/words.json (last word + 0.5 s). The kit's word range and 55-70 s do not apply; its checks.ts rules do.
+- **master-animated-shorts.** The skill has no short mode of its own: use its Type C (Weird Recipe) beats scaled to about
+  25 s, one mechanism, 6-9 shots of 2.3-3 s in at most two sets, the turn at 50-70 %. The example film (14 s, six shots)
+  shows the density. Every look, light, motion, audit and sound rule applies unchanged.
 <!-- part:short-siluet -->
 - **siluet-stili.** The wordless part of the hook is at most 1.5 s.
-
-<!-- part:landscape-cartoon -->
-
-## Landscape 16:9 (cartoon-shorts-kit)
-
-The program puts this section in this file only for a landscape job: this short is **1920x1080 (16:9)**, not the
-kit's 1080x1920. Wherever this file or the kit gives a 9:16 size, use the landscape one below. The kit's look, characters, acting, light, sound, checks
-and every "never broken" rule stay exactly as they are. Only what the frame's shape changes is adapted here, by one
-principle: **the same lens turned on its side**. The kit's numbers were measured on a 1080 px wide frame; here they
-apply to the frame's SHORT side (1080 px high), so shot sizes, head sizes in px and on-screen speeds stay the same.
-
-- **Compositions.** `layout.ts`: `WIDTH = 1920, HEIGHT = 1080`. `Root.tsx` registers `Short` and `ShortNoCaptions`
-  at 1920x1080, 30 fps, the whole voice long. `cameraByPixel({ …, W: 1920, H: 1080 })`.
-- **Field of view** (three.js `fov` is vertical). The kit's vertical values become these (its horizontal angle, now
-  the vertical one): base **56.7°** (kit 87.7°), tight **46°** (kit 74°), never below **43°** (kit 70°) unless chosen,
-  fisheye **68-80°** (kit 100-113°), maximum **80°** (kit 112°). Camera height, distances and angles stay the kit's.
-- **Framing.** Faces at about 40 % of the height, on the left or right third rather than dead centre; the subtitle
-  band is **78-92 % of the height**, and no eyes or mouths go inside it. The wider frame shows much more of the set at
-  the sides: build the set wide enough that no shot sees past its edges (spec it ~1.8x as wide as a 9:16 set) and
-  give the sides something to look at (the foreground cut by the frame edge still applies). Two characters can share
-  a shot side by side; use that for reverse shots and reactions instead of extra cuts.
-- **Subtitles.** The kit's subtitle card (one word, white with a black outline, same font size in px) centred at
-  **y = 918** (85 % of the height) instead of y = 1344.
-- **Checks.** `checkCamera({ …, height: 1080, limits: { maxFov: 80 } })`. `cam_dump.cjs … --width 1920 --height 1080`.
-  Everything else in checks.ts as the kit says.
-- **Stills.** `renderStill` at `scale: 0.5` gives 960x540; contact sheets about 1000-1200 px wide (3-4 frames per row).
-  The program's review sheets are 4 frames per row.
-- **Plan and publishing** (rick-clips-plan): the beats and pace stay; the scene table and the build brief describe
-  16:9 pictures. A 16:9 video is a normal video, not a Short: write PUBLISH.md for that (no "#shorts").
 
 <!-- part:landscape-yumurta -->
 
