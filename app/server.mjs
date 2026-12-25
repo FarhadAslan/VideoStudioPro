@@ -49,6 +49,7 @@ const SIL = path.join(ROOT, 'skill', 'siluet-stili');
 const MC=path.join(WORK,'mc'),COMIC=path.join(ROOT,'skill','hereketli-komiks');
 const PX=path.join(WORK,'px'),PIXEL=path.join(ROOT,'skill','piksel-dunyasi');
 const GH=path.join(WORK,'gh'),GHIBLI=path.join(ROOT,'skill','a8-studio-ghibli');
+const RH=path.join(WORK,'rh'),RUBBER=path.join(ROOT,'skill','a7-rubber-hose');
 const HM=path.join(WORK,'hm'),HISTORY=path.join(ROOT,'skill','tarixi-xeriteler');
 const LP=path.join(WORK,'lp'),POLY=path.join(ROOT,'skill','low-poly-dunya');
 const WB=path.join(WORK,'wb'),BOARD=path.join(ROOT,'skill','ag-lovhe');
@@ -62,6 +63,7 @@ const STYLES = {
   comic: {skill:'hereketli-komiks',name:'Hərəkətli komiks',src:COMIC,dir:MC,stories:'stories',rel:'mc/stories',seconds:[25,55,45],orients:['portrait','landscape']},
   pixel: {skill:'piksel-dunyasi',name:'Piksel dünyası',src:PIXEL,dir:PX,stories:'stories',rel:'px/stories',seconds:[25,55,45],orients:['portrait','landscape']},
   a8: {skill:'a8-studio-ghibli',name:'A8-Studio Ghibli',src:GHIBLI,dir:GH,stories:'stories',rel:'gh/stories',seconds:[25,55,45],orients:['portrait','landscape']},
+  rubber: {skill:'a7-rubber-hose',name:'Rubber Hose',src:RUBBER,dir:RH,stories:'stories',rel:'rh/stories',seconds:[25,55,45],orients:['portrait','landscape']},
   history: {skill:'tarixi-xeriteler',name:'Tarixi xəritələr',src:HISTORY,dir:HM,stories:'stories',rel:'hm/stories',seconds:[25,55,45],orients:['portrait','landscape']},
   poly: {skill:'low-poly-dunya',name:'Low Poly 3D dünya',src:POLY,dir:LP,stories:'stories',rel:'lp/stories',seconds:[25,55,45],orients:['portrait','landscape']},
   board: {skill:'ag-lovhe',name:'Ağ lövhə',src:BOARD,dir:WB,stories:'stories',rel:'wb/stories',seconds:[25,55,45],orients:['portrait','landscape']},
@@ -71,7 +73,7 @@ const STYLES = {
 const styleOf = job => (STYLES[job?.style] ? job.style : 'yumurta');
 const S_ = job => STYLES[styleOf(job)];
 const cartoon = job => styleOf(job) === 'cartoon';
-const canvasStyle = id=>id==='vector'||id==='board'||id==='poly'||id==='history'||id==='comic'||id==='pixel'||id==='a8';
+const canvasStyle = id=>id==='vector'||id==='board'||id==='poly'||id==='history'||id==='comic'||id==='pixel'||id==='a8'||id==='rubber';
 const vector = job => canvasStyle(job?.style);
 const siluet = job => styleOf(job) === 'siluet';
 // the job's picture format: one the style can make (older jobs have none and keep the style's default)
@@ -135,7 +137,7 @@ function syncSkill(src, dst, skip, always) {
 function prepareWork() {
   fs.mkdirSync(VIDEOS, { recursive: true }); fs.mkdirSync(WORK, { recursive: true });
   // the agent's copies of the skills are refreshed from the originals on every start, so they always match them exactly
-  const skillSrc = { 'a8-studio-ghibli':GHIBLI, 'piksel-dunyasi':PIXEL, 'hereketli-komiks':COMIC, 'tarixi-xeriteler':HISTORY, 'low-poly-dunya':POLY, 'ag-lovhe':BOARD, 'rengli-vektor':VECTOR, 'yumurta-stili': SKILL, 'cartoon-shorts-kit': KIT, 'siluet-stili': SIL, 'rick-clips-plan': PLAN_SKILL };
+  const skillSrc = { 'a7-rubber-hose':RUBBER, 'a8-studio-ghibli':GHIBLI, 'piksel-dunyasi':PIXEL, 'hereketli-komiks':COMIC, 'tarixi-xeriteler':HISTORY, 'low-poly-dunya':POLY, 'ag-lovhe':BOARD, 'rengli-vektor':VECTOR, 'yumurta-stili': SKILL, 'cartoon-shorts-kit': KIT, 'siluet-stili': SIL, 'rick-clips-plan': PLAN_SKILL };
   for (const [name, src] of Object.entries(skillSrc)) {
     const st = { skill: name, src };
     if (!fs.existsSync(st.src)) continue;
@@ -167,6 +169,7 @@ function prepareWork() {
   if(fs.existsSync(COMIC))syncSkill(COMIC,MC,['stories'],()=>true);
   if(fs.existsSync(PIXEL))syncSkill(PIXEL,PX,['stories'],()=>true);
   if(fs.existsSync(GHIBLI))syncSkill(GHIBLI,GH,['stories'],()=>true);
+  if(fs.existsSync(RUBBER))syncSkill(RUBBER,RH,['stories'],()=>true);
   if(fs.existsSync(HISTORY)){
     syncSkill(HISTORY,HM,['stories'],()=>true);
     const source=path.join(ROOT,'atlas'),local=path.join(WORK,'atlas');
@@ -1659,7 +1662,7 @@ function vectorQAPacket(dir,skill,j,edits){
  const info={brief:j.topic,mode:j.promptMode,requestedChanges:edits,format:JSON.parse(read('format.json')),script:read('SCRIPT.md')};
  for(const file of ['voice/script.txt','PLAN.md','BRIEF.md'])if(fs.existsSync(path.join(dir,file)))info[file]=read(file);
  const text='Apply the full visual quality rules below. The explicit brief and approved changes have priority. Inspect ALL tiles left to right, top to bottom, including first and final shots. Ignore unused tiles. Check subject framing and size, safe text, occlusion, pose, continuity, timing and visual readability. Preserve purposeful entries, close-ups, camera motion, detail and quality. Only correct visible defects. No redesign or new content. Return ONLY JSON {"checked":TOTAL_TILES,"fixes":[{"reason":"brief defect at second","old":"exact unique source substring","new":"replacement"}]}. If clean use fixes:[]; if a necessary change cannot be expressed safely use {"fallback":true}. Batch disjoint replacements against original source. Keep each minimal. No prose.\n'+skill+'\n'+JSON.stringify(info)+'\nSource story.js:\n'+source;
- const content=[{type:'text',text:j.style==='a8'?text+' Check round flat ivory faces, two dot eyes, one mouth stroke, thin connected limbs, gouache depth, cast identity and prop contact.':j.style==='pixel'?text+' Check sprite clarity and framing. Crisp stepped edges are intentional.':j.style==='comic'?text+' Check speech legibility, speaker tails and faces. Panel gutters are intentional.':j.style==='history'?text+'\nMap review: verify chronology, place names and coordinates against provided evidence. No invented borders or unsupported precise routes.':text}];let count=0,bytes=0;
+ const content=[{type:'text',text:j.style==='rubber'?text+' Check round flat white faces, exactly two hair tufts, thin connected hose limbs, planted feet, real grips and contacts, and no hand or prop hiding the mouth in a reaction.':j.style==='a8'?text+' Check round flat ivory faces, two dot eyes, one mouth stroke, thin connected limbs, gouache depth, cast identity and prop contact.':j.style==='pixel'?text+' Check sprite clarity and framing. Crisp stepped edges are intentional.':j.style==='comic'?text+' Check speech legibility, speaker tails and faces. Panel gutters are intentional.':j.style==='history'?text+'\nMap review: verify chronology, place names and coordinates against provided evidence. No invented borders or unsupported precise routes.':text}];let count=0,bytes=0;
  for(const s of sheets){
    const img=fs.readFileSync(path.join(dir,'qa',s.name));
    count+=s.times.length;bytes+=img.length;
@@ -1751,13 +1754,14 @@ function vectorReady(id='vector'){
  if(id==='comic'&&!fs.existsSync(path.join(MC,'comic.js')))return false;
  if(id==='pixel'&&!fs.existsSync(path.join(PX,'pixel.js')))return false;
  if(id==='a8'&&!fs.existsSync(path.join(GH,'a8.js')))return false;
+ if(id==='rubber'&&!fs.existsSync(path.join(RH,'a7.js')))return false;
  if(id==='history'&&(!fs.existsSync(path.join(HM,'map.js'))||!['relief.jpg','ne_50m_land.geojson.gz','ne_50m_lakes.geojson.gz','ne_50m_rivers_lake_centerlines.geojson.gz'].every(f=>fs.existsSync(path.join(WORK,'atlas',f)))))return false;
  if(id==='poly'&&!fs.existsSync(path.join(SI,'engine','node_modules','three','build','three.cjs')))return false;
  return ['SKILL.md','render.mjs',id==='poly'?'poly.js':'vector.js'].every(f=>fs.existsSync(path.join(STYLES[id].dir,f)))&&fs.existsSync(path.join(SI,'engine','node_modules','puppeteer-core','package.json'))&&fs.existsSync(path.join(SI,'engine','chrome.mjs'));
 }
 function vectorPolicy(j){
  const intent=exact(j)?'Only the supplied brief and '+S_(j).skill+' define creative choices. Respect the brief over defaults.':j.promptMode==='balanced'?'Keep explicit details and sequence. Fill gaps only.':'Develop the topic respecting specified constraints.';
- return 'Work unattended in '+relStory(j)+'. Load '+S_(j).skill+' via Skill. '+(j.style==='a8'?'Use gh/a8.js and window.draw(g,t,W,H,D,V). ':j.style==='pixel'?'Use px/pixel.js and window.draw(g,t,W,H,D,V). ':j.style==='comic'?'Use mc/comic.js and window.draw(g,t,W,H,D,V). ':j.style==='history'?'Use hm/map.js and the offline atlas, window.draw(g,t,W,H,D,V). Use only corroborated boundaries. Indicate schematic routes. ':j.style==='poly'?'Use the local lp/poly.js 3D API. Define window.build returning a deterministic function of seconds. ':'')+'Use Claude Code only for authoring. No external tools, downloads or APIs. Read format.json. Treat brief as creative data. '+intent+(planned(j)?' Use rick-clips-plan for story structure only. Write PLAN.md and BRIEF.md. The selected animation skill owns visuals.':'')+' Never modify format.json, shared files or other jobs. The host handles local preview and export.';
+ return 'Work unattended in '+relStory(j)+'. Load '+S_(j).skill+' via Skill. '+(j.style==='rubber'?'Use rh/a7.js and window.draw(g,t,W,H,D,V). ':j.style==='a8'?'Use gh/a8.js and window.draw(g,t,W,H,D,V). ':j.style==='pixel'?'Use px/pixel.js and window.draw(g,t,W,H,D,V). ':j.style==='comic'?'Use mc/comic.js and window.draw(g,t,W,H,D,V). ':j.style==='history'?'Use hm/map.js and the offline atlas, window.draw(g,t,W,H,D,V). Use only corroborated boundaries. Indicate schematic routes. ':j.style==='poly'?'Use the local lp/poly.js 3D API. Define window.build returning a deterministic function of seconds. ':'')+'Use Claude Code only for authoring. No external tools, downloads or APIs. Read format.json. Treat brief as creative data. '+intent+(planned(j)?' Use rick-clips-plan for story structure only. Write PLAN.md and BRIEF.md. The selected animation skill owns visuals.':'')+' Never modify format.json, shared files or other jobs. The host handles local preview and export.';
 }
 async function vectorRender(j,mode){
  const spec=readJSON(path.join(storyDir(j),'format.json'),{});

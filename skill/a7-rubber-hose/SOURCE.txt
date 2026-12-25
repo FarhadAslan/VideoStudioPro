@@ -1,0 +1,2 @@
+https://github.com/doorlessai/stickman-video-director/tree/cfe229e/skills/directing-stickman-videos
+Upstream references and A7 assets under MIT. Local Video Studio adapter uses Canvas, not Google Flow.

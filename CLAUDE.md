@@ -68,6 +68,8 @@ Measured on 55 past sessions: ~251M cache-read tokens over 1784 calls; cost is c
 ## Where things are
 - Skill (source of truth): `skill/yumurta-stili/` — `SKILL.md`, `ENGINE_API.md` (engine handbook), `STIL_KITABI.md`, `analiz/`, `engine/`, `tools/`.
 - Second skill: `skill/cartoon-shorts-kit/` (copy of WinkLore/cartoon-shorts-kit, without node_modules/public/out). Working copy `work\cs` (shorts in `work\cs\shorts\<slug>`), set up by install.ps1 step 7 (npm install, fetch-assets, Remotion browser). Its Python tools need scipy/pillow/soundfile in `runtime\py` (installer step 4).
+- Rubber Hose (`rubber`, 2026-12-26): `skill/a7-rubber-hose/`, working copy `work\rh`. A Canvas style like `a8` (same upstream repo, MIT):
+  a new Canvas style is wired at every `a8` spot in server.mjs plus `canvasStyle` and `STYLE_INFO` in the UI.
 - Agent rules for jobs: `app/program/CLAUDE.md` (copied to the work folder on start).
 - Shared data: `C:\Users\haciy\AppData\Local\VideoStudio` (`home.txt`): `runtime\` (node, ffmpeg, py venv with faster-whisper, portable git, claude), `work\ys\` (working copy; stories in `work\ys\stories\<slug>`), `data\` (jobs.json, job logs, videos, whisper model). `data\config.json` holds API keys: never print or share it.
 - `prepareWork()` in server.mjs syncs skill → `work\ys` on start: missing files copied, its `ALWAYS` list overwritten.
@@ -76,6 +78,7 @@ Measured on 55 past sessions: ~251M cache-read tokens over 1784 calls; cost is c
 - The user's server usually runs on 4747: don't start a second one; changes to server.mjs need a restart (BASLAT.bat).
 - Never create real jobs through the API without asking: they cost Claude and ElevenLabs money.
 - Engine commands run in `work\ys\engine`: `node clash.mjs <slug>` (must print `CLASH: 0`), `node render.mjs <slug> --stills=… --scale=0.5`, `node faces.mjs <slug>`.
+- Every `puppeteer.launch` needs `--window-position=-2400,-2400`: headless Chrome 129 on Windows shows a blank white window without it.
 - git is not on PATH: prepend `C:\Users\haciy\AppData\Local\VideoStudio\runtime\git\cmd` when needed.
 - When engine exports change, update `ENGINE_API.md` too.
 - Token use of a job: `~/.claude/projects/C--Users-haciy-AppData-Local-VideoStudio-work/<sessionId>.jsonl`.

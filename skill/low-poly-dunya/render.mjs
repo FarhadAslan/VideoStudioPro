@@ -12,7 +12,7 @@ const portrait=orientation==='portrait',W=portrait?1080:1920,H=portrait?1920:108
 const engine=path.resolve('si/engine');
 const puppeteer=createRequire(path.join(engine,'package.json'))('puppeteer-core');
 const {findChrome}=await import(pathToFileURL(path.join(engine,'chrome.mjs')));
-const browser=await puppeteer.launch({executablePath:findChrome(),headless:true,args:['--hide-scrollbars','--ignore-gpu-blocklist','--use-angle=d3d11']});
+const browser=await puppeteer.launch({executablePath:findChrome(),headless:true,args:['--hide-scrollbars','--window-position=-2400,-2400','--ignore-gpu-blocklist','--use-angle=d3d11']});
 for(const d of [qa,out])fs.mkdirSync(d,{recursive:true});
 const write=(f,b)=>fs.writeFileSync(f,Buffer.from(b,'base64'));
 try{
