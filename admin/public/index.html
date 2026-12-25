@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Video Studio Pro — Admin</title>
+<style>
+  :root { --ink:#eeeaf8; --dim:#aaa2c4; --dim2:#7f7799; --line:#2e2547; --line2:#3d3260;
+    --panel:rgba(26,20,42,.82); --soft:#211a35; --grad:linear-gradient(135deg,#8b5cf6,#7c3aed 45%,#c026d3);
+    --ok:#34b36a; --bad:#f0576b; --warn:#e3b341; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font:14.5px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--ink);
+    background:radial-gradient(1100px 700px at 105% -15%,rgba(124,58,237,.35),transparent 62%),radial-gradient(900px 650px at -15% 110%,rgba(192,38,211,.24),transparent 60%),linear-gradient(160deg,#130d22,#0f0b1a 55%,#170c1f); }
+  a { color:#b794ff; }
+  .egg { width:30px; height:36px; border-radius:50% 50% 48% 48% / 58% 58% 42% 42%; background:#fff; box-shadow:0 0 0 2px #7c3aed,0 0 16px rgba(139,92,246,.7); }
+  header { display:flex; align-items:center; gap:12px; padding:16px 24px; border-bottom:1px solid var(--line); position:sticky; top:0; backdrop-filter:blur(10px); background:rgba(18,13,32,.6); }
+  header h1 { margin:0; font-size:17px; font-weight:800; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header .sp { flex:1; }
+  button { font:inherit; font-weight:600; border:0; border-radius:9px; padding:8px 14px; cursor:pointer; color:#fff; background:var(--grad); box-shadow:0 6px 16px -8px rgba(124,58,237,.8); }
+  button:hover { filter:brightness(1.08); }
+  button.ghost { background:var(--soft); color:var(--dim); box-shadow:none; border:1px solid var(--line); }
+  button.sm { padding:5px 9px; font-size:12.5px; border-radius:7px; }
+  input, select { font:inherit; padding:9px 11px; border-radius:9px; border:1px solid var(--line); background:#120d20; color:var(--ink); }
+  input:focus, select:focus { outline:none; border-color:#8b5cf6; }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+
+  .gate { min-height:100vh; display:grid; place-items:center; }
+  .gate .box { width:min(380px,92vw); background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:28px; text-align:center; box-shadow:0 18px 48px -18px rgba(124,58,237,.55); }
+  .gate .egg { margin:0 auto 14px; width:48px; height:56px; }
+  .gate h2 { margin:0 0 16px; font-size:18px; }
+  .gate input { width:100%; margin-bottom:12px; }
+  .gate button { width:100%; }
+  .err { color:var(--bad); min-height:18px; font-size:13px; margin-top:8px; }
+
+  .bar { display:flex; gap:10px; align-items:center; margin-bottom:16px; flex-wrap:wrap; }
+  .bar input.search { flex:1; min-width:180px; }
+  .count { color:var(--dim); font-size:13px; }
+
+  .create { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:18px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .create input { flex:1; min-width:140px; }
+
+  table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); font-size:13.5px; vertical-align:middle; }
+  th { color:var(--dim); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.4px; background:var(--soft); }
+  tr:last-child td { border-bottom:0; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:20px; font-size:12px; font-weight:700; }
+  .pill.allowed { background:rgba(52,179,106,.18); color:#5fe39a; }
+  .pill.blocked { background:rgba(240,87,107,.18); color:#ff97a5; }
+  .pill.pending { background:rgba(227,179,65,.18); color:#f0d079; }
+  .mail { font-weight:600; }
+  .dev { color:var(--dim2); font-size:12px; }
+  .acts { display:flex; gap:6px; flex-wrap:wrap; }
+  .note { color:var(--dim); font-size:12.5px; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+  .muted { color:var(--dim); padding:22px; text-align:center; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--soft); border:1px solid var(--line2); padding:10px 16px; border-radius:10px; font-size:13px; opacity:0; transition:.2s; pointer-events:none; }
+  .toast.on { opacity:1; }
+
+  button.danger { background:linear-gradient(135deg,#f0576b,#b42318); box-shadow:0 6px 16px -8px rgba(240,87,107,.8); }
+  .modal-wrap { position:fixed; inset:0; background:rgba(8,5,16,.66); backdrop-filter:blur(3px); display:grid; place-items:center; z-index:50; padding:16px; }
+  .modal { width:min(380px,100%); background:var(--panel); border:1px solid var(--line2); border-radius:16px; padding:20px; box-shadow:0 24px 60px -20px rgba(0,0,0,.72); }
+  .modal h3 { margin:0 0 6px; font-size:16px; }
+  .modal p { margin:0 0 14px; color:var(--dim); font-size:13.5px; line-height:1.45; word-break:break-word; }
+  .modal input { width:100%; margin-bottom:16px; }
+  .modal .mbtns { display:flex; gap:10px; justify-content:flex-end; }
+  .modal .mbtns button { min-width:92px; }
+
+  @media (max-width:720px) {
+    header { padding:12px 14px; }
+    header h1 { font-size:14px; }
+    .wrap { padding:16px 12px 48px; }
+    .create { flex-direction:column; align-items:stretch; }
+    .create input, .create select, .create button { width:100%; }
+    table { border:0; background:none; }
+    thead { display:none; }
+    tbody, tr, td { display:block; width:100%; }
+    tr { border:1px solid var(--line); border-radius:12px; margin-bottom:12px; padding:6px 12px; background:var(--panel); }
+    tr:last-child td { border-bottom:1px solid var(--line); }
+    td { border-bottom:1px solid var(--line); padding:9px 2px; display:flex; justify-content:space-between; align-items:center; gap:12px; text-align:right; }
+    td:last-child { border-bottom:0; }
+    td::before { content:attr(data-label); color:var(--dim); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; text-align:left; }
+    td.acts { flex-wrap:wrap; justify-content:flex-start; }
+    td.acts::before { width:100%; margin-bottom:2px; }
+    .note { max-width:60%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="box">
+    <div class="egg"></div>
+    <h2>Admin paneli</h2>
+    <input id="pw" type="password" placeholder="Admin parolu" autocomplete="current-password">
+    <button id="enter">Daxil ol</button>
+    <div class="err" id="gateErr"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="egg"></div>
+    <h1>Video Studio Pro — Admin</h1>
+    <span class="sp"></span>
+    <button class="ghost sm" id="refresh">Yenilə</button>
+    <button class="ghost sm" id="logout">Çıx</button>
+  </header>
+  <div class="wrap">
+    <div class="create">
+      <input id="nEmail" type="text" placeholder="İstifadəçi adı">
+      <input id="nPass" type="text" placeholder="Parol (ən azı 6)">
+      <select id="nStatus"><option value="allowed">allowed</option><option value="pending">pending</option><option value="blocked">blocked</option></select>
+      <button id="create">Hesab yarat</button>
+    </div>
+    <div class="bar">
+      <input class="search" id="search" placeholder="Axtar: istifadəçi adı və ya qeyd">
+      <span class="count" id="count"></span>
+    </div>
+    <table>
+      <thead><tr><th>İstifadəçi</th><th>Status</th><th>Cihaz</th><th>Qeyd</th><th>Son giriş</th><th></th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6" class="muted">Yüklənir…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let PASS = sessionStorage.getItem('vsp_admin') || '';
+let all = [];
+const EMSG = { bad_user: 'İstifadəçi adı 3-32 simvol: hərf, rəqəm, . _ -', short_pass: 'Parol ən azı 6 simvol', exists: 'Bu istifadəçi adı artıq var', bad_email: 'İstifadəçi adı düzgün deyil' };
+const emsg = e => EMSG[e] || e || 'alınmadı';
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
+
+function modal(opt) {
+  return new Promise(res => {
+    const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
+    const hasInput = !!opt.input;
+    wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+      <h3>${esc(opt.title || '')}</h3>
+      ${opt.msg ? `<p>${esc(opt.msg)}</p>` : ''}
+      ${hasInput ? `<input id="mIn" type="text" placeholder="${esc(opt.placeholder || '')}">` : ''}
+      <div class="mbtns"><button class="ghost" id="mCancel">İptal</button><button id="mOk" class="${opt.danger ? 'danger' : ''}">${esc(opt.okText || 'Tamam')}</button></div>
+    </div>`;
+    document.body.appendChild(wrap);
+    const inp = wrap.querySelector('#mIn');
+    if (inp) { inp.value = opt.value || ''; inp.focus(); inp.select(); } else wrap.querySelector('#mOk').focus();
+    const close = v => { wrap.remove(); document.removeEventListener('keydown', key); res(v); };
+    const ok = () => close(hasInput ? inp.value : true);
+    const cancel = () => close(null);
+    function key(e) { if (e.key === 'Escape') cancel(); else if (e.key === 'Enter') { e.preventDefault(); ok(); } }
+    wrap.querySelector('#mOk').onclick = ok;
+    wrap.querySelector('#mCancel').onclick = cancel;
+    wrap.addEventListener('mousedown', e => { if (e.target === wrap) cancel(); });
+    document.addEventListener('keydown', key);
+  });
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function fmt(t) { return t ? new Date(t).toLocaleString('az') : '—'; }
+
+async function api(method, body) {
+  const r = await fetch('/api/accounts', { method, headers: { 'Content-Type': 'application/json', 'x-admin-pass': PASS }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { throw new Error('unauthorized'); }
+  return r.json();
+}
+
+async function load() {
+  $('rows').innerHTML = '<tr><td colspan="6" class="muted">Yüklənir…</td></tr>';
+  try {
+    all = await api('GET');
+    if (!Array.isArray(all)) throw new Error(all && all.error || 'xəta');
+    render();
+  } catch (e) {
+    if (String(e.message) === 'unauthorized') return showGate('Parol yanlışdır.');
+    $('rows').innerHTML = `<tr><td colspan="6" class="muted">Xəta: ${esc(e.message)}</td></tr>`;
+  }
+}
+
+function render() {
+  const q = $('search').value.trim().toLowerCase();
+  const list = all.filter(r => !q || (r.email || '').toLowerCase().includes(q) || (r.note || '').toLowerCase().includes(q));
+  $('count').textContent = `${list.length} / ${all.length} hesab`;
+  if (!list.length) { $('rows').innerHTML = '<tr><td colspan="6" class="muted">Hesab yoxdur.</td></tr>'; return; }
+  $('rows').innerHTML = list.map(r => `
+    <tr data-id="${r.id}" data-email="${esc(r.email)}">
+      <td class="mail" data-label="İstifadəçi">${esc(r.email)}</td>
+      <td data-label="Status"><span class="pill ${r.status}">${r.status}</span></td>
+      <td data-label="Cihaz">${r.device_id ? `<span class="dev" title="${esc(r.device_id)}">${esc(r.device_label || 'bağlı')}</span>` : '<span class="dev">—</span>'}</td>
+      <td data-label="Qeyd"><span class="note" data-act="note" title="Dəyişmək üçün bas">${esc(r.note || '—')}</span></td>
+      <td class="dev" data-label="Son giriş">${fmt(r.last_seen)}</td>
+      <td class="acts" data-label="Əməllər">
+        ${r.status !== 'allowed' ? '<button class="sm" data-act="allow">İcazə ver</button>' : ''}
+        ${r.status !== 'blocked' ? '<button class="sm ghost" data-act="block">Blok</button>' : ''}
+        ${r.device_id ? '<button class="sm ghost" data-act="reset">Cihazı sıfırla</button>' : ''}
+        <button class="sm ghost" data-act="pass">Parol</button>
+        <button class="sm ghost" data-act="del">Sil</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function act(id, email, action, body, msg) {
+  try {
+    const r = await api('POST', { id, email, action, ...body });
+    if (r && r.ok === false) { toast(r.error ? 'Xəta: ' + emsg(r.error) : 'Alınmadı'); return false; }
+    toast(msg); await load(); return true;
+  } catch (e) { if (String(e.message) === 'unauthorized') return showGate('Parol yanlışdır.'); toast('Xəta: ' + e.message); return false; }
+}
+
+$('rows').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-act]'); if (!btn) return;
+  const tr = e.target.closest('tr'); const id = tr.dataset.id, email = tr.dataset.email;
+  const a = btn.dataset.act;
+  if (a === 'allow') act(id, email, 'status', { value: 'allowed' }, 'İcazə verildi');
+  else if (a === 'block') { if (await modal({ title: 'Blok', msg: email + ' bloklansın?', okText: 'Blok et', danger: true })) act(id, email, 'status', { value: 'blocked' }, 'Bloklandı'); }
+  else if (a === 'reset') { if (await modal({ title: 'Cihazı sıfırla', msg: email + ' cihaz bağlantısı sıfırlansın? Başqa kompüterdə girə biləcək.', okText: 'Sıfırla' })) act(id, email, 'reset_device', {}, 'Cihaz sıfırlandı'); }
+  else if (a === 'note') { const v = await modal({ title: 'Qeyd', input: true, value: (all.find(x => x.id === id) || {}).note || '', placeholder: 'Qeyd' }); if (v !== null) act(id, email, 'note', { value: v }, 'Qeyd yadda saxlanıldı'); }
+  else if (a === 'pass') { const v = await modal({ title: 'Yeni parol', msg: email, input: true, placeholder: 'ən azı 6 simvol' }); if (v) { if (v.length < 6) { toast('Parol ən azı 6 simvol'); return; } act(id, email, 'setpass', { password: v }, 'Parol dəyişdirildi'); } }
+  else if (a === 'del') { if (await modal({ title: 'Sil', msg: email + ' tamamilə silinsin? Geri qaytarıla bilməz.', okText: 'Sil', danger: true })) act(id, email, 'delete', {}, 'Silindi'); }
+});
+
+$('create').onclick = async () => {
+  const email = $('nEmail').value.trim(), password = $('nPass').value, status = $('nStatus').value;
+  if (!email || password.length < 6) { toast('İstifadəçi adı və ən azı 6 simvol parol yaz.'); return; }
+  const r = await api('POST', { action: 'create', email, password, status });
+  if (r && r.ok) { toast('Hesab yaradıldı'); $('nEmail').value = ''; $('nPass').value = ''; load(); }
+  else toast('Xəta: ' + emsg(r && r.error));
+};
+$('search').addEventListener('input', render);
+$('refresh').onclick = load;
+$('logout').onclick = () => { sessionStorage.removeItem('vsp_admin'); PASS = ''; showGate(''); };
+
+function showGate(err) { $('app').hidden = true; $('gate').style.display = 'grid'; $('gateErr').textContent = err || ''; $('pw').value = ''; $('pw').focus(); }
+function showApp() { $('gate').style.display = 'none'; $('app').hidden = false; load(); }
+$('enter').onclick = async () => {
+  PASS = $('pw').value; if (!PASS) return;
+  try {
+    const r = await fetch('/api/accounts', { headers: { 'x-admin-pass': PASS } });
+    if (r.status === 401) { $('gateErr').textContent = 'Parol yanlışdır.'; return; }
+    if (!r.ok) { const j = await r.json().catch(() => ({})); $('gateErr').textContent = j.error || ('Server xətası (' + r.status + ')'); return; }
+    sessionStorage.setItem('vsp_admin', PASS); showApp();
+  } catch { $('gateErr').textContent = 'Serverə qoşulmaq olmadı.'; }
+};
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('enter').click(); });
+
+if (PASS) showApp(); else showGate('');
+</script>
+</body>
+</html>

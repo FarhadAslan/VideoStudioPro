@@ -22,6 +22,9 @@ Hazır proqram **[yükləmə səhifəsində](https://farhadaslan.github.io/Video
 | `skill/` | Video stilləri |
 | `atlas/` | Tarixi xəritə məlumatı |
 | `site/` | Yükləmə səhifəsinin mənbəyi (`gh-pages` budağında yayımlanır) |
+| `admin/` | Hesabları idarə paneli (Vercel) |
+| `supabase/` | Hesab bazasının sxemi |
+| `instagram-server/` | Instagram və TikTok girişi üçün Cloudflare serveri, müraciət mətnləri |
 
 ## Yığmaq
 
