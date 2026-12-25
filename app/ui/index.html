@@ -125,6 +125,19 @@
   .chip.bad { color:var(--bad); border-color:var(--bad-line); background:var(--bad-soft); }
   .chip.wait i { background:var(--warn); }
   .chip.wait { color:var(--warn); border-color:var(--warn-line); background:var(--warn-soft); }
+  #bell { position:relative; flex:none; width:38px; height:38px; padding:0; display:grid; place-items:center; border-radius:50%; color:var(--dim); }
+  #bell:hover { color:var(--ink); }
+  #bellN { position:absolute; top:-5px; right:-5px; min-width:19px; height:19px; padding:0 5px; border-radius:10px; background:var(--bad); color:#fff; font-size:11.5px; line-height:19px; text-align:center; }
+  #notes { position:fixed; inset:66px 20px auto auto; width:min(410px,calc(100vw - 32px)); max-height:calc(100vh - 90px); margin:0; padding:16px; overflow:auto; border:1px solid var(--line2); border-radius:var(--r); background:var(--solid); color:var(--ink); box-shadow:0 24px 60px -12px rgba(0,0,0,.8); }
+  #notes h3 { margin:0 0 4px; font-size:16px; }
+  .note { position:relative; padding:13px 34px 13px 18px; border-top:1px solid var(--line); }
+  .note:first-child { border-top:0; }
+  .note:before { content:""; position:absolute; left:0; top:20px; width:8px; height:8px; border-radius:50%; background:var(--accent); }
+  .note.warn:before { background:var(--warn); } .note.bad:before { background:var(--bad); }
+  .note b { display:block; font-size:14px; } .note p { margin:3px 0 0; font-size:13px; color:var(--dim); overflow-wrap:anywhere; }
+  .note .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .note .x { position:absolute; right:0; top:9px; width:28px; height:28px; padding:0; }
+  .nonote { padding:22px 0 10px; color:var(--dim); font-size:13.5px; }
   .chip.off i { background:transparent; border:1.5px solid var(--dim2); width:8px; height:8px; }
 
   .page { padding:26px 28px 36px; max-width:1480px; width:100%; margin:0 auto; animation:fadein .25s ease; }
@@ -496,7 +509,9 @@
       <div class="sp"></div>
       <span id="chipC" class="chip" title="Ayarları aç" onclick="openSettings()"><i></i><span>Claude</span></span>
       <span id="chipE" class="chip" title="Ayarları aç" onclick="openSettings()"><i></i><span>ElevenLabs</span></span>
+      <button id="bell" popovertarget="notes" aria-label="Bildirişlər"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><b id="bellN" hidden></b></button>
     </div>
+    <div id="notes" popover role="region" aria-label="Bildirişlər"><h3>Bildirişlər</h3><div id="noteList"></div></div>
 
     <!-- page: home -->
     <section class="page" data-page="home">
@@ -1039,7 +1054,7 @@ function route() {
   if (page !== 'job' && sel) leaveJob();
   if(page==='tiktok')TT.open();else $('ttPreview').querySelector('video')?.pause();
   if(page==='instagram')IG.open();else $('igPreview').querySelector('video')?.pause();
-  if (page === 'youtube') YT.open(location.hash==='#/youtube/stats'?'stats':location.hash==='#/youtube/channels'?'channels':undefined);if(page==='new'&&was!=='new')YT.init();
+  if (page === 'youtube') YT.open(location.hash==='#/youtube/stats'?'stats':location.hash==='#/youtube/queue'?'queue':location.hash==='#/youtube/channels'?'channels':undefined);if(page==='new'&&was!=='new')YT.init();
   if (page === 'job') openJob(r.id);
   if (page === 'settings' && was !== 'settings') fillSettings();
   if (page === 'new' && was !== 'new') setTimeout(() => $('topic').focus(), 50);
@@ -1157,6 +1172,7 @@ function paintEleven() {
   else if (s && s.ok === false) { cls = 'bad'; txt = 'ElevenLabs · açar işləmir'; tip = s.error || ''; }
   else if (s && s.ok === null) { cls = 'wait'; txt = 'ElevenLabs · yoxlanılmadı'; tip = s.error || ''; }
   c.className = 'chip ' + cls; c.lastElementChild.textContent = txt; c.title = tip + ' (Ayarları açmaq üçün bas)';
+  paintBell();
 }
 async function refreshEleven(force) {
   if(canvasStyle(style)&&!force)return;
@@ -1279,8 +1295,56 @@ async function loadJobs() {
       ${busyOf(j) || j.status === 'waiting_voice' || j.status === 'waiting_scenes' ? `<div class="mini"><b style="width:${pctOf(j)}%"></b></div>` : ''}</div>`).join('')
     : '<div class="nojobs">Hələ video yoxdur.<br>"Yeni video" ilə başla.</div>';
   if (sel) renderDetail(jobs.find(j => j.id === sel), false);
-  paintHome();
+  paintHome(); paintBell();
 }
+// ---------- notifications (the bell): worked out from the current state, so a solved problem leaves the list by itself
+let update = { state: 'none' }, failedPosts = [], freeGB = null, noteHtml = null;
+// what the user already saw or closed; keys starting with ~ are ongoing problems, forgotten once solved so they can come back
+let noteMem = { seen: [], hidden: [] }; try { noteMem = { ...noteMem, ...JSON.parse(localStorage.notes) }; } catch {}
+function findNotes() {
+  const out = [], add = (key, kind, title, text, ...acts) => out.push({ key, kind, title, text, acts });
+  const settings = ['Ayarları aç', () => openSettings()];
+  if (!navigator.onLine) add('~net', 'bad', 'İnternet yoxdur', 'Video hazırlamaq və paylaşmaq üçün internetə qoşul.');
+  if (cfg.claudeMode === 'api' ? !cfg.hasAnthropic : claudeSt.loggedIn === false) add('~claude', 'bad', 'Claude qoşulmayıb', 'Claude olmadan yeni video hazırlanmır.', settings);
+  if (cfg.elevenMode === 'api' && elevenSt?.ok === false) add('~eleven', 'bad', 'ElevenLabs açarı işləmir', elevenSt.error || 'Açarı yoxla.', settings);
+  if (freeGB !== null && freeGB < 3) add('~disk', 'bad', 'Diskdə yer azdır', `Cəmi ${freeGB.toFixed(1).replace('.', ',')} GB qalıb. Yer açmasan, video yarımçıq qala bilər.`);
+  if (update.state === 'ready') add('upd-' + update.version, 'info', `Yeni versiya hazırdır: ${update.version}`, 'Proqram bağlanıb özü yenidən açılacaq. Videoların və ayarların qalır. İndi yeniləməsən, proqramı bağlayanda yenilənəcək.', ['Yenilə', async () => { const m = await window.vs.installUpdate(); if (m) alert(m); }]);
+  if (update.state === 'loading') add('~updl', 'info', `Yeni versiya yüklənir: ${update.version}`, 'Hazır olanda burada "Yenilə" düyməsi görünəcək.');
+  if (update.state === 'failed') add('~updf', 'warn', 'Yeni versiya yüklənmədi', 'Proqram bir neçə saatdan sonra özü yenidən yoxlayacaq.');
+  for (const j of byNew()) {
+    const key = `job-${j.id}-${j.status}-${j.updated || ''}`, name = shortTitle(j.topic), open = ['Aç', () => select(j.id)];
+    const more = ['Davam et', async () => { try { await api(`/api/jobs/${j.id}/continue`, { method: 'POST' }); select(j.id); } catch (e) { alert(e.message); } loadJobs(); }];
+    if (waitingOf(j)) add(key, 'warn', 'Səndən cavab gözləyir', `${name}: ${ALERT[j.status](j)}`, open);
+    else if (j.status === 'failed') add(key, 'bad', 'Video hazırlanmadı', `${name}: ${j.error || 'naməlum xəta'}`, more, open);
+    else if (j.status === 'stopped' && j.error !== 'İstifadəçi dayandırdı.') add(key, 'warn', 'Yarımçıq qalan video', `${name}: proqram bağlandığı üçün dayanıb.`, more, open);
+  }
+  for (const q of failedPosts) add(`yt-${q.id}-${q.error}`, 'bad', 'YouTube-a paylaşılmadı', `${q.meta.title}: ${q.error}`, ['Növbəni aç', () => go('#/youtube/queue')]);
+  return out;
+}
+function paintBell() {
+  const all = findNotes(), keys = all.map(n => n.key), keep = l => l.filter(k => k[0] !== '~' || keys.includes(k)).slice(-300);
+  noteMem = { seen: keep(noteMem.seen), hidden: keep(noteMem.hidden) };
+  const list = all.filter(n => !noteMem.hidden.includes(n.key));
+  if ($('notes').matches(':popover-open')) noteMem.seen = [...new Set([...noteMem.seen, ...list.map(n => n.key)])];
+  localStorage.notes = JSON.stringify(noteMem);
+  const fresh = list.filter(n => !noteMem.seen.includes(n.key)).length;
+  $('bellN').hidden = !fresh; $('bellN').textContent = fresh > 9 ? '9+' : fresh;
+  $('bell').setAttribute('aria-label', fresh ? `Bildirişlər, ${fresh} yeni` : 'Bildirişlər');
+  const html = list.map(n => `<div class="note ${n.kind}"><b>${esc(n.title)}</b><p>${esc(n.text)}</p><button class="ghost x" aria-label="Bildirişi gizlət" title="Gizlət">✕</button>${n.acts.length ? `<div class="acts">${n.acts.map(([label], i) => `<button class="small ${i ? '' : 'main'}">${label}</button>`).join('')}</div>` : ''}</div>`).join('') || '<div class="nonote">Yeni bildiriş yoxdur.</div>';
+  if (html !== noteHtml) { noteHtml = html; $('noteList').innerHTML = html; }   // unchanged: keep the keyboard focus
+  [...$('noteList').querySelectorAll('.note')].forEach((el, i) => {
+    el.querySelector('.x').onclick = () => { noteMem.hidden.push(list[i].key); paintBell(); };
+    el.querySelectorAll('.acts button').forEach((b, k) => { b.onclick = () => { $('notes').hidePopover(); list[i].acts[k][1](); }; });
+  });
+}
+async function checkSlow() {
+  try { freeGB = (await api('/api/disk')).freeGB ?? null; } catch {}
+  try { failedPosts = ((await api('/api/yt')).queue || []).filter(q => q.status === 'error'); } catch {}
+  paintBell();
+}
+$('notes').addEventListener('toggle', paintBell);
+addEventListener('online', paintBell); addEventListener('offline', paintBell);
+window.vs?.onUpdate?.(u => { update = u; paintBell(); });
 // delete a job (not while it is busy): the list entry, its log and working files; the finished mp4 only if ticked
 let delId = null;
 function askDelete(id) {
@@ -1384,7 +1448,7 @@ function paintHead(j) {
     ${full !== title ? `<details class="topic" ${topicOpen ? 'open' : ''} ontoggle="topicOpen=this.open"><summary>Mövzunun tam mətni</summary><div class="topic-full">${esc(full)}</div></details>` : ''}</div>
     <div class="acts">
     ${busy ? `<button class="small danger" onclick="cancelJob()">Dayandır</button>` : ''}
-    ${!busy && ['failed', 'stopped'].includes(j.status) && j.sessionId ? `<button class="main small" onclick="cont()">Davam et</button>` : ''}</div></div>
+    ${!busy && ['failed', 'stopped'].includes(j.status) ? `<button class="main small" onclick="cont()">Davam et</button>` : ''}</div></div>
     ${j.error && ['failed', 'stopped'].includes(j.status) ? `<div class="err-box">${esc(j.error)}</div>` : ''}`;
 }
 function paintSteps(j) {
@@ -1857,6 +1921,7 @@ addEventListener('hashchange', route);
 route();
 loadJobs().then(() => { if (page === 'job') route(); }).catch(() => {});
 loadConfig(); setInterval(loadJobs, 10000); setInterval(() => refreshEleven(), 600000);
+checkSlow(); setInterval(checkSlow, 60000);
 </script>
 </body>
 </html>

@@ -6,6 +6,9 @@ contextBridge.exposeInMainWorld('vs', {
   openLog: () => ipcRenderer.send('setup:log'),
   retry: () => ipcRenderer.send('msg:retry'),
   quit: () => ipcRenderer.send('app:quit'),
+  // updates, shown under the bell
+  onUpdate: fn => { ipcRenderer.on('update', (_e, u) => fn(u)); ipcRenderer.invoke('update:get').then(fn); },
+  installUpdate: () => ipcRenderer.invoke('update:install'),
   // account gate
   login: (email, pass) => ipcRenderer.invoke('auth:login', { email, pass }),
   register: (email, pass) => ipcRenderer.invoke('auth:register', { email, pass }),

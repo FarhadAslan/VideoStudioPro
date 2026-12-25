@@ -226,26 +226,28 @@ ipcMain.on('auth:retry', () => gate());
 
 // --- updates -----------------------------------------------------------------------------------------------------------
 // New versions come from the release page set in package.json (build.publish). They download in the background and are
-// never installed while the first setup, a video or an Instagram upload is running. "Sonra" installs them on the next quit.
+// never installed while the first setup, a video or an upload is running. The page shows them under the bell ("Bildirişlər");
+// an update the user does not start there installs on the next quit.
+let update = { state: 'none' };
+function setUpdate(u) { update = u; if (win && !win.isDestroyed()) win.webContents.send('update', u); }
 function startUpdates() {
   if (!app.isPackaged) return;
   const check = () => autoUpdater.checkForUpdates().catch(() => {});   // no internet: the next check tries again
   autoUpdater.logger = null;
-  autoUpdater.on('error', e => log(`update error: ${e.message}`));
-  autoUpdater.on('update-downloaded', async ({ version }) => {
-    clearInterval(timer);
-    log(`update ready: ${version}`);
-    const postBusy = async p => { const r = server ? await get(p) : null; try { return JSON.parse(r?.body || '{}').busy; } catch { return false; } };
-    while (setupProc || await busyJobs() || await postBusy('/api/instagram') || await postBusy('/api/tiktok')) await new Promise(r => setTimeout(r, 60000));
-    if (quitting) return;
-    const r = await dialog.showMessageBox(win, { type: 'info', buttons: ['Yenilə', 'Sonra'], defaultId: 0, cancelId: 1, title: 'Video Studio Pro',
-      message: `Yeni versiya hazırdır: ${version}`, detail: 'Proqram bağlanıb yenilənəcək və özü yenidən açılacaq. Videolarınız və ayarlarınız qalır. "Sonra" seçsəniz, proqramı bağlayanda yenilənəcək.' });
-    if (r.response !== 0 || !await confirmQuit()) return;
-    quitting = true; stopServer(); autoUpdater.quitAndInstall(true, true);
-  });
+  autoUpdater.on('error', e => { log(`update error: ${e.message}`); if (update.state === 'loading') setUpdate({ ...update, state: 'failed' }); });
+  autoUpdater.on('update-available', ({ version }) => setUpdate({ state: 'loading', version }));
+  autoUpdater.on('update-downloaded', ({ version }) => { clearInterval(timer); log(`update ready: ${version}`); setUpdate({ state: 'ready', version }); });
   const timer = setInterval(check, 4 * 60 * 60 * 1000);
   check();
 }
+ipcMain.handle('update:get', () => update);
+ipcMain.handle('update:install', async () => {
+  if (update.state !== 'ready' || quitting) return;
+  const posting = async p => { const r = server ? await get(p) : null; try { return JSON.parse(r?.body || '{}').busy; } catch { return false; } };
+  if (await posting('/api/instagram') || await posting('/api/tiktok')) return 'Video paylaşılır. Paylaşım bitəndən sonra yenilə.';
+  if (!await confirmQuit()) return;
+  quitting = true; stopServer(); autoUpdater.quitAndInstall(true, true);
+});
 
 // --- app life ----------------------------------------------------------------------------------------------------------
 if (!app.requestSingleInstanceLock()) app.quit();

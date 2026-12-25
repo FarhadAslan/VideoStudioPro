@@ -1863,6 +1863,7 @@ const server = http.createServer(async (req, res) => {
       elevenCheck = null; saveConfig(); return send(res, 200, publicConfig());
     }
     if (p === '/api/eleven/status') return send(res, 200, await elevenStatus(url.searchParams.has('force')));
+    if (p === '/api/disk') { const d = fs.statfsSync(DATA); return send(res, 200, { freeGB: d.bavail * d.bsize / 1e9 }); }
     if (p === '/api/claude/status') return send(res, 200, claudeStatus());
     if (p === '/api/claude/login' && req.method === 'POST') { claudeLogin(); return send(res, 200, { ok: true }); }
     if (p === '/api/claude/logout' && req.method === 'POST') { claudeLogout(); return send(res, 200, claudeStatus()); }
@@ -1997,8 +1998,10 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, job);
       }
       if (m[2] === 'continue') {
-        if (!job.sessionId && !job.stage) return send(res, 400, { error: 'Bu işin agent sessiyası yoxdur.' });
+        if (!['failed', 'stopped'].includes(job.status)) return send(res, 400, { error: 'Bu iş artıq davam edir.' });
         job.error = null;
+        // closed while it was still in the queue: nothing was made yet, so it starts from the beginning
+        if (!job.sessionId && !job.stage) { saveJobs(); enqueue(job); return send(res, 200, job); }
         job.revise = vector(job)?(job.revise||'Resume from existing files. '):`The job stopped before it was finished (an error, a limit or the user stopped it). Look at what is already in ${relStory(job)}/ and continue from where it stopped, following the ${S_(job).skill} skill and CLAUDE.md, until the mix is done. Do not generate the voice again if voice/raw.mp3 or voice/raw.wav already exists. Then stop and summarise.`;
         saveJobs(); enqueue(job); return send(res, 200, job);
       }

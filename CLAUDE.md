@@ -122,3 +122,9 @@ Measured on 55 past sessions: ~251M cache-read tokens over 1784 calls; cost is c
 ## Home page slider (2.6.1)
 - `#channelSlider` in `app/ui/index.html`: the YouTube and TikTok slides take turns every 7 s (waits on hover, keyboard focus, another page; dots and a
   pause button). `#igSoon` under it says Instagram is coming; `IG_READY = true` hides it and shows the tile.
+
+## Notifications, the bell (2.6.4)
+- `findNotes()` / `paintBell()` in `app/ui/index.html` work the list out from the current state (jobs, accounts, update, disk, internet,
+  failed YouTube posts), so nothing is stored but what the user saw or closed (`localStorage.notes`). A key starting with `~` is an ongoing problem.
+- Updates have no popup any more: `setUpdate` in `desktop/main.cjs` → `vs.onUpdate` / `vs.installUpdate` in preload. Not started there = installed on quit.
+- `continue` on a job that never started (no session, no stage) runs it from the beginning.
