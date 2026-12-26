@@ -371,7 +371,7 @@
   .setgrid .card h4 { margin:0 0 14px; font-size:16px; font-weight:700; display:flex; align-items:center; gap:10px; }
   .setgrid .card h4 .si { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--grad-soft); border:1px solid var(--accent-line); color:var(--accent-h); }
   .acct { display:flex; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap; }
-  .acct #claudeState { flex:1; min-width:160px; }
+  .acct #claudeState, .acct #gptState { flex:1; min-width:160px; }
   .okc { color:var(--ok); font-weight:600; }
   .lock { display:flex; align-items:center; gap:6px; }
   .setfoot { display:flex; align-items:center; gap:10px; margin-top:18px; flex-wrap:wrap; }
@@ -578,7 +578,7 @@
           <div id="vectorBox" hidden>
             <label for="vectorAudio">Səs</label>
             <select id="vectorAudio"><option value="effects">Yerli effektlər · diktorsuz</option><option value="manual">Səs yazısını özüm yükləyəcəyəm</option></select>
-            <div class="hint">Claude Code animasiyanı kodla qurur. ElevenLabs tələb olunmur.</div>
+            <div class="hint">Süni intellekt animasiyanı kodla qurur. ElevenLabs tələb olunmur.</div>
           </div>
           <div id="voiceApi">
             <label for="voice">Səs</label>
@@ -768,13 +768,15 @@
 <div class="tabs" id="ytTabs"></div><div id="ytMsg" role="status"></div>
 <div id="ytPanel"></div>
 <p>Bu bölmə YouTube API xidmətlərindən istifadə edir. <a onclick="YT.link('terms')">YouTube şərtləri</a> · <a onclick="YT.link('google')">Google məxfilik siyasəti</a> · <a onclick="YT.link('permissions')">Google icazələri</a></p>
-<details><summary>Məlumatlardan istifadə</summary><p>Video Studio Pro kanal profilini, növbəni və media materiallarını kompüterdə saxlayır. Google açarları Windows DPAPI ilə qorunur. Seçilmiş videonun ssenarisi və kanalın SEO qaydaları yalnız SEO aktivdirsə Claude Code-a ötürülür. Yükləməyə icazə verdikdə video və seçilmiş məlumatlar YouTube-a göndərilir. Analitika yalnız sorğu zamanı göstərilir. Kanalı ayırmaq Google icazəsini ləğv edir və yerli kanal məlumatlarını, növbəni silir. YouTube-da olan videolar qalır. Google hesabından da icazəni ləğv edə bilərsiniz.</p></details>
+<details><summary>Məlumatlardan istifadə</summary><p>Video Studio Pro kanal profilini, növbəni və media materiallarını kompüterdə saxlayır. Google açarları Windows DPAPI ilə qorunur. Seçilmiş videonun ssenarisi və kanalın SEO qaydaları yalnız SEO aktivdirsə Ayarlarda seçdiyin süni intellektə (Claude və ya ChatGPT) ötürülür. Yükləməyə icazə verdikdə video və seçilmiş məlumatlar YouTube-a göndərilir. Analitika yalnız sorğu zamanı göstərilir. Kanalı ayırmaq Google icazəsini ləğv edir və yerli kanal məlumatlarını, növbəni silir. YouTube-da olan videolar qalır. Google hesabından da icazəni ləğv edə bilərsiniz.</p></details>
 </div></section>
 <section class="page" data-page="settings" hidden>
       <div class="hint" style="margin:0 0 16px">Hesablarını bağla. İstədiyin vaxt dəyişə bilərsən.</div>
       <div class="setgrid">
         <div class="card">
-          <h4><span class="si"><svg class="ico"><use href="#i-spark"/></svg></span>Claude</h4>
+          <h4><span class="si"><svg class="ico"><use href="#i-spark"/></svg></span>Süni intellekt</h4>
+          <div class="seg" id="segAi" role="group" aria-label="Süni intellekt"><button data-v="claude" onclick="setMode('ai','claude')">Claude</button><button data-v="chatgpt" onclick="setMode('ai','chatgpt')">ChatGPT</button></div>
+          <div id="aiClaude" style="margin-top:10px">
           <div class="seg" id="segClaude"><button data-v="account" onclick="setMode('claude','account')">Claude hesabı ilə</button><button data-v="api" onclick="setMode('claude','api')">API açarı ilə</button></div>
           <div id="claudeAccount">
             <div class="acct"><div id="claudeState" class="hint">Yoxlanılır…</div>
@@ -785,6 +787,20 @@
             <label for="anthropicKey">Anthropic API açarı · <a href="#" onclick="openLink('console');return false">açar yarat</a></label>
             <input id="anthropicKey" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
             <label for="budgetUsd">Bir video üçün büdcə limiti ($)</label><input id="budgetUsd" type="number" min="3" max="200" step="1">
+          </div>
+          </div>
+          <div id="aiChatgpt" style="margin-top:10px">
+          <div class="seg" id="segGpt"><button data-v="account" onclick="setMode('gpt','account')">ChatGPT hesabı ilə</button><button data-v="api" onclick="setMode('gpt','api')">API açarı ilə</button></div>
+          <div id="gptAccount">
+            <div class="acct"><div id="gptState" class="hint" role="status">Yoxlanılır…</div>
+              <button class="main small" id="btnGptLogin" onclick="gptLogin()">ChatGPT hesabına gir</button><button class="small danger" id="btnGptLogout" onclick="gptLogout()">Çıx</button></div>
+            <div class="hint" style="margin-top:12px">İlk dəfə OpenAI-nin rəsmi Codex proqramı yüklənir, sonra brauzer açılır və öz ChatGPT hesabınla daxil olursan. Proqram şifrəni görmür. Video hazırlamaq çox limit işlədir, ona görə ödənişli abunə tövsiyə olunur.</div>
+          </div>
+          <div id="gptApi">
+            <label for="openaiKey">OpenAI API açarı · <a href="#" onclick="openLink('openaiKeys');return false">açar yarat</a></label>
+            <input id="openaiKey" placeholder="sk-..." autocomplete="off" spellcheck="false">
+            <div class="hint" id="gptApiState" style="margin-top:6px">İlk dəfə yadda saxlayanda OpenAI-nin rəsmi Codex proqramı yüklənir. Büdcə limiti burada işləmir: xərc limitini OpenAI hesabında qoy.</div>
+          </div>
           </div>
         </div>
         <div class="card">
@@ -836,7 +852,7 @@
 </div>
 <script>
 const $ = id => document.getElementById(id);
-let cfg = {}, voices = [], jobs = [], sel = null, es = null, audio = null, modes = {}, claudeSt = {}, lang = 'azerbaijani', tick = null, jobsLoaded = false;
+let cfg = {}, voices = [], jobs = [], sel = null, es = null, audio = null, modes = {}, claudeSt = {}, gptSt = {}, lang = 'azerbaijani', tick = null, jobsLoaded = false;
 const api = async (p, o = {}) => { const r = await fetch(p, { headers: { 'Content-Type': 'application/json' }, ...o, body: o.body ? JSON.stringify(o.body) : undefined }); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ST = { queued: 'növbədə', working: 'işləyir', waiting_voice: 'səs gözlənilir', waiting_scenes: 'kadr təsdiqi', checking: 'yoxlanılır', reviewing: 'yoxlanılır', rendering: 'render', done: 'hazır', failed: 'xəta', stopped: 'dayandırıldı' };
@@ -1132,8 +1148,8 @@ async function loadConfig() {
   $('promptMode').value = ['balanced','exact'].includes(cfg.promptMode) ? cfg.promptMode : 'auto';
   $('story').value = STORY_HINT[cfg.story] ? cfg.story : 'rick'; paintStoryHint();
   if (page === 'settings') fillSettings();
-  await refreshClaude(); paintChips(); refreshEleven();
-  const ready = (cfg.claudeMode === 'api' ? cfg.hasAnthropic : claudeSt.loggedIn) && (canvasStyle(style)||cfg.elevenMode === 'account' || cfg.hasEleven);
+  await refreshAi(); paintChips(); refreshEleven();
+  const ready = aiOk() && (canvasStyle(style)||cfg.elevenMode === 'account' || cfg.hasEleven);
   if (!ready) openSettings();
   if (!canvasStyle(style) && cfg.elevenMode === 'api' && cfg.hasEleven) loadVoices();
   $('voiceApi').style.display = cfg.elevenMode === 'api' ? '' : 'none';
@@ -1143,7 +1159,7 @@ async function loadConfig() {
 // lets the chosen style's own rules write the story directly
 const STORY_HINT = {
   rick: 'Əvvəlcə plan: paradoks hook, səhnə cədvəli, detallı video promptu, başlıq və təsvir.',
-  self: 'Plan yoxdur: hekayəni seçilmiş stilin öz qaydaları ilə Claude özü qurur.',
+  self: 'Plan yoxdur: hekayəni seçilmiş stilin öz qaydaları ilə süni intellekt özü qurur.',
 };
 const MODE_LABEL = {auto:'Avtomatik',balanced:'Balanslı',exact:'Dəqiq icra'};
 let previousStory;
@@ -1153,14 +1169,17 @@ function paintStoryHint() {
   if (exact) story.value = 'self';
   else if (story.disabled && previousStory) story.value = previousStory;
   story.disabled = exact;
-  $('modeHint').textContent = {auto:'Claude mövzunu seçilmiş hekayə stilinə uyğun inkişaf etdirir.',balanced:'Yazdığın tələblər əsas götürülür. Claude çatışmayan detalları tamamlayır.',exact:'Ssenari və animasiya yalnız promptuna və seçdiyin stilin orijinal qaydalarına əsaslanır. Ziddiyyət olduqda promptun üstün tutulur.'}[mode];
+  $('modeHint').textContent = {auto:'Süni intellekt mövzunu seçilmiş hekayə stilinə uyğun inkişaf etdirir.',balanced:'Yazdığın tələblər əsas götürülür. Süni intellekt çatışmayan detalları tamamlayır.',exact:'Ssenari və animasiya yalnız promptuna və seçdiyin stilin orijinal qaydalarına əsaslanır. Ziddiyyət olduqda promptun üstün tutulur.'}[mode];
   $('storyHint').textContent = exact ? 'Dəqiq icrada avtomatik hekayə planı söndürülür.' : STORY_HINT[story.value] || '';
 }
 function logoutAccount() { if (!(window.vs && window.vs.logout)) return; if (confirm('Hesabdan çıxmaq istəyirsən? Yenidən giriş tələb olunacaq.')) window.vs.logout(); }
 function paintLangs() { document.querySelectorAll('#langs button').forEach(b => { b.classList.toggle('on', b.dataset.v === lang); b.onclick = () => { lang = b.dataset.v; paintLangs(); }; }); }
+const isGpt = () => cfg.ai === 'chatgpt', aiName = () => isGpt() ? 'ChatGPT' : 'Claude';
+const aiOk = () => isGpt() ? gptSt.installed && (cfg.gptMode === 'api' ? cfg.hasOpenai : gptSt.loggedIn) : cfg.claudeMode === 'api' ? cfg.hasAnthropic : claudeSt.loggedIn;
+const refreshAi = () => isGpt() ? refreshGpt() : refreshClaude();
 function paintChips() {
-  const cOk = cfg.claudeMode === 'api' ? cfg.hasAnthropic : claudeSt.loggedIn;
-  $('chipC').className = 'chip ' + (cOk ? 'ok' : 'warn'); $('chipC').lastElementChild.textContent = cfg.claudeMode === 'api' ? 'Claude · API' : (claudeSt.loggedIn ? 'Claude · hesab' : 'Claude · giriş yoxdur');
+  const ok = aiOk(), api = (isGpt() ? cfg.gptMode : cfg.claudeMode) === 'api';
+  $('chipC').className = 'chip ' + (ok ? 'ok' : 'warn'); $('chipC').lastElementChild.textContent = aiName() + ' · ' + (isGpt() && gptSt.installing ? 'yüklənir' : ok ? (api ? 'API' : 'hesab') : api ? 'hazır deyil' : 'giriş yoxdur');
   paintEleven();
 }
 // the ElevenLabs chip shows what the server really found: green only for an API key ElevenLabs accepted
@@ -1187,6 +1206,12 @@ async function refreshClaude() {
   $('claudeState').innerHTML = claudeSt.loggedIn ? `<span class="okc">✓ Daxil olunub</span>${claudeSt.email ? ' · ' + esc(claudeSt.email) : ''}` : esc(claudeSt.error || 'Daxil olunmayıb');
   $('btnLogout').style.display = claudeSt.loggedIn ? '' : 'none'; $('btnLogin').style.display = claudeSt.loggedIn ? 'none' : '';
 }
+async function refreshGpt() {
+  try { gptSt = await api('/api/gpt/status'); } catch (e) { gptSt = { error: e.message }; }
+  const busy = gptSt.installing ? 'ChatGPT proqramı yüklənir, bir neçə dəqiqə çəkə bilər…' : gptSt.waiting ? 'Açılan brauzerdə daxil ol…' : '';
+  $('gptState').innerHTML = busy || (gptSt.loggedIn ? '<span class="okc">✓ Daxil olunub</span>' : esc(gptSt.error || 'Daxil olunmayıb'));
+  $('btnGptLogout').style.display = gptSt.loggedIn ? '' : 'none'; $('btnGptLogin').style.display = gptSt.loggedIn ? 'none' : ''; $('btnGptLogin').disabled = !!gptSt.installing;
+}
 async function loadVoices() {
   try { voices = await api('/api/voices'); } catch (e) { $('newErr').textContent = e.message; return; }
   $('voice').innerHTML = voices.map(v => `<option value="${v.id}">${esc(v.name)}${v.labels.gender ? ' · ' + esc(v.labels.gender) : ''}${v.labels.accent ? ' · ' + esc(v.labels.accent) : ''}</option>`).join('');
@@ -1195,8 +1220,10 @@ async function loadVoices() {
 function preview() { const v = voices.find(v => v.id === $('voice').value); if (!v?.preview) return; audio?.pause(); audio = new Audio(v.preview); audio.play(); }
 function setMode(which, v) {
   modes[which] = v;
-  document.querySelectorAll(`#seg${which === 'claude' ? 'Claude' : 'Eleven'} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  if (which === 'claude') { $('claudeAccount').style.display = v === 'account' ? '' : 'none'; $('claudeApi').style.display = v === 'api' ? '' : 'none'; if (v === 'account') refreshClaude(); }
+  document.querySelectorAll(`#seg${{ ai: 'Ai', claude: 'Claude', gpt: 'Gpt', eleven: 'Eleven' }[which]} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (which === 'ai') { $('aiClaude').style.display = v === 'claude' ? '' : 'none'; $('aiChatgpt').style.display = v === 'chatgpt' ? '' : 'none'; v === 'chatgpt' ? refreshGpt() : refreshClaude(); }
+  else if (which === 'gpt') { $('gptAccount').style.display = v === 'account' ? '' : 'none'; $('gptApi').style.display = v === 'api' ? '' : 'none'; }
+  else if (which === 'claude') { $('claudeAccount').style.display = v === 'account' ? '' : 'none'; $('claudeApi').style.display = v === 'api' ? '' : 'none'; if (v === 'account') refreshClaude(); }
   else { $('elevenAccount').style.display = v === 'account' ? '' : 'none'; $('elevenApi').style.display = v === 'api' ? '' : 'none'; }
 }
 let loginPoll = null;
@@ -1207,24 +1234,37 @@ async function claudeLogin() {
   loginPoll = setInterval(async () => { n++; await refreshClaude(); if (claudeSt.loggedIn || n > 100) { clearInterval(loginPoll); paintChips(); } }, 3000);
 }
 async function claudeLogout() { await api('/api/claude/logout', { method: 'POST' }); await refreshClaude(); paintChips(); }
+// the first sign-in downloads OpenAI's program, so this waits longer than Claude's
+async function gptLogin() {
+  await api('/api/gpt/login', { method: 'POST' }); pollGpt();
+}
+function pollGpt() {
+  clearInterval(loginPoll); let n = 0;
+  const step = async () => { await refreshGpt(); if (gptSt.loggedIn || (!gptSt.installing && !gptSt.waiting) || ++n > 600) { clearInterval(loginPoll); } paintChips(); };
+  loginPoll = setInterval(step, 2000); step();
+}
+async function gptLogout() { await api('/api/gpt/logout', { method: 'POST' }); await refreshGpt(); paintChips(); }
 function openLink(target) { api('/api/open', { method: 'POST', body: { target } }); }
 // settings is its own page now: open = go there; the fields are filled when the page is entered
 function openSettings() { if (page === 'settings') fillSettings(); else go('#/settings'); }
 function fillSettings() {
-  $('anthropicKey').value = cfg.anthropicKey || ''; $('elevenKey').value = cfg.elevenKey || '';
+  $('anthropicKey').value = cfg.anthropicKey || ''; $('openaiKey').value = cfg.openaiKey || ''; $('elevenKey').value = cfg.elevenKey || '';
   $('budgetUsd').value = cfg.budgetUsd ?? ''; $('elevenModel').value = cfg.elevenModel || 'eleven_v3'; $('setErr').textContent = '';
-  setMode('claude', cfg.claudeMode || 'account'); setMode('eleven', cfg.elevenMode || 'account');
+  setMode('ai', cfg.ai || 'claude'); setMode('gpt', cfg.gptMode || 'account'); setMode('claude', cfg.claudeMode || 'account'); setMode('eleven', cfg.elevenMode || 'account');
 }
 function closeSettings() { go(backTo && !backTo.startsWith('#/settings') ? backTo : '#/'); }
 async function saveSettings() {
   $('setErr').textContent = 'Yoxlanılır…';
   try {
-    cfg = await api('/api/config', { method: 'POST', body: { claudeMode: modes.claude, elevenMode: modes.eleven,
-      anthropicKey: modes.claude === 'api' ? $('anthropicKey').value : '', elevenKey: modes.eleven === 'api' ? $('elevenKey').value : '',
+    cfg = await api('/api/config', { method: 'POST', body: { ai: modes.ai, gptMode: modes.gpt, claudeMode: modes.claude, elevenMode: modes.eleven,
+      openaiKey: modes.ai === 'chatgpt' && modes.gpt === 'api' ? $('openaiKey').value : '',
+      anthropicKey: modes.ai === 'claude' && modes.claude === 'api' ? $('anthropicKey').value : '', elevenKey: modes.eleven === 'api' ? $('elevenKey').value : '',
       budgetUsd: $('budgetUsd').value, elevenModel: $('elevenModel').value } });
-    if (cfg.claudeMode === 'api' && !cfg.hasAnthropic) throw new Error('Anthropic API açarını yaz.');
+    if (isGpt() && cfg.gptMode === 'api' && !cfg.hasOpenai) throw new Error('OpenAI API açarını yaz.');
+    if (!isGpt() && cfg.claudeMode === 'api' && !cfg.hasAnthropic) throw new Error('Anthropic API açarını yaz.');
     if (cfg.elevenMode === 'api' && !cfg.hasEleven) throw new Error('ElevenLabs API açarını yaz.');
-    if (cfg.claudeMode === 'account') { await refreshClaude(); if (!claudeSt.loggedIn) throw new Error('Əvvəlcə "Claude hesabına gir" düyməsi ilə daxil ol.'); }
+    if (isGpt()) { await refreshGpt(); if (gptSt.installing) pollGpt(); if (cfg.gptMode === 'account' && !gptSt.loggedIn) throw new Error('Əvvəlcə "ChatGPT hesabına gir" düyməsi ilə daxil ol.'); }
+    else if (cfg.claudeMode === 'account') { await refreshClaude(); if (!claudeSt.loggedIn) throw new Error('Əvvəlcə "Claude hesabına gir" düyməsi ilə daxil ol.'); }
     $('setErr').textContent = ''; paintChips(); refreshEleven(true); $('voiceApi').style.display = cfg.elevenMode === 'api' ? '' : 'none'; if (cfg.elevenMode === 'api') loadVoices();
     closeSettings();
   } catch (e) { $('setErr').textContent = e.message; }
@@ -1306,7 +1346,7 @@ function findNotes() {
   const out = [], add = (key, kind, title, text, ...acts) => out.push({ key, kind, title, text, acts });
   const settings = ['Ayarları aç', () => openSettings()];
   if (!navigator.onLine) add('~net', 'bad', 'İnternet yoxdur', 'Video hazırlamaq və paylaşmaq üçün internetə qoşul.');
-  if (cfg.claudeMode === 'api' ? !cfg.hasAnthropic : claudeSt.loggedIn === false) add('~claude', 'bad', 'Claude qoşulmayıb', 'Claude olmadan yeni video hazırlanmır.', settings);
+  if (isGpt() ? 'installed' in gptSt && !aiOk() && !gptSt.installing : cfg.claudeMode === 'api' ? !cfg.hasAnthropic : claudeSt.loggedIn === false) add('~claude', 'bad', aiName() + ' qoşulmayıb', aiName() + ' olmadan yeni video hazırlanmır.', settings);
   if (cfg.elevenMode === 'api' && elevenSt?.ok === false) add('~eleven', 'bad', 'ElevenLabs açarı işləmir', elevenSt.error || 'Açarı yoxla.', settings);
   if (freeGB !== null && freeGB < 3) add('~disk', 'bad', 'Diskdə yer azdır', `Cəmi ${freeGB.toFixed(1).replace('.', ',')} GB qalıb. Yer açmasan, video yarımçıq qala bilər.`);
   if (update.state === 'ready') add('upd-' + update.version, 'info', `Yeni versiya hazırdır: ${update.version}`, 'Proqram bağlanıb özü yenidən açılacaq. Videoların və ayarların qalır. İndi yeniləməsən, proqramı bağlayanda yenilənəcək.', ['Yenilə', async () => { const m = await window.vs.installUpdate(); if (m) alert(m); }]);
@@ -1425,7 +1465,7 @@ function renderDetail(j, fresh) {
   if (fresh) {
     feed = []; notes = []; sideKey = ''; topicOpen = false;
     $('detail').innerHTML = `<div id="dh"></div><ol class="steps" id="steps"></ol><div class="body"><div style="min-width:0"><div class="now" id="now"></div>
-      <div class="sect">Gedişat</div><div class="feed" id="feed"></div>${j.plan ? `<details id="plan" ontoggle="if(this.open)loadPlan()"><summary>Plan və video promptu</summary><div class="plan" id="planBody"><div class="muted">Yüklənir…</div></div></details>` : ''}<details id="det"><summary>Claude-un qeydləri</summary><div class="notes" id="notes"></div></details></div><div class="side" id="side"></div></div>`;
+      <div class="sect">Gedişat</div><div class="feed" id="feed"></div>${j.plan ? `<details id="plan" ontoggle="if(this.open)loadPlan()"><summary>Plan və video promptu</summary><div class="plan" id="planBody"><div class="muted">Yüklənir…</div></div></details>` : ''}<details id="det"><summary>Süni intellektin qeydləri</summary><div class="notes" id="notes"></div></details></div><div class="side" id="side"></div></div>`;
     es?.close(); es = new EventSource(`/api/jobs/${j.id}/events`);
     es.onmessage = e => {
       const ev = JSON.parse(e.data), J = jobs.find(x => x.id === sel); if (!J) return;
@@ -1513,7 +1553,7 @@ function usagePanel(j) {
 function tokHtml(j) {
   const t = j.tokens; if (!t || !t.calls) return busyOf(j) ? '<div class="tok"><span class="tk-l">Token: hələ çağırış yoxdur</span></div>' : '';
   const total = t.in + t.cw + t.cr + t.out;
-  return `<div class="tok ${busyOf(j) ? 'live' : ''}" title="Claude-un bu işdə işlətdiyi bütün tokenlər (qurucu + yoxlayıcı)">
+  return `<div class="tok ${busyOf(j) ? 'live' : ''}" title="Süni intellektin bu işdə işlətdiyi bütün tokenlər (qurucu + yoxlayıcı)">
     <span><span class="tk-l">Token: </span><b>${kfmt(total)}</b></span>
     <span><span class="tk-l">keşdən oxu </span>${kfmt(t.cr)}</span><span><span class="tk-l">keşə yazı </span>${kfmt(t.cw)}</span>
     <span><span class="tk-l">yeni giriş </span>${kfmt(t.in)}</span><span><span class="tk-l">çıxış </span>${kfmt(t.out)}</span>
@@ -1650,7 +1690,7 @@ const YT=(()=>{
   field('kids','Uşaqlar üçün nəzərdə tutulub?',p.kids,disclosure)+field('synthetic','Realistik dəyişdirilmiş və ya sintetik məzmun?',p.synthetic,disclosure)+'<h3 class="ytSub">Üz qabığı</h3>'+field('thumb','Dizayn',p.thumb,{none:'İstifadə etmə',frame:'Videodan kadr',enhance:'Başlıqlı kadr',design:'Xüsusi kompozisiya'})+field('font','Başlıq şrifti',p.font,{'Segoe UI':'Segoe UI',Arial:'Arial',Georgia:'Georgia'})+accent(p.color)+
   '<div><label>Loqo · PNG və ya JPEG</label><input type="file" accept="image/png,image/jpeg" onchange="YT.logo(this)"><small id="ytLogo">'+(logo?'Loqo saxlanılıb':'')+'</small>'+btn('Loqonu sil','clearLogo')+'</div></div>'+
   '<p>Planlı yayım üçün hamıya açıq görünürlük seçin. Shorts üçün üç real kadr və vaxtları lokal hazırlanır. Shorts üçün kadrı YouTube tətbiqində seçin.</p>'+
-  ck('audio','Səs yoxdursa yükləməni dayandır',p.audio)+ck('captions','Nitqdən SRT hazırla',p.captions)+field('track','Subtitrin göndərilməsi',p.track||'auto',{auto:'Avtomatik · kadrda subtitr yoxdursa göndər',local:'Yalnız kompüterdə saxla',send:'Ayrıca subtitr kimi göndər'})+'<p>Avtomatik rejimdə nəticə qeyri-müəyyəndirsə SRT lokal qalır. SEO aktivdirsə Claude Code mətnlə birlikdə 15 kiçik kadrı yoxlayır.</p>'
+  ck('audio','Səs yoxdursa yükləməni dayandır',p.audio)+ck('captions','Nitqdən SRT hazırla',p.captions)+field('track','Subtitrin göndərilməsi',p.track||'auto',{auto:'Avtomatik · kadrda subtitr yoxdursa göndər',local:'Yalnız kompüterdə saxla',send:'Ayrıca subtitr kimi göndər'})+'<p>Avtomatik rejimdə nəticə qeyri-müəyyəndirsə SRT lokal qalır. SEO aktivdirsə süni intellekt mətnlə birlikdə 15 kiçik kadrı yoxlayır.</p>'
  }
  function collect(p){
   const x={track:'auto',...p,logo}
@@ -1772,11 +1812,11 @@ const YT=(()=>{
     '<div class="grid"><div class="box"><h3>Gündəlik API istifadəsi</h3><p>Bu proqram üzrə təxmin · '+esc(data.quota.day||'bu gün')+' (PT)</p><strong>'+(data.quota.uploads||0)+' / 100 yükləmə · '+(data.quota.units||0)+' / 10 000 vahid</strong><p>Standart limitlər göstərilir. Dəqiq istifadə üçün Google Cloud-a baxın.</p>'+btn('Kvotanı aç','quota')+'</div><div class="box"><h3>Lokal qaralama</h3><p>Hazır videodan mətn, üz qabığı və subtitr hazırlayın. Fayllar YouTube-a göndərilmir.</p>'+btn('Video seç','publish')+'</div></div>'
   }
   if(tab==='profile')html='<div class="box"><h3>Yayım ayarları</h3>'+picker()+(c?ck('primary','Əsas kanal',c.id===data.primary):'')+settings(p)+
-   '<h3 style="margin-top:20px">SEO profili</h3>'+ck('seo','Claude Code ilə başlıq, açıqlama, teqlər və üz qabığı mətni hazırla',p.seo)+ck('emoji','Emoji istifadəsinə icazə ver',p.emoji)+
+   '<h3 style="margin-top:20px">SEO profili</h3>'+ck('seo','Süni intellektlə başlıq, açıqlama, teqlər və üz qabığı mətni hazırla',p.seo)+ck('emoji','Emoji istifadəsinə icazə ver',p.emoji)+
    '<div class="grid">'+field('lang','Dil',p.lang,{'':'Video dili',...languages})+field('titleLimit','Maksimum başlıq uzunluğu',p.titleLimit,'number')+field('hashtags','Hashtag sayı · 0–10',p.hashtags,'number')+field('cta','Abunə çağırışı',p.cta)+field('rules','Mövzu, auditoriya, ton və xüsusi SEO qaydaları',p.rules,'area')+field('footer','Daimi açıqlama və linklər',p.footer,'area')+'</div><br>'+btn('Profili saxla','profileSave','',true)+'</div>'
   if(tab==='publish'){
    const done=Object.fromEntries(jobs.filter(j=>j.video&&j.status==='done').map(j=>[j.id,j.topic.slice(0,95)+' · v'+j.version]))
-   html='<div class="box"><h3>Hazır videodan qaralama</h3><p>Bu menyudan başlayan bütün işlər təsdiq gözləyir. Avtomatik yükləmə üçün “Yeni video” bölməsində kanalı seçin.</p>'+picker()+field('job','Video','',done)+ck('seo','Claude Code ilə SEO hazırla',p.seo)+ck('captions','Nitqdən SRT hazırla',p.captions)+'<p>SEO aktiv olduqda Claude Code mətnlə yanaşı 15 kiçik kadrı təhlil edir.</p>'+btn('Qaralama yarat','new','',true)+'</div>'
+   html='<div class="box"><h3>Hazır videodan qaralama</h3><p>Bu menyudan başlayan bütün işlər təsdiq gözləyir. Avtomatik yükləmə üçün “Yeni video” bölməsində kanalı seçin.</p>'+picker()+field('job','Video','',done)+ck('seo','Süni intellektlə SEO hazırla',p.seo)+ck('captions','Nitqdən SRT hazırla',p.captions)+'<p>SEO aktiv olduqda süni intellekt mətnlə yanaşı 15 kiçik kadrı təhlil edir.</p>'+btn('Qaralama yarat','new','',true)+'</div>'
   }
   if(tab==='queue')html=editing?editor(data.queue.find(q=>q.id===editing)):queue()
   if(tab==='stats')html=statsPanel()

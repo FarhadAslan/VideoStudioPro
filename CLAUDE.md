@@ -18,7 +18,7 @@ The old folder stays as it was: make changes here.
 Reply to the user in Azerbaijani. Ask before deleting anything from a skill; additions are fine.
 
 ## What it is
-A local Node server (`app/server.mjs`, port 4747, started by `BASLAT.bat`) that drives the Claude Code CLI to make
+A local Node server (`app/server.mjs`, port 4747, started by `BASLAT.bat`) that drives the Claude Code CLI (or Codex, see "ChatGPT") to make
 30–65 s vertical Shorts in the egg-head style. UI: `app/ui/index.html`. Pipeline per job: research + script + voice
 (ElevenLabs api or manual upload) → **fresh session** builds `story.js` from `NOTES.md` "## Handoff" → clash check +
 stills + `kontrol.py` measurements + separate reviewer → one fix round → final render.
@@ -135,3 +135,13 @@ Measured on 55 past sessions: ~251M cache-read tokens over 1784 calls; cost is c
   failed YouTube posts), so nothing is stored but what the user saw or closed (`localStorage.notes`). A key starting with `~` is an ongoing problem.
 - Updates have no popup any more: `setUpdate` in `desktop/main.cjs` → `vs.onUpdate` / `vs.installUpdate` in preload. Not started there = installed on quit.
 - `continue` on a job that never started (no session, no stage) runs it from the beginning.
+
+## ChatGPT as the second engine (after 2.6.5)
+- Settings → "Süni intellekt": `config.ai` = `claude` (default) or `chatgpt`; `gptMode` = `account` (ChatGPT sign-in) or `api` (`openaiKey`). It applies to all jobs and to the
+  YouTube texts (`askGpt`). `app/codex.mjs` runs OpenAI's Codex CLI and turns its `--json` events into Claude's stream-json shape, so the job flow in `runAgent` stays one.
+- Codex is installed on first use into `runtime\codex` (~500 MB unpacked; not a setup step, not in `missing()`). Its own `CODEX_HOME` is `data\codex` (sign-in and sessions: private,
+  never print `auth.json`). `config.toml` there is ours: raise the number in its first line in `SETTINGS` when it changes, or old computers keep the old one.
+- `codexNote` translates the skills' tool words (Skill, Read, Edit, Bash) for Codex; Codex's own shell is PowerShell, so it is told to pass our Git Bash as `shell`.
+- `job.sessionAi`: a session of the other engine is never resumed; the step starts fresh from the files. No model is set (Codex picks what the account may use); effort is `high` when
+  `effortFor` returns ''. No budget limit in OpenAI API mode.
+- Free test: append a fake `model_provider` to `data\codex\config.toml` of a test home and answer `/v1/responses` locally.

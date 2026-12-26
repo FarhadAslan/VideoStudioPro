@@ -355,7 +355,7 @@ function writeRules(job,stage) {
 prepareWork();
 
 // ---------------------------------------------------------------- settings
-const DEFAULTS = { promptMode: 'auto', claudeMode: 'account', anthropicKey: '', elevenMode: 'account', elevenKey: '', voiceId: '', voiceName: '', elevenModel: 'eleven_v3', budgetUsd: 40, language: 'azerbaijani', seconds: 45, style: 'yumurta', story: 'rick', effortBuild: 'medium' };
+const DEFAULTS = { promptMode: 'auto', ai: 'claude', gptMode: 'account', openaiKey: '', claudeMode: 'account', anthropicKey: '', elevenMode: 'account', elevenKey: '', voiceId: '', voiceName: '', elevenModel: 'eleven_v3', budgetUsd: 40, language: 'azerbaijani', seconds: 45, style: 'yumurta', story: 'rick', effortBuild: 'medium' };
 // the story style of a new job: 'rick' = planned first with the rick-clips-plan skill, 'self' = the style's own skill
 // writes the story by itself (no plan files)
 const validMode = value => ['auto','balanced','exact'].includes(value);
@@ -369,7 +369,7 @@ const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
 let config = { ...DEFAULTS, ...readJSON(CONFIG, {}) };
 const saveConfig = () => fs.writeFileSync(CONFIG, JSON.stringify(config, null, 1));
 const mask = k => (k ? k.slice(0, 7) + '…' + k.slice(-4) : '');
-const publicConfig = () => ({ ...config, anthropicKey: mask(config.anthropicKey), elevenKey: mask(config.elevenKey), hasAnthropic: !!config.anthropicKey, hasEleven: !!config.elevenKey });
+const publicConfig = () => ({ ...config, anthropicKey: mask(config.anthropicKey), openaiKey: mask(config.openaiKey), hasOpenai: !!config.openaiKey, elevenKey: mask(config.elevenKey), hasAnthropic: !!config.anthropicKey, hasEleven: !!config.elevenKey });
 
 // ---------------------------------------------------------------- runtime: tools on PATH, the official Claude Code binary
 function findBrowser() {
@@ -401,10 +401,25 @@ function runtimeEnv() {
   env.PYTHONIOENCODING = 'utf-8'; env.PYTHONUTF8 = '1';
   env.DISABLE_AUTOUPDATER = '1';
   // never let a key from the user's system decide how Claude signs in: the setting does
-  for (const k of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN', 'ELEVENLABS_API_KEY']) delete env[k];
+  for (const k of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN', 'ELEVENLABS_API_KEY', 'OPENAI_API_KEY', 'OPENAI_BASE_URL', 'CODEX_API_KEY', 'CODEX_ACCESS_TOKEN', 'CODEX_HOME']) delete env[k];
   return env;
 }
 const PY = () => { const p = path.join(RUNTIME, WIN ? 'py/Scripts/python.exe' : 'py/bin/python'); return fs.existsSync(p) ? p : (WIN ? 'python' : 'python3'); };
+
+const codex = makeCodex({ RUNTIME, DATA, runtimeEnv });
+const gpt = () => config.ai === 'chatgpt';
+const gptKey = () => config.gptMode === 'api' ? config.openaiKey : '';
+// why the chosen engine cannot start a job now ('' = it can)
+function aiMissing() {
+  if (gpt()) {
+    if (config.gptMode === 'api' && !config.openaiKey) return 'Ayarlarda OpenAI API açarını daxil et və ya "ChatGPT hesabı" rejimini seç.';
+    const s = codex.status();
+    if (!s.installed) return s.installing ? 'ChatGPT proqramı hələ yüklənir. Bir az gözlə.' : 'Ayarlarda ChatGPT-ni qoş.';
+    return config.gptMode === 'account' && !s.loggedIn ? 'Əvvəlcə Ayarlarda "ChatGPT hesabına gir" bas.' : '';
+  }
+  if (config.claudeMode === 'api') return config.anthropicKey ? '' : 'Ayarlarda Anthropic API açarını daxil et və ya "Claude hesabı" rejimini seç.';
+  return claudeStatus().loggedIn ? '' : 'Əvvəlcə Ayarlarda "Claude hesabına gir" bas.';
+}
 
 function claudeStatus() {
   const r = spawnSync(claudeBin(), ['auth', 'status', '--json'], { env: runtimeEnv(), encoding: 'utf8', timeout: 30000 });
@@ -469,6 +484,11 @@ const slugify = s => s.replace(/[а-яё]/gi, c => { const l = CYR[c.toLowerCase
 
 function friendly(e) {
   const s = String(e?.message || e);
+  if (gpt()) {
+    if (/usage limit|limit reached|rate.?limit|429/i.test(s)) return 'ChatGPT limitinə çatıldı. Limit yenilənəndən sonra "Davam et" bas və ya Ayarlarda Claude-a keç.';
+    if (/quota|billing|credit/i.test(s)) return 'OpenAI hesabında kredit qalmayıb (platform.openai.com → Billing).';
+    if (/not logged in|unauthorized|401|refresh token|sign in|log in/i.test(s)) return config.gptMode === 'account' ? 'ChatGPT girişi yoxdur və ya vaxtı bitib. Ayarlarda "ChatGPT hesabına gir" bas.' : 'OpenAI API açarı işləmir. Ayarlarda açarı yoxla.';
+  }
   if (/usage limit|limit reached|out of usage|rate.?limit|429/i.test(s)) return 'Claude limitinə çatıldı. Limit yenilənəndən sonra "Davam et" bas (və ya Ayarlarda API açarına keç).';
   if (/Not logged in|Please run \/login|Authentication|invalid x-api-key|401|oauth/i.test(s)) return config.claudeMode === 'account' ? 'Claude hesabına giriş yoxdur və ya vaxtı bitib. Ayarlarda "Claude hesabına gir" bas.' : 'Anthropic API açarı işləmir. Ayarlarda açarı yoxla.';
   if (/credit balance|billing/i.test(s)) return 'Anthropic hesabında kredit qalmayıb (console.anthropic.com → Billing).';
@@ -562,7 +582,7 @@ function activity(job, b, reviewer) {
   if (/--cues|mix\.py/.test(cmd)) { P('scenes'); return act(job, 'Musiqi və səs effektləri miks olunur'); }
   if (/render\.mjs/.test(cmd) && /--stills/.test(cmd)) { P('scenes'); return act(job, 'Sınaq kadrları çəkilir'); }
   if (/clash\.mjs/.test(cmd)) { P('scenes'); return act(job, 'Obrazların və əşyaların iç-içə keçməsi yoxlanılır'); }
-  if (b.name === 'Read' && /\.(jpe?g|png)$/i.test(base)) return act(job, 'Kadrlara baxılır və düzəlişlər axtarılır');
+  if (b.name === 'view_image' || b.name === 'Read' && /\.(jpe?g|png)$/i.test(base)) return act(job, 'Kadrlara baxılır və düzəlişlər axtarılır');
   if (/SCRIPT\.md|script\.txt|elevenlabs\.txt/.test(base) && b.name !== 'Read') { P('research'); return act(job, 'Ssenari yazılır'); }
   if (/story\.js/.test(base) && b.name !== 'Read') { P('scenes'); return act(job, 'Səhnələr, işıq və kamera qurulur'); }
   if (/toon\.js/.test(base) && b.name !== 'Read') { P('scenes'); return act(job, 'Personaj detalları əlavə olunur'); }
@@ -824,12 +844,15 @@ function runAgent(job, prompt, { vectorContent = null, role = 'builder', usageSt
     const builder = role === 'builder';
     const compactReview=vector(job)&&!builder&&Array.isArray(vectorContent);
     if (builder && exact(job) && job.exactVersion !== 2) { job.sessionId = null; job.exactVersion = 2; saveJobs(); }
+    // the user switched between Claude and ChatGPT: the other one's session cannot be resumed, start from the files
+    const ai = gpt() ? 'chatgpt' : 'claude';
+    if (builder && job.sessionId && (job.sessionAi || 'claude') !== ai) fresh = true;
     if (builder && job.sessionId) {
-      const size = contextSize(job.sessionId);
+      const size = gpt() ? codex.contextSize(job.sessionId) : contextSize(job.sessionId);
       if (fresh || size > (productionContext(job) && job.stage === "polish" && fs.existsSync(path.join(storyDir(job), "NOTES.md")) ? 90000 : FRESH_AT)) { emit(job, 'trace', `context ${Math.round(size / 1000)}k: fresh session${fresh ? ' (new stage)' : ''}`); job.sessionId = null; saveJobs(); if (!vector(job) && !exact(job) && !(bare && fresh)) prompt = (!voiceReady(job) && (job.voiceApproved || fs.existsSync(rawVoice(job))) ? voiceStart(job) : freshStart(job)) + prompt; }
     }
     writeRules(job,builder?usageStage:'review');                       // this job's CLAUDE.md: the common rules + its style (+ planning)
-    const env = runtimeEnv();
+    const env = gpt() ? codex.env(gptKey()) : runtimeEnv();
     // engine commands (clash, stills) often run longer than the 2-minute default: without this they go to the
     // background and the agent spends turns polling them
     env.BASH_DEFAULT_TIMEOUT_MS = '600000'; env.BASH_MAX_TIMEOUT_MS = '1200000';
@@ -844,7 +867,7 @@ function runAgent(job, prompt, { vectorContent = null, role = 'builder', usageSt
     env.CLAUDE_CODE_DISABLE_BUNDLED_SKILLS = '1';
     env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = '1';
     if (builder) env.CLAUDE_CODE_AUTO_COMPACT_WINDOW = String(productionContext(job) && cartoon(job) && ['build','acting'].includes(usageStage) ? 220000 : COMPACT_WINDOW);
-    if (config.claudeMode === 'api') env.ANTHROPIC_API_KEY = config.anthropicKey;
+    if (!gpt() && config.claudeMode === 'api') env.ANTHROPIC_API_KEY = config.anthropicKey;
     // API voicing happens only AFTER the user approves the voice text: until then the agent stops after writing the text (manual behavior), so no key is given and the voice is not generated early
     if (builder && config.elevenMode === 'api' && job.voiceApproved) { env.ELEVENLABS_API_KEY = config.elevenKey; env.ELEVENLABS_VOICE_ID = job.voiceId; env.ELEVENLABS_MODEL = config.elevenModel; }
     env.YS_VOICE_MODE = (config.elevenMode === 'api' && job.voiceApproved) ? 'api' : 'manual';
@@ -854,7 +877,7 @@ function runAgent(job, prompt, { vectorContent = null, role = 'builder', usageSt
     // Gmail, Drive, Canva … connectors are not for a video job, and with skipped permissions they must not be reachable).
     // --exclude-dynamic-system-prompt-sections: the system prompt stays the same across sessions, so it is cached.
     const tools = job.style==='hdr' ? ['Skill','Bash','Read','Write','Edit','Glob','Grep'] : vector(job) ? ['Skill','Read','Write','Edit','Glob','Grep'] : builder ? ['Skill', 'Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebSearch', 'WebFetch'] : ['Skill', 'Read', 'Glob', 'Grep', 'Write'];
-    const args = ['-p', '--output-format', 'stream-json', '--verbose', '--model', MODEL, ...(compactReview?[]:['--dangerously-skip-permissions']),
+    let args = ['-p', '--output-format', 'stream-json', '--verbose', '--model', MODEL, ...(compactReview?[]:['--dangerously-skip-permissions']),
       '--setting-sources', 'project', '--strict-mcp-config', '--exclude-dynamic-system-prompt-sections',
       '--append-system-prompt', compactReview?vectorQAInstructions:systemPrompt(job, builder),
       ...(compactReview?['--tools','','--input-format','stream-json','--no-session-persistence']:[
@@ -865,7 +888,23 @@ function runAgent(job, prompt, { vectorContent = null, role = 'builder', usageSt
     if (builder && job.sessionId) args.push('--resume', job.sessionId);
     const eff = effortFor(job, builder, effort);
     if (eff) { args.push('--effort', eff); emit(job, 'trace', `effort ${eff}`); }
-    const child = spawn(claudeBin(), args, { cwd: WORK, env });
+    let sheetsDir = '', codexIn = null;
+    if (gpt()) {
+      // Codex thinks at 'low' when nothing is asked: planning and reviewing need more (Claude's own default is high)
+      // the reviewer's pictures go in as files, in the order of their descriptions
+      const images = [];
+      if (compactReview) {
+        sheetsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vs-review-'));
+        codexIn = vectorContent.map(c => {
+          if (c.type === 'text') return c.text;
+          const f = path.join(sheetsDir, `sheet-${images.length + 1}.jpg`); fs.writeFileSync(f, Buffer.from(c.source.data, 'base64')); images.push(f);
+          return `[picture ${images.length}]`;
+        }).join('\n');
+      }
+      args = codex.args({ system: compactReview ? vectorQAInstructions : systemPrompt(job, builder) + '\n\n' + codexNote(codex.bash), session: builder ? job.sessionId : '', effort: eff || 'high', images, look: compactReview, web: builder && !vector(job) });
+    }
+    const child = spawn(gpt() ? codex.exe : claudeBin(), args, { cwd: WORK, env });
+    const read = gpt() ? codex.reader(builder ? job.sessionId : '') : null;
     const L = L_(job); L.child = child;
     const stage=builder||compactReview?usageStage:'review';
     const inspect=!vector(job) && builder && ['build','acting','polish','fix'].includes(stage);
@@ -878,12 +917,29 @@ function runAgent(job, prompt, { vectorContent = null, role = 'builder', usageSt
     }
     if(compactReview){
       child.stdin.on('error',err=>emit(job,'trace','Review stdin: '+err.code));
-      child.stdin.end(JSON.stringify({type:'user',message:{role:'user',content:vectorContent}})+'\n');
+      child.stdin.end(codexIn ?? JSON.stringify({type:'user',message:{role:'user',content:vectorContent}})+'\n');
     }else child.stdin.end(withBrief(job,prompt));
     if(compactReview)child.stdout.setEncoding('utf8');
     const tag = builder ? '' : '[Yoxlayıcı] ';
     const tok = tokenRun(job, builder ? 'builder' : 'reviewer',stage);
     let buf = '', result = null, errText = '';
+    const take = m => {
+      if(m.type==='system' && m.subtype==='compact_boundary') emit(job,'trace','compact '+stage+' '+(m.compact_metadata?.pre_tokens||''));
+      if (builder && m.session_id && job.sessionId !== m.session_id && m.type === 'system') { job.sessionId = m.session_id; job.sessionAi = ai; saveJobs(); }
+      if (m.type === 'assistant') {
+        tok.msg(m);
+        for (const b of m.message?.content || []) {
+          if (!compactReview && b.type === 'text' && b.text.trim()) emit(job, 'say', tag + b.text.trim());
+          else if (b.type === 'tool_use') { emit(job, 'tool', tag + summarizeTool(b)); activity(job, b, !builder); }
+        }
+      } else if (m.type === 'result') {
+        result = m; tok.result(m);
+        if (builder && m.session_id) { job.sessionId = m.session_id; }
+        const c = m.total_cost_usd || 0;
+        if (!read && config.claudeMode === 'api') { job.costUsd = (job.costUsd || 0) + c; emit(job, 'cost', `${label || (builder ? 'Qurucu' : 'Yoxlayıcı')}: $${c.toFixed(2)} (işin cəmi $${job.costUsd.toFixed(2)})`); }
+        saveJobs();
+      }
+    };
     child.stdout.on('data', d => {
       buf += d.toString();
       let nl;
@@ -891,32 +947,20 @@ function runAgent(job, prompt, { vectorContent = null, role = 'builder', usageSt
         const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
         if (!line.startsWith('{')) continue;
         let m; try { m = JSON.parse(line); } catch { continue; }
-        if(m.type==='system' && m.subtype==='compact_boundary') emit(job,'trace','compact '+stage+' '+(m.compact_metadata?.pre_tokens||''));
-        if (builder && m.session_id && job.sessionId !== m.session_id && m.type === 'system') { job.sessionId = m.session_id; saveJobs(); }
-        if (m.type === 'assistant') {
-          tok.msg(m);
-          for (const b of m.message?.content || []) {
-            if (!compactReview && b.type === 'text' && b.text.trim()) emit(job, 'say', tag + b.text.trim());
-            else if (b.type === 'tool_use') { emit(job, 'tool', tag + summarizeTool(b)); activity(job, b, !builder); }
-          }
-        } else if (m.type === 'result') {
-          result = m; tok.result(m);
-          if (builder && m.session_id) { job.sessionId = m.session_id; }
-          const c = m.total_cost_usd || 0;
-          if (config.claudeMode === 'api') { job.costUsd = (job.costUsd || 0) + c; emit(job, 'cost', `${label || (builder ? 'Qurucu' : 'Yoxlayıcı')}: $${c.toFixed(2)} (işin cəmi $${job.costUsd.toFixed(2)})`); }
-          saveJobs();
-        }
+        for (const e of read ? read.event(m) : [m]) take(e);
       }
     });
     child.stderr.on('data', d => { errText += d.toString(); if (errText.length > 20000) errText = errText.slice(-5000); });
     child.on('error', reject);
     child.on('close', code => {
-      L.child = null; tok.done(builder?job.sessionId:null); if(inspect)updateEdits(job,prev); saveJobs();
+      if (read) for (const e of read.end()) take(e);
+      if (sheetsDir) fs.rmSync(sheetsDir, { recursive: true, force: true });
+      L.child = null; tok.done(builder&&!read?job.sessionId:null); if(inspect)updateEdits(job,prev); saveJobs();
       if (stopped(job)) return resolve('');
-      if (!result) return reject(new Error((errText.trim().split('\n').slice(-3).join(' ') || `Claude Code dayandı (kod ${code})`).slice(0, 500)));
+      if (!result) return reject(new Error((errText.trim().split('\n').slice(-3).join(' ') || `${read ? 'ChatGPT' : 'Claude Code'} dayandı (kod ${code})`).slice(0, 500)));
       if (result.subtype === 'success' && !result.is_error) return resolve(result.result || '');
       if (result.subtype === 'error_max_budget_usd') return reject(new Error(`Büdcə limiti ($${config.budgetUsd}) bitdi. Ayarlarda limiti artırıb "Davam et" bas.`));
-      reject(new Error(String(result.result || result.subtype || 'Claude Code xətası').slice(0, 500)));
+      reject(new Error(String(result.result || result.subtype || 'AI xətası').slice(0, 500)));
     });
   });
 }
@@ -1610,7 +1654,7 @@ async function vectorReview(j,edits,preview,ask){
    emit(j,'trace','Vector review uses file tools: '+error.message);
    return legacy();
  }
- const key=crypto.createHash('sha256').update(JSON.stringify([MODEL,vectorQAInstructions,packet.content])).digest('hex');
+ const key=crypto.createHash('sha256').update(JSON.stringify([gpt()?'chatgpt':MODEL,vectorQAInstructions,packet.content])).digest('hex');
  const cache=path.join(qa,'review-clean.sha256');
  if(readJSON(cache,null)===key){
    act(j,'Dəyişməyən kadrların əvvəlki yoxlaması təsdiqləndi');return;
@@ -1774,6 +1818,10 @@ async function runJob(job) {
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
 const readBody = req => new Promise(r => { let s = ''; req.on('data', d => { s += d; if (s.length > 1e6) req.destroy(); }); req.on('end', () => { try { r(JSON.parse(s || '{}')); } catch { r({}); } }); });
 
+async function checkOpenai(key) {
+  const r = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + key } });
+  if (!r.ok) throw new Error(`OpenAI açarı qəbul olunmadı (${r.status}).`);
+}
 async function checkAnthropic(key) {
   const r = await fetch('https://api.anthropic.com/v1/models?limit=1', { headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' } });
   if (!r.ok) throw new Error(`Anthropic açarı qəbul olunmadı (${r.status}).`);
@@ -1862,8 +1910,9 @@ import {instagram} from './instagram.mjs';
 import {tiktok} from './tiktok.mjs';
 let igService, ttService;
 import {studio as makeYoutube} from './youtube.mjs';
+import { makeCodex, codexNote } from './codex.mjs';
 let ytStudio;
-function ytService(){return ytStudio ||= makeYoutube({DATA,VIDEOS,APP,PY,LANG_CODE,storyDir,runtimeEnv,claudeBin,jobById,readBody,send})}
+function ytService(){return ytStudio ||= makeYoutube({DATA,VIDEOS,APP,PY,LANG_CODE,storyDir,runtimeEnv,claudeBin,askGpt:()=>gpt()&&((input,image,cwd)=>codex.ask(input,{image,cwd,key:gptKey()})),jobById,readBody,send})}
 try{ytService()}catch{console.warn('YouTube Studio initialization failed')}
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -1883,6 +1932,10 @@ const server = http.createServer(async (req, res) => {
       const b = await readBody(req);
       if (b.anthropicKey && !b.anthropicKey.includes('…')) { await checkAnthropic(b.anthropicKey.trim()); config.anthropicKey = b.anthropicKey.trim(); }
       if (b.elevenKey && !b.elevenKey.includes('…')) { await elevenVoices(b.elevenKey.trim()); config.elevenKey = b.elevenKey.trim(); }
+      if (b.openaiKey && !b.openaiKey.includes('…')) { await checkOpenai(b.openaiKey.trim()); config.openaiKey = b.openaiKey.trim(); }
+      if (['claude', 'chatgpt'].includes(b.ai)) config.ai = b.ai;
+      if (['account', 'api'].includes(b.gptMode)) config.gptMode = b.gptMode;
+      if (gpt() && config.gptMode === 'api' && config.openaiKey) codex.install().catch(() => {});
       if (['account', 'api'].includes(b.claudeMode)) config.claudeMode = b.claudeMode;
       if (['account', 'api'].includes(b.elevenMode)) config.elevenMode = b.elevenMode;
       for (const k of ['voiceId', 'voiceName', 'elevenModel', 'language']) if (typeof b[k] === 'string' && b[k]) config[k] = b[k];
@@ -1900,17 +1953,19 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/claude/status') return send(res, 200, claudeStatus());
     if (p === '/api/claude/login' && req.method === 'POST') { claudeLogin(); return send(res, 200, { ok: true }); }
     if (p === '/api/claude/logout' && req.method === 'POST') { claudeLogout(); return send(res, 200, claudeStatus()); }
+    if (p === '/api/gpt/status') return send(res, 200, codex.status());
+    if (p === '/api/gpt/login' && req.method === 'POST') { codex.connect().catch(() => {}); return send(res, 200, { ok: true }); }   // status() reports the error
+    if (p === '/api/gpt/logout' && req.method === 'POST') { codex.logout(); return send(res, 200, codex.status()); }
     if (p === '/api/open' && req.method === 'POST') {
       const b = await readBody(req);
-      const allowed = { eleven: 'https://elevenlabs.io/app/speech-synthesis/text-to-speech', elevenKeys: 'https://elevenlabs.io/app/developers/api-keys', elevenLogin: 'https://elevenlabs.io/sign-in', console: 'https://platform.claude.com/settings/keys' };
+      const allowed = { eleven: 'https://elevenlabs.io/app/speech-synthesis/text-to-speech', elevenKeys: 'https://elevenlabs.io/app/developers/api-keys', elevenLogin: 'https://elevenlabs.io/sign-in', console: 'https://platform.claude.com/settings/keys', openaiKeys: 'https://platform.openai.com/api-keys' };
       if (allowed[b.target]) openUrl(allowed[b.target]); return send(res, 200, { ok: true });
     }
     if (p === '/api/voices') { if (!config.elevenKey) return send(res, 400, { error: 'ElevenLabs açarı yoxdur.' }); return send(res, 200, await elevenVoices(config.elevenKey)); }
     if (p === '/api/jobs' && req.method === 'GET') return send(res, 200, [...jobs].reverse());
     if (p === '/api/jobs' && req.method === 'POST') {
       const b = await readBody(req);
-      if (config.claudeMode === 'api' && !config.anthropicKey) return send(res, 400, { error: 'Ayarlarda Anthropic API açarını daxil et və ya "Claude hesabı" rejimini seç.' });
-      if (config.claudeMode === 'account' && !claudeStatus().loggedIn) return send(res, 400, { error: 'Əvvəlcə Ayarlarda "Claude hesabına gir" bas.' });
+      { const why = aiMissing(); if (why) return send(res, 400, { error: why }); }
       if (!canvasStyle(STYLES[b.style]?b.style:config.style) && config.elevenMode === 'api' && !config.elevenKey) return send(res, 400, { error: 'Ayarlarda ElevenLabs API açarını daxil et və ya "ElevenLabs hesabı" rejimini seç.' });
       if (!b.topic || b.topic.trim().length < 3) return send(res, 400, { error: 'Mövzunu yaz.' });
       const style = STYLES[b.style] ? b.style : config.style || 'yumurta';
@@ -1925,7 +1980,7 @@ const server = http.createServer(async (req, res) => {
       const orients = STYLES[style].orients, orientation = orients.includes(b.orientation) ? b.orientation : orients[0];
       const job = { id, slug, style, ...(style==='cartoon'?{kit:'master'}:{}), orientation, story, plan, promptMode, topic: b.topic.trim(), language, length, seconds: LENGTHS[length].target, words: wordBudget(length, language),
         voiceMode: canvasStyle(style)?(length!=='demo'&&b.vectorAudio==='manual'?'manual':'effects'):config.elevenMode === 'api' ? 'api' : 'manual', voiceId: canvasStyle(style)?'':b.voiceId || config.voiceId, voiceName: canvasStyle(style)?(length!=='demo'&&b.vectorAudio==='manual'?'Öz səsim':'Yerli effektlər'):b.voiceName || config.voiceName,
-        claudeMode: config.claudeMode, model: MODEL, created: Date.now(), costUsd: 0 };
+        ai: config.ai, claudeMode: config.claudeMode, model: gpt() ? 'chatgpt' : MODEL, created: Date.now(), costUsd: 0 };
       if (job.voiceMode === 'api' && !job.voiceId) return send(res, 400, { error: 'Səs seç.' });
       if(b.youtube)job.youtube=ytService().plan(b.youtube); jobs.push(job); saveJobs(); enqueue(job); return send(res, 200, job);
     }
