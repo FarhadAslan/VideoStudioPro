@@ -62,6 +62,11 @@ export function studio({DATA,VIDEOS,APP,PY,LANG_CODE,storyDir,runtimeEnv,claudeB
   if(r.status===429||r.status>=500)throw transient('Google müvəqqəti əlçatan deyil')
   if(!r.ok&&r.status!==308){
    const x=await r.json().catch(()=>({})),reason=x.error?.errors?.[0]?.reason||x.error?.status||x.error
+   // the API is off in the user's own Google project; its number is the first part of the client id, so the link opens the right project
+   if(reason==='accessNotConfigured'||x.error?.details?.some?.(d=>d.reason==='SERVICE_DISABLED')){
+    const [api,name]=/youtubeanalytics/.test(url)?['youtubeanalytics','YouTube Analytics API']:/youtubereporting/.test(url)?['youtubereporting','YouTube Reporting API']:['youtube','YouTube Data API v3'],project=/^\d+/.exec(auth.client?.client_id||'')?.[0]
+    fail('Google layihənizdə '+name+' aktiv deyil. Bu səhifəni açıb “Enable” basın, 2-3 dəqiqə gözləyin və yenidən cəhd edin: https://console.cloud.google.com/apis/library/'+api+'.googleapis.com'+(project?'?project='+project:''))
+   }
    const guide={invalid_grant:'Kanalı Google ilə yenidən qoşun.',quotaExceeded:'API kvotası bitib. Yenilənməni gözləyin.',insufficientPermissions:'Tələb olunan Google icazələrini yoxlayın.',forbidden:'Kanalın icazələrini yoxlayın.',uploadLimitExceeded:'Kanalın yükləmə limiti bitib.'}
    const hint=Object.hasOwn(guide,reason)?guide[reason]:r.status===401?'Google bağlantısını yeniləyin.':r.status===404&&options.method==='PUT'?'Sessiya tapılmadı. Təkrar göndərmədən əvvəl kanalı yoxlayın.':''
    fail(hint+' Google '+r.status+' · '+(typeof reason==='string'?reason.slice(0,75):'Sorğunu yoxlayın'))
@@ -103,7 +108,8 @@ export function studio({DATA,VIDEOS,APP,PY,LANG_CODE,storyDir,runtimeEnv,claudeB
      db.channels[id]={id,name:s.title,handle:s.customUrl,image:s.thumbnails?.default?.url,analytics:t.scope?.includes('yt-analytics.readonly')||false,profile:db.channels[id]?.profile||{...defaults},verified:now()}
      db.primary||=id;save();login='Kanal qoşuldu'
     }catch(e){login=e.message}finally{pending=false}
-    res.writeHead(200,{'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-store'});res.end(login+' · Video Studio Pro pəncərəsinə qayıdın.')
+    const text=(login+(/https:/.test(login)?'':' · Video Studio Pro pəncərəsinə qayıdın.')).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';').replace(/https:\S+/,'<br><br><a href="$&">Google səhifəsini aç →</a><br><br>Sonra Video Studio Pro pəncərəsinə qayıdıb kanalı yenidən qoşun.')
+    res.writeHead(200,{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'});res.end('<!doctype html><meta charset="utf-8"><title>Video Studio Pro</title><body style="font:18px/1.6 Segoe UI,sans-serif;max-width:640px;margin:12vh auto;padding:0 20px">'+text)
    })
    listener.on('error',e=>{pending=false;reject(e)})
    listener.listen(0,'127.0.0.1',()=>{

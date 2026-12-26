@@ -146,3 +146,10 @@ Measured on 55 past sessions: ~251M cache-read tokens over 1784 calls; cost is c
 - `job.sessionAi`: a session of the other engine is never resumed; the step starts fresh from the files. No model is set (Codex picks what the account may use); effort is `high` when
   `effortFor` returns ''. No budget limit in OpenAI API mode.
 - Free test: append a fake `model_provider` to `data\codex\config.toml` of a test home and answer `/v1/responses` locally.
+
+## Logo and text helper (after 2.7.2)
+- Logo / brand name: `BRAND` in `app/ui/index.html` draws one PNG for a 1080 px picture (`localStorage.brand`), the job keeps it in `data\brands\<id>.png` + `job.brand.pos`;
+  `brandVideo` in server.mjs lays it over the finished film in every style (audio copied). If that fails the video is saved without it.
+- AI helper: `AIH` in the UI, `POST /api/helper` (`helper`, `askAi`): three variants for YouTube or TikTok through the chosen engine. Nothing is posted by it.
+- YouTube `accessNotConfigured`: `request` in youtube.mjs names the API that is off and links to it in the user's own Google project.
+- Guide pictures: `app/ui/img/yt-*.jpg` are real screenshots (2026-12-26) with names cut out and the buttons marked; `pic()` / `YT.zoom` in the UI. New ones must not show a name, e-mail or channel.

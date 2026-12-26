@@ -205,6 +205,11 @@
   .seg button:hover { background:var(--seg-h); color:var(--ink); }
   .seg button.on { background:var(--grad-soft); color:var(--ink); box-shadow:0 0 0 1px var(--accent-line), 0 4px 14px -8px rgba(139,92,246,.9); }
   .langs button { font-size:12.5px; padding:7px 4px; }
+  #brandBox { margin-top:16px; } #brandBox summary { cursor:pointer; font-weight:600; } #brandBox[open] { padding:0 14px 14px; } #brandBox[open] summary { margin:0 -14px; } #brandBox .small { margin-top:10px; }
+  .brandView { position:relative; width:150px; aspect-ratio:9/16; margin:12px 0; border-radius:12px; border:1px solid var(--accent-line); background:linear-gradient(160deg,#7fb4dd,#d9c08f 55%,#4b5a45); overflow:hidden; }
+  .brandView.wide { width:240px; aspect-ratio:16/9; } .brandView canvas { position:absolute; }
+  #aiDlg .aiV { border:1px solid var(--accent-line); border-radius:12px; padding:12px; margin-top:12px; } #aiDlg .aiV p { white-space:pre-wrap; overflow-wrap:anywhere; margin:6px 0; } #aiDlg .aiV h3 { margin:0; font-size:15px; }
+  #aiQuick { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
   .lens { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .lenc { display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:12px 14px; border-radius:14px; text-align:left; white-space:normal; border:1.5px solid var(--line2); background:rgba(0,0,0,.2); position:relative; }
   .lenc:hover { border-color:var(--line3); background:rgba(0,0,0,.2); }
@@ -575,6 +580,18 @@
           <div class="lens" id="lengths"></div>
           <label>Format</label>
           <div class="lens" id="orients"></div>
+          <details id="brandBox"><summary>Loqo və ya brend adı <span class="hint" id="brandNow"></span></summary>
+            <label for="brandText">Səhifə və ya brend adı</label>
+            <input id="brandText" maxlength="40" placeholder="Məsələn: @sehifem" autocomplete="off" oninput="BRAND.set({text:this.value})">
+            <label for="brandPick">Loqo şəkli (şəffaf fonlu PNG daha yaxşı görünür)</label>
+            <button type="button" class="small" id="brandPick" style="margin-top:0" onclick="$('brandLogo').click()">Şəkil seç…</button><input hidden id="brandLogo" type="file" accept="image/png,image/jpeg,image/webp" onchange="BRAND.logo(this.files[0]);this.value=''">
+            <label for="brandPos">Yeri</label>
+            <select id="brandPos" onchange="BRAND.set({pos:this.value})"><option value="tr">Yuxarı sağ</option><option value="tl">Yuxarı sol</option><option value="br">Aşağı sağ</option><option value="bl">Aşağı sol</option></select>
+            <div class="brandView" id="brandView" aria-hidden="true"><canvas id="brandCanvas"></canvas></div>
+            <div class="hint">Bütün video boyu görünür. Növbəti videolar üçün yadda saxlanır. Şaquli videoda yuxarı daha yaxşıdır: aşağını TikTok və Shorts düymələri örtə bilər.</div>
+            <div class="err" id="brandErr" role="status"></div>
+            <button class="small" onclick="BRAND.clear()">Təmizlə</button>
+          </details>
           <div id="vectorBox" hidden>
             <label for="vectorAudio">Səs</label>
             <select id="vectorAudio"><option value="effects">Yerli effektlər · diktorsuz</option><option value="manual">Səs yazısını özüm yükləyəcəyəm</option></select>
@@ -640,7 +657,7 @@
 <p role="status" id="ttMsg"></p></div>
 <div class="card" style="margin-top:16px"><h3>Videonu hazırlayın</h3>
 <label for="ttVideo">Kitabxanadan video seçin</label><select id="ttVideo" onchange="TT.preview()"></select>
-<label for="ttTitle">Açıqlama və həştəqlər</label><textarea maxlength="2200" id="ttTitle" placeholder="Videonuzu bir neçə cümlə ilə təqdim edin…" oninput="$('ttCount').textContent=this.value.length+' / 2200'"></textarea><small id="ttCount">0 / 2200</small>
+<label for="ttTitle">Açıqlama və həştəqlər</label><button class="small" style="margin-bottom:8px" onclick="AIH.open('tiktok',$('ttVideo').value)">✨ AI köməkçi</button><textarea maxlength="2200" id="ttTitle" placeholder="Videonuzu bir neçə cümlə ilə təqdim edin…" oninput="$('ttCount').textContent=this.value.length+' / 2200'"></textarea><small id="ttCount">0 / 2200</small>
 <label for="ttPrivacy">Videonu kim görə bilər</label><select id="ttPrivacy" onchange="TT.check()"><option value="">Əvvəlcə hesabı qoşun</option></select>
 <fieldset class="ttSet"><legend>İcazə verin</legend>
 <label><input type="checkbox" id="ttComment">Şərh</label><label><input type="checkbox" id="ttDuet">Duet</label><label><input type="checkbox" id="ttStitch">Stitch</label></fieldset>
@@ -747,6 +764,11 @@
 #yt .ytGuide{border-color:var(--accent)}
 #yt .ytGuide ol{margin:10px 0 16px;padding-left:22px;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
 #yt .ytGuide li{margin:6px 0}
+#yt .ytGuide figure{margin:12px 0;max-width:560px}
+#yt .ytGuide figure img{display:block;width:100%;border-radius:10px;border:1px solid var(--accent-line);cursor:zoom-in}
+#yt .ytGuide figcaption{font-size:12.5px;opacity:.75;margin-top:6px}
+.ytZoom{width:min(1180px,95vw);max-height:94vh;overflow:auto;padding:12px}
+.ytZoom img{display:block;max-width:100%;margin:10px auto 0}
 #yt .ytGuide .ytbar{margin-top:14px}
 #yt .ytSteps{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 16px}
 #yt .ytSteps button{border-radius:30px;font-size:12px}
@@ -834,6 +856,18 @@
   </div>
 </div>
 
+<dialog id="aiDlg" style="width:min(620px, 94vw)" aria-labelledby="aiHead">
+  <div class="dlg-h"><div style="flex:1"><h2 id="aiHead">AI köməkçi</h2><div class="hint" id="aiFor" style="overflow-wrap:anywhere"></div></div>
+    <button class="ghost small" aria-label="Bağla" onclick="aiDlg.close()">✕</button></div>
+  <div class="dlg-b">
+    <label for="aiWish">Nə istəyirsən? (boş da qala bilər)</label>
+    <textarea id="aiWish" maxlength="500" style="min-height:64px" placeholder="Məsələn: daha emosional olsun, sonda abunə olmağa çağırsın"></textarea>
+    <div id="aiQuick"><button class="small">Daha cəlbedici</button><button class="small">Daha qısa</button><button class="small">Sual ilə başlasın</button><button class="small">Daha zarafatlı</button></div>
+    <button class="main" id="aiGo" onclick="AIH.run()">Mətnləri hazırla</button>
+    <div class="err" id="aiErr" role="status"></div><div id="aiOut"></div>
+  </div>
+</dialog>
+
 <dialog id="delDlg" style="width:min(440px, 94vw)">
   <div class="dlg-h"><div style="flex:1"><h2>Videonu sil</h2><div class="hint" id="delTitle" style="overflow-wrap:anywhere"></div></div>
     <button class="ghost small" aria-label="Bağla" onclick="delDlg.close()">✕</button></div>
@@ -900,6 +934,7 @@ function paintOrients() {
   $('orients').innerHTML = Object.entries(ORIENTS).map(([k, O]) => { const can = ok.includes(k);
     return `<button type="button" class="lenc ${k === orientation ? 'on' : ''}" aria-pressed="${k === orientation}" ${can ? `onclick="orientation='${k}';paintOrients()"` : 'disabled style="opacity:.45;cursor:not-allowed"'}>
     <span class="ln1">${O.name}</span><span class="ln2">${O.sub}</span>${can ? '' : '<span class="ln3 slow">Bu stildə yoxdur</span>'}</button>`; }).join('');
+  if (page === 'new') BRAND.draw();
 }
 // the two lengths (2.4): short 20-30 s (never past 30 s, tolerated to 35 s) and long 50-60 s
 const LENGTHS = {
@@ -1071,7 +1106,7 @@ function route() {
   if (page !== 'job' && sel) leaveJob();
   if(page==='tiktok')TT.open();else $('ttPreview').querySelector('video')?.pause();
   if(page==='instagram')IG.open();else $('igPreview').querySelector('video')?.pause();
-  if (page === 'youtube') YT.open(location.hash==='#/youtube/stats'?'stats':location.hash==='#/youtube/queue'?'queue':location.hash==='#/youtube/channels'?'channels':undefined);if(page==='new'&&was!=='new')YT.init();
+  if (page === 'youtube') YT.open(location.hash==='#/youtube/stats'?'stats':location.hash==='#/youtube/queue'?'queue':location.hash==='#/youtube/channels'?'channels':undefined);if(page==='new'&&was!=='new'){YT.init();BRAND.init();}
   if (page === 'job') openJob(r.id);
   if (page === 'settings' && was !== 'settings') fillSettings();
   if (page === 'new' && was !== 'new') setTimeout(() => $('topic').focus(), 50);
@@ -1271,6 +1306,69 @@ async function saveSettings() {
 }
 
 // ---------- jobs
+// the logo / brand name is drawn here once, for a 1080 px picture; the server lays exactly this PNG over the film
+const BRAND = (() => {
+  let d = { text: '', logo: '', pos: 'tr' }, img = null, turn = 0;
+  try { d = { ...d, ...JSON.parse(localStorage.brand || '{}') }; } catch {}
+  const used = () => !!(d.text.trim() || img), err = t => { $('brandErr').textContent = t; };
+  function draw() {
+    const c = $('brandCanvas'), g = c.getContext('2d'), text = d.text.trim();
+    const k = img ? Math.min(300 / img.width, 130 / img.height) : 0, lw = img ? img.width * k : 0, lh = img ? img.height * k : 0;
+    let size = 46; const font = () => { g.font = `700 ${size}px "Segoe UI", Arial, sans-serif`; return g.measureText(text).width; };
+    let tw = text ? font() : 0; while (tw > 560 && size > 20) { size -= 2; tw = font(); }
+    const gap = lw && tw ? 16 : 0; c.width = Math.ceil(lw + gap + tw) + 20; c.height = Math.ceil(Math.max(lh, text ? size * 1.35 : 0)) + 20;
+    if (!used()) c.width = c.height = 1;
+    g.globalAlpha = .92; if (img) g.drawImage(img, 10, (c.height - lh) / 2, lw, lh);
+    if (text) { font(); g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 9; g.shadowOffsetY = 2; g.fillStyle = '#fff'; g.fillText(text, 10 + lw + gap, c.height / 2 + 1); }
+    const wide = orientation === 'landscape', W = wide ? 1920 : 1080, H = wide ? 1080 : 1920;
+    $('brandView').classList.toggle('wide', wide);
+    c.style.cssText = `width:${c.width / W * 100}%;${d.pos[1] === 'l' ? 'left' : 'right'}:${48 / W * 100}%;${d.pos[0] === 't' ? 'top' : 'bottom'}:${wide ? 5 : 7}%`;
+    $('brandNow').textContent = used() ? '· ' + (text || 'loqo') : '· yoxdur';
+  }
+  function keep() { try { localStorage.brand = JSON.stringify(d); } catch {} draw(); }
+  function loadLogo() { const n = ++turn; if (!d.logo) { img = null; return draw(); } const i = new Image(); i.onload = () => { if (n === turn) { img = i; draw(); } }; i.src = d.logo; }
+  async function logo(file) {
+    err(''); if (!file) return;
+    try {   // kept small: it is remembered in the browser storage and sent with each job
+      const b = await createImageBitmap(file), k = Math.min(1, 600 / b.width, 260 / b.height), c = document.createElement('canvas');
+      c.width = Math.max(1, b.width * k); c.height = Math.max(1, b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+      d.logo = c.toDataURL('image/png'); keep(); loadLogo();
+    } catch { err('Bu şəkil açılmadı. PNG və ya JPG seç.'); }
+  }
+  function init() { $('brandText').value = d.text; $('brandPos').value = d.pos; loadLogo(); draw(); }
+  function clear() { d = { ...d, text: '', logo: '' }; $('brandText').value = ''; err(''); keep(); loadLogo(); }
+  return { init, draw, logo, clear, set: x => { d = { ...d, ...x }; keep(); }, value: () => { draw(); return used() ? { pos: d.pos, png: $('brandCanvas').toDataURL('image/png') } : undefined; } };
+})();
+// writes titles, descriptions, hashtags, cover words and a first comment; the user picks one and can still edit it
+const AIH = (() => {
+  let platform = '', job = '', list = [], turn = 0;
+  const F = { youtube: { title: 'yt_title', desc: 'yt_desc', tags: 'yt_tags', cover: 'yt_cover' }, tiktok: { desc: 'ttTitle' } };
+  function open(p, id) {
+    const j = jobs.find(x => x.id === id); if (!j) return alert('Əvvəlcə video seç.');
+    if (p !== platform || id !== job) { list = []; turn++; $('aiWish').value = ''; $('aiErr').textContent = ''; $('aiGo').disabled = false; paint(); }
+    platform = p; job = id; $('aiFor').textContent = (p === 'tiktok' ? 'TikTok' : 'YouTube') + ' · ' + shortTitle(j.topic); $('aiDlg').showModal();
+  }
+  function paint() {
+    const line = (t, v) => v ? `<div class="hint">${t}</div><p>${esc(v)}</p>` : '';
+    $('aiOut').innerHTML = list.map((v, i) => `<div class="aiV"><h3>${i + 1}. ${esc(v.title || 'Variant')}</h3>${line('Açıqlama', v.desc)}${line('Teqlər', v.tags)}${line('Üz qabığı mətni', v.cover)}${line('İlk şərh (özün yazırsan)', v.comment)}<button class="main small" onclick="AIH.use(${i})">İstifadə et</button>${v.comment ? ` <button class="small" onclick="AIH.copy(${i},this)">Şərhi kopyala</button>` : ''}</div>`).join('');
+  }
+  async function run() {
+    const n = ++turn; $('aiGo').disabled = true; $('aiErr').textContent = 'Hazırlanır, bir dəqiqəyə qədər çəkə bilər…';
+    try {
+      const now = Object.fromEntries(Object.entries(F[platform]).map(([k, id]) => [k, $(id)?.value || '']));
+      const x = await api('/api/helper', { method: 'POST', body: { job, platform, wish: $('aiWish').value, now } });
+      if (n !== turn) return; list = x.variants; $('aiErr').textContent = ''; paint();
+    } catch (e) { if (n === turn) $('aiErr').textContent = e.message; }
+    finally { if (n === turn) $('aiGo').disabled = false; }
+  }
+  function use(i) {
+    for (const [k, id] of Object.entries(F[platform])) { const el = $(id); if (el && list[i][k]) { el.value = list[i][k]; el.dispatchEvent(new Event('input')); } }
+    $('aiDlg').close();
+  }
+  async function copy(i, b) { try { await navigator.clipboard.writeText(list[i].comment); b.textContent = 'Kopyalandı'; } catch { b.textContent = 'Kopyalanmadı'; } }
+  $('aiQuick').onclick = e => { if (e.target.tagName === 'BUTTON') { $('aiWish').value = e.target.textContent; if (!$('aiGo').disabled) run(); } };
+  return { open, run, use, copy };
+})();
 let creating = false;
 async function createJob() {
   if (creating) return;
@@ -1280,7 +1378,7 @@ async function createJob() {
   try {
     const story = $('story').value, promptMode = $('promptMode').value;
     await api('/api/config', { method: 'POST', body: { voiceId: v?.id || '', voiceName: v?.name || '', language: lang, length, style, story, promptMode, orientation } });
-    const j = await api('/api/jobs', { method: 'POST', body: { youtube:YT.selection(), vectorAudio:canvasStyle(style)?$('vectorAudio').value:undefined, topic: $('topic').value, language: lang, length, voiceId: v?.id, voiceName: v?.name, style, story, promptMode, orientation } });
+    const j = await api('/api/jobs', { method: 'POST', body: { brand: BRAND.value(), youtube:YT.selection(), vectorAudio:canvasStyle(style)?$('vectorAudio').value:undefined, topic: $('topic').value, language: lang, length, voiceId: v?.id, voiceName: v?.name, style, story, promptMode, orientation } });
     $('topic').value = ''; await loadJobs(); select(j.id);
   } catch (e) { $('newErr').textContent = e.message; }
   finally { creating = false; btn.disabled = false; }
@@ -1776,19 +1874,23 @@ const YT=(()=>{
   return '<div class="box"><div class="ytbar"><h3 class="wide">Yayım məlumatları · v'+q.version+'</h3>'+btn('Geri','back')+'</div><p>'+esc(q.video)+'</p>'+picker()+
   (q.check?'<p class="warn">'+(q.check.silent?'Səs yoxdur. ':'')+(q.check.black?'Qara kadr aşkarlanıb. ':'')+(q.check.vertical?'Şaquli video. ':'')+'</p>':'')+
   extras(q)+(q.variants?.length?'<h3>SEO variantları</h3><p>Birinci seçim tövsiyə olunur. Bal redaktə qiymətidir, baxış proqnozu deyil.</p>'+q.variants.map((a,i)=>'<details><summary>'+esc(a.title)+' · '+a.score+'/100</summary><p>'+esc(a.desc)+'</p>'+btn('Bu variantı seç','variant',String(i))+'</details>').join(''):'')+(q.cover?'<img class="ytCover" src="/api/yt/cover/'+q.id+'?v='+q.cover+'">':'')+
-  field('title','Başlıq · 100 simvoladək',m.title)+field('desc','Açıqlama və hashtaglar',m.desc,'area')+field('tags','Teqlər · vergüllə ayırın',m.tags)+field('cover','Üz qabığı mətni',m.cover)+(m.lang==='az'?btn('Qrammatikanı yoxla','proof',q.id):'')+field('lang','Video dili',m.lang,languages)+field('srt','Subtitrlər · SRT',m.srt,'area')+settings(q.p,true)+
+  '<button class="small" onclick="AIH.open(\'youtube\',\''+esc(q.job)+'\')">✨ AI köməkçi</button>'+field('title','Başlıq · 100 simvoladək',m.title)+field('desc','Açıqlama və hashtaglar',m.desc,'area')+field('tags','Teqlər · vergüllə ayırın',m.tags)+field('cover','Üz qabığı mətni',m.cover)+(m.lang==='az'?btn('Qrammatikanı yoxla','proof',q.id):'')+field('lang','Video dili',m.lang,languages)+field('srt','Subtitrlər · SRT',m.srt,'area')+settings(q.p,true)+
   '<p>Yükləmə ilə YouTube xidmət şərtlərini və icma qaydalarını qəbul etdiyinizi, başqalarının müəlliflik və məxfilik hüquqlarını pozmadığınızı təsdiqləyirsiniz.</p><div class="ytbar">'+btn('Saxla və üz qabığını yenilə','save',q.id)+(selected?btn('YouTube-a yüklə','upload',q.id,true):'')+'</div></div>'
  }
 
  // First-channel guide. localStorage.ytGuide: missing = not asked yet, 0-5 = open step, 'off' = ended.
  const site=(url,t)=>'<a target="_blank" rel="noopener" href="https://'+url+'">'+t+'</a>'
+ // real screenshots of the Google and YouTube pages (app/ui/img/yt-*.jpg), names cut out, the buttons to press marked
+ const pic=(n,t)=>'<figure><a href="/img/yt-'+n+'.jpg" onclick="YT.zoom(this);return false" aria-label="Şəkli böyüt"><img src="/img/yt-'+n+'.jpg" alt="'+t+'"></a><figcaption>'+t+'</figcaption></figure>'
+ const loginText=()=>esc(data.login).replace(/https:\S+/,u=>'<a target="_blank" rel="noopener" href="'+u+'">Google səhifəsini aç →</a>')
  const steps=[
-  ['Google hesabı','<p>YouTube kanalı Google hesabına bağlıdır. Gmail ünvanınız varsa, hesabınız hazırdır.</p><ol><li>Hesabınız yoxdursa, '+site('accounts.google.com/signup','Google hesabı yaradın')+'.</li><li>Varsa, brauzerdə həmin hesabla daxil olun və növbəti addıma keçin.</li></ol>'],
-  ['Kanalı yaradın','<ol><li>'+site('www.youtube.com/account','YouTube hesab ayarlarını açın')+'.</li><li>“Kanal əlavə et və ya idarə et” (Add or manage channel(s)), sonra “Kanal yarat” (Create a channel) seçin.</li><li>Şəkil seçin, kanalın adını və istifadəçi adını (@ad) yazın.</li><li>“Kanal yarat” düyməsi ilə bitirin.</li></ol><p>Qısa, yadda qalan və mövzuya uyğun ad seçin.</p>'],
-  ['Telefonu təsdiqləyin','<p>Təsdiqdən sonra videoya öz üz qabığınızı qoya və 15 dəqiqədən uzun video yükləyə bilərsiniz.</p><ol><li>'+site('studio.youtube.com','YouTube Studio-nu açın')+' və Ayarlar → Kanal → Funksiyalara giriş (Settings → Channel → Feature eligibility) bölməsinə keçin.</li><li>Orta səviyyəli funksiyalar (Intermediate features) sətrində telefonu təsdiqləyin.</li><li>SMS və ya zənglə gələn kodu yalnız YouTube səhifəsində yazın.</li></ol>'],
-  ['Kanalı bəzəyin','<ol><li>'+site('studio.youtube.com','YouTube Studio-da')+' “Fərdiləşdirmə” (Customization) bölməsini açın.</li><li>Profil şəkli və banner yükləyin.</li><li>Açıqlamada kanalın nə haqqında olduğunu və kimlər üçün video hazırladığınızı 2–3 cümlə ilə yazın.</li></ol><p>Bu addımı sonra da edə bilərsiniz.</p>'],
-  ['Google açarı','<p>Açar proqrama videonu kanalınıza yükləmək imkanı verir. Bu addım bir dəfə edilir. Hər yerdə kanalın Google hesabı ilə daxil olun.</p><ol><li>'+site('console.cloud.google.com/auth/overview/personal','Google-un şəxsi açar səhifəsini açın')+'. Tətbiq növü kimi “Desktop app” seçin, şərtləri oxuyub qəbul edin və “Continue” basın.</li><li>Açılan pəncərədə “Download JSON” basın. Bu fayl yalnız bir dəfə verilir, onu heç kimə göndərməyin.</li><li>Səhifənin yuxarısında həmin layihənin seçildiyini yoxlayın (adətən “personal-mode-app”) və hər üç xidmətdə “Enable” basın: '+site('console.cloud.google.com/apis/library/youtube.googleapis.com','YouTube Data')+', '+site('console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com','Analytics')+', '+site('console.cloud.google.com/apis/library/youtubereporting.googleapis.com','Reporting')+'.</li><li>Endirdiyiniz JSON faylını burada seçin.</li></ol>'],
+  ['Google hesabı','<p>YouTube kanalı Google hesabına bağlıdır. Gmail ünvanınız varsa, hesabınız hazırdır.</p><ol><li>Hesabınız yoxdursa, '+site('accounts.google.com/signup','Google hesabı yaradın')+'.</li><li>Varsa, brauzerdə həmin hesabla daxil olun və növbəti addıma keçin.</li></ol>'+pic('1','Hesab yaratma səhifəsi: adınızı yazıb “Next” basın')],
+  ['Kanalı yaradın','<ol><li>'+site('www.youtube.com/account','YouTube hesab ayarlarını açın')+'.</li><li>“Kanal əlavə et və ya idarə et” (Add or manage channel(s)), sonra “Kanal yarat” (Create a channel) seçin.</li><li>Şəkil seçin, kanalın adını və istifadəçi adını (@ad) yazın.</li><li>“Kanal yarat” düyməsi ilə bitirin.</li></ol><p>Qısa, yadda qalan və mövzuya uyğun ad seçin.</p>'+pic('2','Hesab ayarlarında kanal yaratma linki. Mətn hesabın dilinə görə dəyişir')],
+  ['Telefonu təsdiqləyin','<p>Təsdiqdən sonra videoya öz üz qabığınızı qoya və 15 dəqiqədən uzun video yükləyə bilərsiniz.</p><ol><li>'+site('studio.youtube.com','YouTube Studio-nu açın')+' və Ayarlar → Kanal → Funksiyalara giriş (Settings → Channel → Feature eligibility) bölməsinə keçin.</li><li>Orta səviyyəli funksiyalar (Intermediate features) sətrində telefonu təsdiqləyin.</li><li>SMS və ya zənglə gələn kodu yalnız YouTube səhifəsində yazın.</li></ol>'+pic('3','Studio ayarları: Kanal (1), funksiyalara giriş (2), orta səviyyəli funksiyalar (3)')],
+  ['Kanalı bəzəyin','<ol><li>'+site('studio.youtube.com','YouTube Studio-da')+' “Fərdiləşdirmə” (Customization) bölməsini açın.</li><li>Profil şəkli və banner yükləyin.</li><li>Açıqlamada kanalın nə haqqında olduğunu və kimlər üçün video hazırladığınızı 2–3 cümlə ilə yazın.</li></ol><p>Bu addımı sonra da edə bilərsiniz.</p>'+pic('4','Fərdiləşdirmə (1), banner yükləmə (2), profil şəkli yükləmə (3)')],
+  ['Google açarı','<p>Açar proqrama videonu kanalınıza yükləmək imkanı verir. Bu addım bir dəfə edilir. Hər yerdə kanalın Google hesabı ilə daxil olun.</p><ol><li>'+site('console.cloud.google.com/auth/overview/personal','Google-un şəxsi açar səhifəsini açın')+'. Tətbiq növü kimi “Desktop app” seçin, şərtləri oxuyub qəbul edin və “Continue” basın.'+pic('5a','Application type siyahısında “Desktop app” seçin')+pic('5b','Şərtləri qəbul edin (1), sonra “Continue” basın (2)')+'</li><li>Açılan pəncərədə “Download JSON” basın. Bu fayl yalnız bir dəfə verilir, onu heç kimə göndərməyin.</li><li>Səhifənin yuxarısında həmin layihənin seçildiyini yoxlayın (adətən “personal-mode-app”) və hər üç xidmətdə “Enable” basın: '+site('console.cloud.google.com/apis/library/youtube.googleapis.com','YouTube Data')+', '+site('console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com','Analytics')+', '+site('console.cloud.google.com/apis/library/youtubereporting.googleapis.com','Reporting')+'.'+pic('5c','Layihənin adı (1) və “Enable” düyməsi (2). Aktiv olanda yerində “API Enabled” yazılır')+'</li><li>Endirdiyiniz JSON faylını burada seçin.</li></ol>'],
   ['Kanalı qoşun','']]
+ function zoom(a){const d=document.createElement('dialog');d.className='ytZoom';d.innerHTML='<button class="small" autofocus>✕ Bağla</button><img alt="" src="'+a.getAttribute('href')+'">';d.onclick=()=>d.close();d.onclose=()=>{d.remove();a.focus()};document.body.append(d);d.showModal()}
  const guideAt=()=>localStorage.getItem('ytGuide')
  function guide(){
   const at=guideAt(),n=+at,c=data.channels[0]
@@ -1796,7 +1898,7 @@ const YT=(()=>{
   if(at===null)return '<div class="box ytGuide"><h3>YouTube kanalını ilk dəfə açırsınız?</h3><p>Kanal yaratmaqdan proqrama qoşmağa qədər addım-addım kömək edək. Bələdçini istənilən vaxt bitirə bilərsiniz.</p><div class="ytbar">'+btn('Bəli, ilk dəfə açıram','guide','0',true)+btn('Xeyr, kanalım var','guide','off')+'</div></div>'
   let body=steps[n][1]
   if(n===4)body+=data.configured?'<p>✓ Açar əlavə edilib.</p>':'<input type="file" accept=".json" aria-label="Google JSON faylı" onchange="YT.client(this)">'
-  if(n===5)body=c?'<p>✓ <strong>'+esc(c.name)+'</strong> qoşuldu. İndi “Video hazırla” bölməsindən ilk videonuzu hazırlaya bilərsiniz.</p>':!data.configured?'<p class="warn">Əvvəlcə “Google açarı” addımında JSON faylını seçin.</p>':'<p>Brauzerdə kanalın Google hesabını seçin və icazə verin. Statistika da lazımdırsa, əvvəlcə aşağıdakı “Google hesabı” hissəsində icazə qutusunu işarələyin.</p>'+btn('Google ilə kanal qoş','login','',true)+'<p>'+esc(data.login)+'</p>'
+  if(n===5)body=c?'<p>✓ <strong>'+esc(c.name)+'</strong> qoşuldu. İndi “Video hazırla” bölməsindən ilk videonuzu hazırlaya bilərsiniz.</p>':!data.configured?'<p class="warn">Əvvəlcə “Google açarı” addımında JSON faylını seçin.</p>':'<p>Brauzerdə kanalın Google hesabını seçin və icazə verin. Statistika da lazımdırsa, əvvəlcə aşağıdakı “Google hesabı” hissəsində icazə qutusunu işarələyin.</p>'+btn('Google ilə kanal qoş','login','',true)+'<p>'+loginText()+'</p>'+pic('6','Google-un icazə pəncərəsi: ox düyməsi ilə aşağı düşün (1), sonra “Devam Et” (Continue) basın (2)')
   return '<div class="box ytGuide"><div class="ytbar"><h3 class="wide">İlk kanal bələdçisi · '+(n+1)+' / '+steps.length+'</h3>'+btn('Bələdçini bitir','guide','off')+'</div><div class="ytSteps">'+steps.map((x,i)=>'<button class="small '+(i===n?'on" aria-current="step':'')+'" onclick="YT.act(\'guide\',\''+i+'\')">'+(i+1)+'. '+x[0]+'</button>').join('')+'</div><h3>'+steps[n][0]+'</h3>'+body+'<div class="ytbar">'+(n?btn('← Geri','guide',String(n-1)):'')+(n<5?btn('Növbəti →','guide',String(n+1),true):c?btn('Bitir','guide','off',true):'')+'</div></div>'
  }
  function render(){
@@ -1809,7 +1911,7 @@ const YT=(()=>{
    html='<div class="box"><h3>Google hesabı</h3>'+
     data.channels.map(x=>'<div class="ytChannelRow"><div class="ytIdentity"><span class="ytAvatar">'+esc(x.name.slice(0,1))+(x.image?.startsWith('https://')?'<img referrerpolicy="no-referrer" alt="" onerror="this.hidden=true" src="'+esc(x.image)+'">':'')+'</span><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.handle||x.id)+'</small></div></div>'+(x.id===data.primary?'<span class="badge">Əsas kanal</span>':'')+'<div class="ytActions">'+btn('Profil','profile',x.id)+btn('Ayır','remove',x.id)+'</div></div>').join('')+
     '<details '+(!data.configured?'open':'')+'><summary>'+(data.configured?'Desktop app qoşulub':'İlk qoşulma')+'</summary><p>1. Google Cloud-da YouTube Data API v3 və analitika üçün YouTube Analytics API və YouTube Reporting API aktiv edin.<br>2. OAuth razılıq ekranını və test istifadəçisini qurun. Desktop app müştərisi yaradıb JSON faylını endirin.<br>3. Faylı aşağıda seçin. Google şifrənizi yalnız Google səhifəsində yazın.</p>'+btn('Google Cloud-u aç','console')+'<input type="file" accept=".json" onchange="YT.client(this)"></details>'+
-    (data.configured?ck('analytics','Baxış, izlənmə və abunəçi statistikasına icazə ver',false)+btn('Google ilə kanal qoş','login','',true):'')+'<p>'+esc(data.login)+'</p></div>'+
+    (data.configured?ck('analytics','Baxış, izlənmə və abunəçi statistikasına icazə ver',false)+btn('Google ilə kanal qoş','login','',true):'')+'<p>'+loginText()+'</p></div>'+
     '<div class="grid"><div class="box"><h3>Gündəlik API istifadəsi</h3><p>Bu proqram üzrə təxmin · '+esc(data.quota.day||'bu gün')+' (PT)</p><strong>'+(data.quota.uploads||0)+' / 100 yükləmə · '+(data.quota.units||0)+' / 10 000 vahid</strong><p>Standart limitlər göstərilir. Dəqiq istifadə üçün Google Cloud-a baxın.</p>'+btn('Kvotanı aç','quota')+'</div><div class="box"><h3>Lokal qaralama</h3><p>Hazır videodan mətn, üz qabığı və subtitr hazırlayın. Fayllar YouTube-a göndərilmir.</p>'+btn('Video seç','publish')+'</div></div>'
   }
   if(tab==='profile')html='<div class="box"><h3>Yayım ayarları</h3>'+picker()+(c?ck('primary','Əsas kanal',c.id===data.primary):'')+settings(p)+
@@ -1938,7 +2040,7 @@ const YT=(()=>{
   if(!c)throw Error('Kanalı yenidən seçin')
   return {channel,options:options(),consent:$('ytConsent').checked,p:c.profile}
  }
- return {open,act,init,change,selection,link,tint,period(n){period=n;render()},metric(i){metric=i;drawStats()},choose(id){selected=id;if(editing){$('ytChannel').value=id;const up=$('ytPanel').querySelector('button[onclick*="upload"]');if(up)up.hidden=!id;else if(id)$('ytPanel').lastElementChild.lastElementChild.insertAdjacentHTML('beforeend',btn('YouTube-a yüklə','upload',editing,true))}else render()},
+ return {zoom,open,act,init,change,selection,link,tint,period(n){period=n;render()},metric(i){metric=i;drawStats()},choose(id){selected=id;if(editing){$('ytChannel').value=id;const up=$('ytPanel').querySelector('button[onclick*="upload"]');if(up)up.hidden=!id;else if(id)$('ytPanel').lastElementChild.lastElementChild.insertAdjacentHTML('beforeend',btn('YouTube-a yüklə','upload',editing,true))}else render()},
  async client(el){try{const client=JSON.parse(await el.files[0].text());await post('client',{client});await open('channels')}catch(e){el.value='';msg(e.message)}},
  async logo(el){try{const f=el.files[0];if(f.size>330000)throw Error('330 KB-dan kiçik loqo seçin');const r=new FileReader();r.onload=()=>{logo=r.result.split(',')[1];$('ytLogo').textContent='Loqo seçildi'};r.readAsDataURL(f)}catch(e){msg(e.message)}}}
 })()
