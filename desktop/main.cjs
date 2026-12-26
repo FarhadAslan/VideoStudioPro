@@ -40,6 +40,7 @@ function missing() {
     'Claude Code': path.join(RT, 'claude', 'node_modules', '@anthropic-ai', 'claude-code', 'bin', 'claude.exe'),
     'Video mühərriki': path.join(HOME, 'work', 'ys', 'engine', 'node_modules', 'puppeteer-core'),
     'Kartun stili': path.join(HOME, 'work', 'ma', 'node_modules', '@remotion', 'cli', 'remotion-cli.js'),
+    '2D/3D stilinin kompilyatoru': path.join(RT, 'llvm', 'bin', 'x86_64-w64-mingw32-clang++.exe'),
     'Siluet stili': path.join(HOME, 'work', 'si', 'engine', 'node_modules', 'puppeteer-core'),
     'Whisper modeli': path.join(HOME, 'data', 'whisper', 'small', 'model.bin'),
   };

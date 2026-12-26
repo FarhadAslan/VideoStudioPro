@@ -24,7 +24,7 @@ A local Node server (`app/server.mjs`, port 4747, started by `BASLAT.bat`) that 
 stills + `kontrol.py` measurements + separate reviewer → one fix round → final render.
 
 Two styles, chosen per job in the UI (`job.style`: `yumurta` default, or `cartoon`). `STYLES` in server.mjs maps each to
-its skill and working copy. Cartoon jobs (2.6.0, skill `master-animated-shorts`, 9:16 only): each short is a
+its skill and working copy. Cartoon jobs (2.6.0, skill `master-animated-shorts`, 9:16 and since 2.6.5 also 16:9): each short is a
 copy of the skill's example film in `work\ma\shorts\<slug>` (`seedFilm`), gate = `check.mjs --audit` + test render of `Film` at 0.5
 without captions + ffmpeg contact sheets + reviewer → one fix round → `Film` at 1080 muxed with `public/mix.wav`. UI style pictures: `app/ui/img/style-*.jpg`, served at `/img/`.
 Background planner (not a style): new jobs in both styles (`job.plan`) are planned first with `skill/rick-clips-plan/`
@@ -75,6 +75,13 @@ Measured on 55 past sessions: ~251M cache-read tokens over 1784 calls; cost is c
   from the old kit and stop with a message.
 - Rubber Hose (`rubber`, 2026-12-26): `skill/a7-rubber-hose/`, working copy `work\rh`. A Canvas style like `a8` (same upstream repo, MIT):
   a new Canvas style is wired at every `a8` spot in server.mjs plus `canvasStyle` and `STYLE_INFO` in the UI.
+- 2D personaj, 3D dünya (`hdr`, 2026-12-26, first in the order): `skill/cartoon-shorts-hdr/` (user's zip, skill name `cartoon-shorts`), working copy `work\hd`.
+  Scenes are C++ (`story.cpp`, `storyFile()`), built with `runtime\llvm` (LLVM-MinGW, install.ps1 step 7) and drawn with OpenGL 4.1. LICENSE.txt must stay in
+  the skill; the user said on 2026-12-26 they have written permission to ship it to everyone. It runs through the Canvas flow (`vectorJob`), but `vectorRender`
+  calls our `scripts/studio.py` (words → `captions.inc`, preview sheets, final film + `sounds.json` + voice), the builder also has Bash for `short.py`, and its rules are `hdrPolicy`.
+  Our changes in the skill: `RK_ANY_GPU` (short.py falls back to it when the strong laptop chip cannot open OpenGL; marker `engine/build/any_gpu`),
+  `RK_CAPTION_FONT` (Montserrat-Black: ə and Cyrillic), `RK_WIDE` (16:9, set by short.py from `format.json`).
+- Kartun dünya in 16:9: `WIDE_FILM` turns the copied example film in `seedFilm`; rules in `part:landscape-cartoon`; sheets by `csGrid(job)`.
 - Agent rules for jobs: `app/program/CLAUDE.md` (copied to the work folder on start).
 - Shared data: `C:\Users\haciy\AppData\Local\VideoStudio` (`home.txt`): `runtime\` (node, ffmpeg, py venv with faster-whisper, portable git, claude), `work\ys\` (working copy; stories in `work\ys\stories\<slug>`), `data\` (jobs.json, job logs, videos, whisper model). `data\config.json` holds API keys: never print or share it.
 - `prepareWork()` in server.mjs syncs skill → `work\ys` on start: missing files copied, its `ALWAYS` list overwritten.

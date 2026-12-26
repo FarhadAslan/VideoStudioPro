@@ -382,3 +382,23 @@ to the frame's SHORT side (1080 px high): the engine already scales line widths,
   and clash.mjs as the skill says. The program measures colour and light with the caption band at 78-92 %.
 - **Plan and publishing** (rick-clips-plan): the beats and pace stay; the scene table and the build brief describe
   16:9 pictures. A 16:9 video is a normal video, not a Short: write PUBLISH.md for that (no "#shorts").
+
+<!-- part:landscape-cartoon -->
+
+## Landscape 16:9 (master-animated-shorts)
+
+The program puts this section in this file only for a landscape job: this film is **1920x1080 (16:9)**. Wherever this
+file or the skill says 1080x1920 or 9:16, use this instead. The look, characters, light, acting, sound and every other
+rule stay as they are.
+
+- **The switch is made.** The program turned the copied film: `src/Root.tsx`, the canvas, the captions and the speed lines
+  in `src/Video.tsx` are 1920x1080. Keep those sizes. Every still and check then renders 16:9.
+- **Lens.** `f` in `src/cues.ts` is the vertical field of view, so the same camera shows the same height and about three
+  times the width. For a close, deep picture take the lens down: 64-72 becomes about 42-50, and 96-102 in small spaces
+  becomes about 65-72. Camera height and angles stay the skill's.
+- **Framing.** Sizes count on the frame's HEIGHT. Put a face on the left or right third, looking into the free side; two
+  characters can share a shot. The wider frame shows more of each set: build it wide enough that no shot sees past its
+  edge, and give both sides something worth seeing.
+- **Captions** stay 66 px, one word at a time, with the top of the word at y 870 (about 80 % down). Keep faces and
+  important in-world text out of 79-88 % of the height.
+- **Plan and publishing:** describe 16:9 pictures. This is a normal video, not a Short: no "#shorts".

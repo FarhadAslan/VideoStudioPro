@@ -173,6 +173,21 @@ try {
   }
 } finally { Pop-Location }
 Ok 'master-animated-shorts'
+# C++ compiler of the cartoon-shorts-hdr style (LLVM-MinGW, portable, 190 MB; the parts for other processors stay out)
+$llvm = Join-Path $rt 'llvm'
+if (-not (Test-Path (Join-Path $llvm 'bin\x86_64-w64-mingw32-clang++.exe'))) {
+  $zip = Join-Path $tmp 'llvm.zip'; $part = Join-Path $tmp 'llvm'
+  Get-File 'https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-x86_64.zip' $zip
+  if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '3A8A99A53BA23F48E8F9C41214E3170A97AEB1B0B7D9DD2EB4E2C514669A2797') { throw 'llvm-mingw: yuklenen fayl zedelidir' }
+  if (Test-Path $part) { Remove-Item -Recurse -Force $part }
+  New-Item -ItemType Directory -Force -Path $part | Out-Null
+  $skip = '*/aarch64*', '*/armv7*', '*/i686*', '*/arm64ec*', '*/python', '*/busybox', '*/bin/*lldb*', '*/bin/clang-tidy.exe', '*/bin/clangd.exe', '*/lib/linux', '*asan*' | ForEach-Object { '--exclude', $_ }
+  & (Join-Path $env:SystemRoot 'System32\tar.exe') -xf $zip -C $part --strip-components 1 @skip
+  if ($LASTEXITCODE) { throw 'llvm-mingw' }
+  if (Test-Path $llvm) { Remove-Item -Recurse -Force $llvm }
+  Move-Item $part $llvm
+}
+Ok 'C++ kompilyator'
 
 # 8. Whisper model (local, ~240 MB) with the skill's own setup script, run in Git Bash
 Step 8 'Whisper modeli'

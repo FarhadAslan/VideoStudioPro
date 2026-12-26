@@ -843,21 +843,22 @@ const ST = { queued: 'növbədə', working: 'işləyir', waiting_voice: 'səs g�
 const STEPS = [['research', 'Araşdırma və ssenari'], ['voice', 'Səs'], ['scenes', 'Səhnələr və effektlər'], ['check', 'Keyfiyyət yoxlaması'], ['render', 'Render'], ['done', 'Hazır']];
 const LANG = { azerbaijani: 'Azərbaycan', turkish: 'Türk', english: 'English', russian: 'Русский' };
 // the styles: picture, name and one line; /api/styles says whether each is set up and its length range
-const canvasStyle = id=>id==='vector'||id==='board'||id==='poly'||id==='history'||id==='comic'||id==='pixel'||id==='a8'||id==='rubber';
+const canvasStyle = id=>id==='vector'||id==='board'||id==='poly'||id==='history'||id==='comic'||id==='pixel'||id==='a8'||id==='rubber'||id==='hdr';
 const STYLE_INFO = {
+  hdr: { name: '2D personaj, 3D dünya', img: '/img/style-hdr.jpg', desc: 'Tuş konturlu 2D personajlar həqiqi 3D küçələrdə: işıq, hava, maşınlar və canlı mimika' },
   yumurta: { name: 'Yumurta başlılar', img: '/img/style-yumurta.jpg', desc: 'Ağ yumurta başlar, gecə işığı, mürəkkəb xətləri' },
   cartoon: { name: 'Kartun dünya', img: '/img/style-cartoon.jpg', desc: '2D personajlar rəngli 3D dünyada' },
-  comic: { name: 'Hərəkətli komiks', img: '/img/style-comic.jpg', desc: 'Hərəkətli panellər, danışıq buludları və dramatik keçidlər' },
-  pixel: { name: 'Piksel dünyası', img: '/img/style-pixel.jpg', desc: '16-bit piksel animasiyası, qatlı mənzərələr və retro effektlər' },
-  a8: { name: 'A8-Studio Ghibli', img: '/img/style-a8.jpg', desc: 'Quaş fonlar, incə xətli fiqurlar və işıq-kölgə • Lokal A8' },
   rubber: { name: 'Rubber Hose', img: '/img/style-rubber.jpg', desc: '1930-cu illərin cizgi filmi: elastik qollar, tuşla çəkilmiş səhnələr və komediya' },
-  history: { name: 'Tarixi xəritələr', img: '/img/style-history.jpg', desc: 'Dövrlər, marşrutlar, şəhərlər və hərəkətli xəritələr' },
-  poly: { name: 'Low Poly 3D dünya', img: '/img/style-poly.jpg', desc: 'Həndəsi 3D modellər, işıq, kölgə və hərəkətli kamera' },
-  board: { name: 'Ağ lövhə', img: '/img/style-board.jpg', desc: 'Marker, əl yazısı və addım-addım çəkilən sxemlər' },
-  vector: { name: 'Rəngli vektor', img: '/img/style-vector.jpg', desc: 'Canlı rənglər, axıcı hərəkət və qatlı illüstrasiyalar' },
+  a8: { name: 'A8-Studio Ghibli', img: '/img/style-a8.jpg', desc: 'Quaş fonlar, incə xətli fiqurlar və işıq-kölgə • Lokal A8' },
   siluet: { name: 'Siluet', img: '/img/style-siluet.jpg', desc: '9:16 və 16:9 · qara siluet adamlar, isti işıq, "nə olsaydı" filmi', wide: true },
+  poly: { name: 'Low Poly 3D dünya', img: '/img/style-poly.jpg', desc: 'Həndəsi 3D modellər, işıq, kölgə və hərəkətli kamera' },
+  pixel: { name: 'Piksel dünyası', img: '/img/style-pixel.jpg', desc: '16-bit piksel animasiyası, qatlı mənzərələr və retro effektlər' },
+  comic: { name: 'Hərəkətli komiks', img: '/img/style-comic.jpg', desc: 'Hərəkətli panellər, danışıq buludları və dramatik keçidlər' },
+  vector: { name: 'Rəngli vektor', img: '/img/style-vector.jpg', desc: 'Canlı rənglər, axıcı hərəkət və qatlı illüstrasiyalar' },
+  history: { name: 'Tarixi xəritələr', img: '/img/style-history.jpg', desc: 'Dövrlər, marşrutlar, şəhərlər və hərəkətli xəritələr' },
+  board: { name: 'Ağ lövhə', img: '/img/style-board.jpg', desc: 'Marker, əl yazısı və addım-addım çəkilən sxemlər' },
 };
-let styles = [{ id: 'yumurta', seconds: [30, 65, 45], ready: true }, { id: 'cartoon', seconds: [50, 70, 60], ready: true }], style = 'yumurta';
+let styles = [{ id: 'hdr', seconds: [25, 55, 45], orients: ['portrait','landscape'], ready: true }, { id: 'yumurta', seconds: [30, 65, 45], ready: true }, { id: 'cartoon', seconds: [50, 70, 60], ready: true }], style = 'yumurta';
 const styleOfJob = j => (STYLE_INFO[j.style] ? j.style : 'yumurta');
 async function loadStyles() { try { styles = await api('/api/styles'); } catch {} paintStyles(false); }
 function paintStyles(changed) {
