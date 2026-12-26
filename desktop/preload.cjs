@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('vs', {
   quit: () => ipcRenderer.send('app:quit'),
   // updates, shown under the bell
   onUpdate: fn => { ipcRenderer.on('update', (_e, u) => fn(u)); ipcRenderer.invoke('update:get').then(fn); },
+  checkUpdate: () => ipcRenderer.send('update:check'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   // account gate
   login: (email, pass) => ipcRenderer.invoke('auth:login', { email, pass }),

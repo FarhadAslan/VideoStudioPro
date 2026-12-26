@@ -133,10 +133,11 @@ Measured on 55 past sessions: ~251M cache-read tokens over 1784 calls; cost is c
 ## Notifications, the bell (2.6.4)
 - `findNotes()` / `paintBell()` in `app/ui/index.html` work the list out from the current state (jobs, accounts, update, disk, internet,
   failed YouTube posts), so nothing is stored but what the user saw or closed (`localStorage.notes`). A key starting with `~` is an ongoing problem.
+- Update checks (2.7.1): at start, every 30 min and when the bell opens (`checkUpdates`); a newer release replaces a downloaded one.
 - Updates have no popup any more: `setUpdate` in `desktop/main.cjs` → `vs.onUpdate` / `vs.installUpdate` in preload. Not started there = installed on quit.
 - `continue` on a job that never started (no session, no stage) runs it from the beginning.
 
-## ChatGPT as the second engine (after 2.6.5)
+## ChatGPT as the second engine (2.7.0)
 - Settings → "Süni intellekt": `config.ai` = `claude` (default) or `chatgpt`; `gptMode` = `account` (ChatGPT sign-in) or `api` (`openaiKey`). It applies to all jobs and to the
   YouTube texts (`askGpt`). `app/codex.mjs` runs OpenAI's Codex CLI and turns its `--json` events into Claude's stream-json shape, so the job flow in `runAgent` stays one.
 - Codex is installed on first use into `runtime\codex` (~500 MB unpacked; not a setup step, not in `missing()`). Its own `CODEX_HOME` is `data\codex` (sign-in and sessions: private,

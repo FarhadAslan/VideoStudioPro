@@ -1351,7 +1351,7 @@ function findNotes() {
   if (freeGB !== null && freeGB < 3) add('~disk', 'bad', 'Diskdə yer azdır', `Cəmi ${freeGB.toFixed(1).replace('.', ',')} GB qalıb. Yer açmasan, video yarımçıq qala bilər.`);
   if (update.state === 'ready') add('upd-' + update.version, 'info', `Yeni versiya hazırdır: ${update.version}`, 'Proqram bağlanıb özü yenidən açılacaq. Videoların və ayarların qalır. İndi yeniləməsən, proqramı bağlayanda yenilənəcək.', ['Yenilə', async () => { const m = await window.vs.installUpdate(); if (m) alert(m); }]);
   if (update.state === 'loading') add('~updl', 'info', `Yeni versiya yüklənir: ${update.version}`, 'Hazır olanda burada "Yenilə" düyməsi görünəcək.');
-  if (update.state === 'failed') add('~updf', 'warn', 'Yeni versiya yüklənmədi', 'Proqram bir neçə saatdan sonra özü yenidən yoxlayacaq.');
+  if (update.state === 'failed') add('~updf', 'warn', 'Yeni versiya yüklənmədi', 'Proqram yarım saatdan bir özü yenidən yoxlayır.');
   for (const j of byNew()) {
     const key = `job-${j.id}-${j.status}-${j.updated || ''}`, name = shortTitle(j.topic), open = ['Aç', () => select(j.id)];
     const more = ['Davam et', async () => { try { await api(`/api/jobs/${j.id}/continue`, { method: 'POST' }); select(j.id); } catch (e) { alert(e.message); } loadJobs(); }];
@@ -1386,6 +1386,7 @@ async function checkSlow() {
 $('notes').addEventListener('toggle', paintBell);
 addEventListener('online', paintBell); addEventListener('offline', paintBell);
 window.vs?.onUpdate?.(u => { update = u; paintBell(); });
+$('bell').addEventListener('click', () => window.vs?.checkUpdate?.());
 // delete a job (not while it is busy): the list entry, its log and working files; the finished mp4 only if ticked
 let delId = null;
 function askDelete(id) {
@@ -1465,7 +1466,7 @@ function renderDetail(j, fresh) {
   if (fresh) {
     feed = []; notes = []; sideKey = ''; topicOpen = false;
     $('detail').innerHTML = `<div id="dh"></div><ol class="steps" id="steps"></ol><div class="body"><div style="min-width:0"><div class="now" id="now"></div>
-      <div class="sect">Gedişat</div><div class="feed" id="feed"></div>${j.plan ? `<details id="plan" ontoggle="if(this.open)loadPlan()"><summary>Plan və video promptu</summary><div class="plan" id="planBody"><div class="muted">Yüklənir…</div></div></details>` : ''}<details id="det"><summary>Süni intellektin qeydləri</summary><div class="notes" id="notes"></div></details></div><div class="side" id="side"></div></div>`;
+      <div class="sect">Gedişat</div><div class="feed" id="feed"></div>${j.plan ? `<details id="plan" ontoggle="if(this.open)loadPlan()"><summary>Plan və video promptu</summary><div class="plan" id="planBody"><div class="muted">Yüklənir…</div></div></details>` : ''}<details id="det"><summary>Süni intellektin qeydləri</summary><div class="notes" id="jobNotes"></div></details></div><div class="side" id="side"></div></div>`;
     es?.close(); es = new EventSource(`/api/jobs/${j.id}/events`);
     es.onmessage = e => {
       const ev = JSON.parse(e.data), J = jobs.find(x => x.id === sel); if (!J) return;
@@ -1564,7 +1565,7 @@ function paintFeed() {
   el.innerHTML = feed.slice(-60).map(e => `<div class="it ${e.type === 'error' || e.type === 'warn' ? 'err' : /səhnələrə qayıdılır/.test(e.text) ? 'back' : ''}"><span class="tm">${clock(e.t)}</span><span>${esc(e.text)}</span></div>`).join('');
   el.scrollTop = el.scrollHeight;
 }
-function paintNotes() { const el = $('notes'); if (!el) return; el.innerHTML = notes.slice(-40).map(n => `<div>${esc(n.text)}</div>`).join(''); }
+function paintNotes() { const el = $('jobNotes'); if (!el) return; el.innerHTML = notes.slice(-40).map(n => `<div>${esc(n.text)}</div>`).join(''); }
 function paintSide(j) {
   const key = j.status + '|' + (j.video || ''); if (key === sideKey) return; sideKey = key;
   const busy = busyOf(j);

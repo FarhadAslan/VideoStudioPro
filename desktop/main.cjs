@@ -231,16 +231,27 @@ ipcMain.on('auth:retry', () => gate());
 // an update the user does not start there installs on the next quit.
 let update = { state: 'none' };
 function setUpdate(u) { update = u; if (win && !win.isDestroyed()) win.webContents.send('update', u); }
+// Checked at start, every 30 minutes and when the bell is opened. It goes on after a download: a version released since
+// then replaces the waiting one, so "Yenilə" always gives the newest.
+let lastCheck = 0;
+function checkUpdates() {
+  if (!app.isPackaged || quitting || update.state === 'loading' || Date.now() - lastCheck < 60000) return;
+  lastCheck = Date.now();
+  autoUpdater.checkForUpdates().catch(() => {});   // no internet: the next check tries again
+}
 function startUpdates() {
   if (!app.isPackaged) return;
-  const check = () => autoUpdater.checkForUpdates().catch(() => {});   // no internet: the next check tries again
-  autoUpdater.logger = null;
+  autoUpdater.logger = null; autoUpdater.autoDownload = false;
   autoUpdater.on('error', e => { log(`update error: ${e.message}`); if (update.state === 'loading') setUpdate({ ...update, state: 'failed' }); });
-  autoUpdater.on('update-available', ({ version }) => setUpdate({ state: 'loading', version }));
-  autoUpdater.on('update-downloaded', ({ version }) => { clearInterval(timer); log(`update ready: ${version}`); setUpdate({ state: 'ready', version }); });
-  const timer = setInterval(check, 4 * 60 * 60 * 1000);
-  check();
+  autoUpdater.on('update-available', ({ version }) => {
+    if (update.state === 'loading' || (update.state === 'ready' && update.version === version)) return;
+    setUpdate({ state: 'loading', version }); autoUpdater.downloadUpdate().catch(() => {});   // 'error' reports it
+  });
+  autoUpdater.on('update-downloaded', ({ version }) => { log(`update ready: ${version}`); setUpdate({ state: 'ready', version }); });
+  setInterval(checkUpdates, 30 * 60 * 1000);
+  checkUpdates();
 }
+ipcMain.on('update:check', checkUpdates);
 ipcMain.handle('update:get', () => update);
 ipcMain.handle('update:install', async () => {
   if (update.state !== 'ready' || quitting) return;
