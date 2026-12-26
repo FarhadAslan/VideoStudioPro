@@ -167,7 +167,7 @@ async function startServer() {
   });
   for (let i = 0; i < 60; i++) {
     if (!server) return;
-    if (await get('/api/styles')) { win.loadURL(URL); return; }
+    if (await get('/api/styles')) { await win.webContents.session.clearCache(); win.loadURL(URL); return; }   // pictures are cached for a day: an update must show the new ones
     await new Promise(r => setTimeout(r, 500));
   }
   showMessage('Server açılmadı', `Server 30 saniyədə cavab vermədi. Təfərrüat: ${path.join(LOGS, 'server.log')}`, true);

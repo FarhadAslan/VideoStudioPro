@@ -1179,7 +1179,7 @@ const aiOk = () => isGpt() ? gptSt.installed && (cfg.gptMode === 'api' ? cfg.has
 const refreshAi = () => isGpt() ? refreshGpt() : refreshClaude();
 function paintChips() {
   const ok = aiOk(), api = (isGpt() ? cfg.gptMode : cfg.claudeMode) === 'api';
-  $('chipC').className = 'chip ' + (ok ? 'ok' : 'warn'); $('chipC').lastElementChild.textContent = aiName() + ' · ' + (isGpt() && gptSt.installing ? 'yüklənir' : ok ? (api ? 'API' : 'hesab') : api ? 'hazır deyil' : 'giriş yoxdur');
+  $('chipC').className = 'chip ' + (ok ? 'ok' : 'warn'); $('chipC').lastElementChild.textContent = isGpt() && gptSt.installing ? 'ChatGPT · yüklənir' : ok ? aiName() + (api ? ' · API' : ' · hesab') : 'AI modelini qoş';
   paintEleven();
 }
 // the ElevenLabs chip shows what the server really found: green only for an API key ElevenLabs accepted
@@ -1346,7 +1346,7 @@ function findNotes() {
   const out = [], add = (key, kind, title, text, ...acts) => out.push({ key, kind, title, text, acts });
   const settings = ['Ayarları aç', () => openSettings()];
   if (!navigator.onLine) add('~net', 'bad', 'İnternet yoxdur', 'Video hazırlamaq və paylaşmaq üçün internetə qoşul.');
-  if (isGpt() ? 'installed' in gptSt && !aiOk() && !gptSt.installing : cfg.claudeMode === 'api' ? !cfg.hasAnthropic : claudeSt.loggedIn === false) add('~claude', 'bad', aiName() + ' qoşulmayıb', aiName() + ' olmadan yeni video hazırlanmır.', settings);
+  if (isGpt() ? 'installed' in gptSt && !aiOk() && !gptSt.installing : cfg.claudeMode === 'api' ? !cfg.hasAnthropic : claudeSt.loggedIn === false) add('~claude', 'bad', 'AI modeli qoşulmayıb', 'Yeni video hazırlamaq üçün Ayarlarda Claude və ya ChatGPT qoş.', settings);
   if (cfg.elevenMode === 'api' && elevenSt?.ok === false) add('~eleven', 'bad', 'ElevenLabs açarı işləmir', elevenSt.error || 'Açarı yoxla.', settings);
   if (freeGB !== null && freeGB < 3) add('~disk', 'bad', 'Diskdə yer azdır', `Cəmi ${freeGB.toFixed(1).replace('.', ',')} GB qalıb. Yer açmasan, video yarımçıq qala bilər.`);
   if (update.state === 'ready') add('upd-' + update.version, 'info', `Yeni versiya hazırdır: ${update.version}`, 'Proqram bağlanıb özü yenidən açılacaq. Videoların və ayarların qalır. İndi yeniləməsən, proqramı bağlayanda yenilənəcək.', ['Yenilə', async () => { const m = await window.vs.installUpdate(); if (m) alert(m); }]);
