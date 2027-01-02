@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Video Studio Pro · Veb studiya</title><link rel="stylesheet" href="studio.css"><script defer src="studio.js"></script></head>
+<body><header><div class="bar"><a class="logo" href="./"><span>▶</span> Video Studio <b>PRO</b></a><nav><button id="open">Layihəni aç</button><input type="file" accept=".json" id="file" hidden><button id="save">Yadda saxla ↓</button><button id="account">Daxil ol</button></nav></div></header>
+<main><div class="top"><div><small>VEB STUDİYA &nbsp; / &nbsp; 01</small><h1>Yeni video</h1></div><button id="reset">↻ &nbsp; Sıfırla</button></div>
+<div class="layout"><section>
+<div class="row"><label for="topic">Mövzu və ya ssenari</label><output id="count">0 / 6000</output></div>
+<textarea maxlength="6000" id="topic" placeholder="Hekayəni öz sözlərinlə yaz…"></textarea>
+<div class="row hint"><button class="text" id="example">✦ &nbsp; Nümunə əlavə et</button><span id="words"></span></div>
+<div class="fields"><label>Dil<select id="language"><option value="azerbaijani">Azərbaycan dili</option><option value="turkish">Türk dili</option><option value="english">İngilis dili</option><option value="russian">Rus dili</option></select></label>
+<label>Yaradıcılıq rejimi<select id="promptMode"><option value="auto">Avtomatik</option><option value="balanced">Balanslı</option><option value="exact">Mətnə sadiq</option></select></label></div>
+<div class="row"><h2>Vizual üslub</h2><output>12 üslub</output></div><div id="styles"></div>
+</section><aside><div class="card"><div class="row"><h2 id="chosen"></h2><output id="size"></output></div>
+<div class="art"><img alt="Üslub nümunəsi" id="preview"><span>Üslub nümunəsi</span></div>
+<fieldset><legend>Format</legend><div class="options" id="orientation"><button data-v="portrait">▯ &nbsp; 9:16</button><button data-v="landscape">▭ &nbsp; 16:9</button></div></fieldset>
+<fieldset><legend>Müddət</legend><div class="options" id="duration"><button data-v="demo">10 san</button><button data-v="short">20–30 san</button><button data-v="long">50–60 san</button></div></fieldset>
+<label id="audioBox">Səs<select id="audio"><option value="effects">Yerli effektlər</option><option value="manual">Öz səs yazım</option></select></label>
+<p id="voiceInfo" hidden>Səs yazısı və ya ElevenLabs seçimi yerli studiyada edilir.</p>
+<fieldset><legend>Render yeri</legend><div class="options"><button aria-pressed="true" id="local">Bu kompüter</button><button disabled title="Bulud xidməti hələ qoşulmayıb">Bulud · tezliklə</button></div></fieldset>
+<p id="guide">Yerli render üçün USB-dəki VEB-STUDIYA.cmd faylını aç. Layihəni ötürdükdən sonra yaradılmanı studiyada təsdiqlə.</p>
+<button class="primary" id="send">Studiyada davam et &nbsp; →</button><p id="msg" role="status" aria-live="polite"></p>
+</div></aside></div>
+<footer>Video Studio Pro &nbsp; · &nbsp; Veb sınaq versiyası <span>Layihəni saxlamaq üçün JSON faylını USB-yə yaz.</span></footer></main>
+<dialog id="login"><form id="form"><div class="row"><h2>Video Studio Pro</h2><button type="button" id="close" aria-label="Bağla">×</button></div><p>Proqramdakı istifadəçi hesabınla daxil ol. İlk giriş hesabı bu kompüterə bağlayır.</p><label>İstifadəçi adı<input id="user" required maxlength="100" autocomplete="off"></label><label>Parol<input type="password" id="pw" required maxlength="256" autocomplete="off"></label><p id="err" role="status"></p><button class="primary" id="submit">Daxil ol</button><button id="register" type="button" class="text">Yeni istifadəçi üçün müraciət et</button></form></dialog>
+</body></html>
